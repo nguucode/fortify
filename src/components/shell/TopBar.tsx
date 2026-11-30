@@ -76,7 +76,7 @@ systemDark?.addEventListener('change', () => applyTheme(readTheme()))
 applyTheme(readTheme()) // at import, before first paint
 
 const keepOpen = (e: Event) => e.preventDefault() // menu stays open so options can be compared
-const segmentItem = 'flex h-7 flex-1 cursor-default items-center justify-center rounded-[6px] px-2 text-sm whitespace-nowrap text-label outline-none data-[highlighted]:text-strong data-[highlighted]:ring-1 data-[highlighted]:ring-line-control data-[state=checked]:bg-surface data-[state=checked]:font-medium data-[state=checked]:text-strong data-[state=checked]:shadow-ring'
+const segmentItem = 'flex h-7 flex-1 cursor-default items-center justify-center rounded-sm px-2 text-sm whitespace-nowrap text-label outline-none data-[highlighted]:text-strong data-[highlighted]:ring-1 data-[highlighted]:ring-line-control data-[state=checked]:bg-surface data-[state=checked]:font-medium data-[state=checked]:text-strong data-[state=checked]:shadow-ring'
 
 function ThemeMenu() {
   const [theme, setTheme] = useState(readTheme)
@@ -286,7 +286,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       <OfficeControl />
       <button
         onClick={onOpenPalette}
-        className="ml-2 flex h-9 w-full max-w-[420px] max-sm:ml-0 items-center gap-2 rounded-lg bg-field px-3 text-left text-base text-muted shadow-control max-lg:w-9 max-lg:px-2.5"
+        className="ml-2 flex h-9 w-full max-w-[420px] max-sm:ml-0 items-center gap-2 rounded-md bg-field px-3 text-left text-base text-muted shadow-control max-lg:w-9 max-lg:px-2.5"
       >
         <Search aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
         <span className="flex-1 truncate max-lg:sr-only">Search accounts, policies, people</span>
