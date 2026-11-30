@@ -59,7 +59,7 @@ export function NotificationsButton() {
         <Popover.Content align="end" sideOffset={6} className="z-50 flex max-h-[min(560px,80vh)] w-[380px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-md bg-surface shadow-pop">
           <header className="flex items-center gap-2 border-b border-fill px-3 py-2">
             <h2 className="text-base font-semibold text-strong">Notifications</h2>
-            <Segmented size="sm" label="Show" className="ml-2" value={tab} onChange={setTab} options={[{ value: 'All', label: 'All' }, { value: 'Unread', label: 'Unread' }]} />
+            <Segmented label="Show" className="ml-2" value={tab} onChange={setTab} options={[{ value: 'All', label: 'All' }, { value: 'Unread', label: 'Unread' }]} />
             <button onClick={() => save(shown.map((n) => n.id))} disabled={!shown.some((n) => !read.has(n.id))} className="ml-auto text-sm text-link hover:underline disabled:text-muted disabled:no-underline">
               Mark all as read
             </button>

@@ -220,7 +220,7 @@ function SubmitDialog({ claim: c, carrier, onClose }: { claim: Claim; carrier: s
   return (
     <Confirm open onOpenChange={(o) => !o && onClose()} title={`Submit ${c.id} to ${carrier}`} body={`Claims line ${carrier}: (555) 010-0400 · claims@${carrier.split(' ')[0].toLowerCase()}.example`} confirmLabel="Record submission" onConfirm={async () => { await mutate((s) => s.submitClaim(c.id, via, user.id), 'Submitted to carrier'); onClose() }}>
       <pre tabIndex={0} className="max-h-56 overflow-auto rounded-md bg-recessed p-3 font-sans text-sm whitespace-pre-wrap text-ink">{summary}</pre>
-      <Button size="sm" onClick={() => navigator.clipboard?.writeText(summary).then(() => toast('Copied.', 'success'))}>Copy details</Button>
+      <Button onClick={() => navigator.clipboard?.writeText(summary).then(() => toast('Copied.', 'success'))}>Copy details</Button>
       <Field label="Submitted via">
         <select className={inputCls} value={via} onChange={(e) => setVia(e.target.value as typeof via)}><option>Carrier portal</option><option>Email to carrier claims</option><option>Phone</option></select>
       </Field>

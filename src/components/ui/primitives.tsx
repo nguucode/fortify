@@ -7,18 +7,17 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 export { cx }
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'md' | 'sm' }>(
-  function Button({ variant = 'secondary', size = 'md', className, ...p }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }>(
+  function Button({ variant = 'secondary', className, ...p }, ref) {
     return (
       <button
         ref={ref}
         {...p}
         className={cx(
-          'inline-flex shrink-0 items-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
-          size === 'md' ? 'h-9 px-3 text-base' : 'h-8 px-2.5 text-sm',
+          'inline-flex shrink-0 items-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 h-9 px-3 text-base',
           variant === 'primary' && 'solid [--solid:var(--color-primary)]',
           // Pressed toggles (aria-pressed) and triggers whose menu/popover is open (Radix data-state=open) read as recessed with strong text.
-          variant === 'secondary' && 'bg-field text-ink shadow-ring hover:bg-field-hover aria-pressed:bg-field-hover aria-pressed:text-strong aria-pressed:shadow-control data-[state=open]:bg-field-hover data-[state=open]:text-strong data-[state=open]:shadow-control',
+          variant === 'secondary' && 'bg-field text-link shadow-control hover:bg-field-hover aria-pressed:bg-field-hover aria-pressed:text-strong data-[state=open]:bg-field-hover data-[state=open]:text-strong',
           variant === 'ghost' && 'text-label hover:bg-recessed hover:text-strong data-[state=open]:bg-recessed data-[state=open]:text-strong',
           variant === 'danger' && 'solid [--solid:var(--color-danger)]',
           className,
@@ -96,8 +95,12 @@ export function Avatar({ name, photo, size = 'sm', className, labelled, square }
   )
 }
 
+/** Pill track and item: the one tab style, shared by Segmented, TabBar, ViewTabs and the Inbox channel tabs. */
+export const pillTrack = 'flex w-fit max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-md bg-recessed p-0.5'
+export const pillItem = (active: boolean) => cx('flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50', active ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:text-strong')
+
 /** Segmented control: md is 36px to sit in a toolbar, sm is 32px for panels and popovers. */
-export function Segmented<V extends string>({ options, value, onChange, label, size = 'md', className }: { options: { value: V; label: ReactNode; disabled?: boolean; title?: string }[]; value: V; onChange: (v: V) => void; label: string; size?: 'md' | 'sm'; className?: string }) {
+export function Segmented<V extends string>({ options, value, onChange, label, className }: { options: { value: V; label: ReactNode; disabled?: boolean; title?: string }[]; value: V; onChange: (v: V) => void; label: string; className?: string }) {
   // Radiogroup keyboard model: one tab stop on the checked item, arrow keys move and select.
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -111,7 +114,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, s
   }
   const focusable = options.some((o) => o.value === value && !o.disabled) ? value : options.find((o) => !o.disabled)?.value
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={move} className={cx('inline-flex shrink-0 rounded-md bg-recessed p-0.5', className)}>
+    <div role="radiogroup" aria-label={label} onKeyDown={move} className={cx(pillTrack, className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -123,7 +126,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, s
           disabled={o.disabled}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={cx('rounded-sm px-2.5 text-sm whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50', size === 'md' ? 'h-8' : 'h-7', value === o.value ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:text-strong')}
+          className={pillItem(value === o.value)}
         >
           {o.label}
         </button>
@@ -133,11 +136,11 @@ export function Segmented<V extends string>({ options, value, onChange, label, s
 }
 
 const controlBase = 'rounded-md bg-field text-ink shadow-control outline-none focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50'
-/** Form control classes. md (36px) is the default everywhere, sm (32px) only inside footers and dense inline rows. */
-export const controlCls = (size: 'md' | 'sm' = 'md') => cx(controlBase, size === 'md' ? 'h-9 px-2.5 text-base' : 'h-8 px-2 text-sm')
+/** Form control classes: one size (36px) so controls and buttons line up on a shared row. */
+export const controlCls = () => cx(controlBase, 'h-9 px-2.5 text-base')
 
-export const Select = forwardRef<HTMLSelectElement, Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & { size?: 'md' | 'sm' }>(function Select({ size = 'md', className, ...p }, ref) {
-  return <select ref={ref} {...p} className={cx(controlCls(size), className)} />
+export const Select = forwardRef<HTMLSelectElement, Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'>>(function Select({ className, ...p }, ref) {
+  return <select ref={ref} {...p} className={cx(controlCls(), className)} />
 })
 
 /** Search input with a leading icon (36px). */

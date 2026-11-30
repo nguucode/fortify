@@ -5,7 +5,7 @@ import { useIsMobile } from '@/app/media'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, Download, Filter, SlidersHorizontal, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Button, controlCls, CountPill, cx, FilterChip, SearchField, Segmented, Select, Tip } from './ui/primitives'
+import { Button, controlCls, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Segmented, Select, Tip } from './ui/primitives'
 
 /**
  * Side sheet for create/edit forms (US-FND-014). 480px, focus-trapped, Esc closes unless busy.
@@ -153,13 +153,13 @@ export function RecordHeader({ back, icon: Icon, avatar, title, meta, status, ac
   )
 }
 
-/** Underline tabs bound to ?tab= (rules.md: sub-views use query parameters). */
+/** Pill tabs bound to ?tab= (rules.md: sub-views use query parameters). */
 export function TabBar({ tabs, param = 'tab' }: { tabs: { id: string; label: string; count?: number | null }[]; param?: string }) {
   const [params, setParams] = useSearchParams()
   // An unknown value (a param carried over from another report) falls back to the first tab.
   const current = tabs.find((t) => t.id === params.get(param))?.id ?? tabs[0].id
   return (
-    <nav aria-label="Sections" className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]">
+    <nav aria-label="Sections" className={pillTrack}>
       {tabs.map((t) => {
         const active = t.id === current
         return (
@@ -172,7 +172,7 @@ export function TabBar({ tabs, param = 'tab' }: { tabs: { id: string; label: str
               else next.set(param, t.id)
               setParams(next, { replace: true })
             }}
-            className={cx('flex items-center gap-2 border-b-2 px-2.5 py-2 text-base whitespace-nowrap first:pl-0', active ? 'border-primary font-medium text-link' : 'border-transparent text-label hover:text-strong')}
+            className={pillItem(active)}
           >
             {t.label}
             {t.count != null && t.count > 0 && <CountPill n={t.count} active={active} />}
@@ -239,7 +239,7 @@ export function DisplayMenu({ columns, prefs, onChange }: { columns: { key: stri
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={6} className="z-50 w-60 rounded-md bg-surface p-3 shadow-pop">
           <p className="mb-1 text-xs font-medium text-label">Rows</p>
-          <Segmented size="sm" label="Row density" className="mb-3" value={prefs.compact ? 'compact' : 'comfortable'} onChange={(v) => onChange({ ...prefs, compact: v === 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
+          <Segmented label="Row density" className="mb-3" value={prefs.compact ? 'compact' : 'comfortable'} onChange={(v) => onChange({ ...prefs, compact: v === 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
           <p className="mb-1 text-xs font-medium text-label">Columns</p>
           <ul>
             {columns.map((c, i) => (
@@ -364,7 +364,7 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
       {sel.length > 0 && bulkActions && (
         <SelectionBar count={sel.length} total={found.length} matching={shown.length < found.length} onSelectAll={found.every((r) => selected.has(r.id)) ? undefined : () => setSelected(new Set(found.map((r) => r.id)))} onClear={() => setSelected(new Set())}>
           {bulkActions.map((a) => (
-            <Button key={a.label} size="sm" disabled={!!bulkMax && sel.length > bulkMax.n} onClick={async () => { await a.run(sel); setSelected(new Set()) }}>{a.label}</Button>
+            <Button key={a.label} disabled={!!bulkMax && sel.length > bulkMax.n} onClick={async () => { await a.run(sel); setSelected(new Set()) }}>{a.label}</Button>
           ))}
           {bulkMax && sel.length > bulkMax.n && <span className="text-sm text-warning-text">{bulkMax.message}</span>}
         </SelectionBar>
@@ -429,7 +429,7 @@ export function ViewTabs({ views, counts, param = 'view' }: { views: string[]; c
   const slug = (v: string) => v.toLowerCase().replace(/\s+/g, '-')
   const current = views.find((v) => slug(v) === params.get(param)) ?? views[0]
   return (
-    <nav aria-label="Saved views" className="mt-6 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]">
+    <nav aria-label="Saved views" className={cx(pillTrack, 'mt-6')}>
       {views.map((v) => (
         <button
           key={v}
@@ -441,7 +441,7 @@ export function ViewTabs({ views, counts, param = 'view' }: { views: string[]; c
             next.delete('page')
             setParams(next, { replace: true })
           }}
-          className={cx('flex items-center gap-2 border-b-2 px-2.5 py-2 text-base whitespace-nowrap first:pl-0', v === current ? 'border-primary font-medium text-link' : 'border-transparent text-label hover:text-strong')}
+          className={pillItem(v === current)}
         >
           {v}
           <CountPill n={counts ? (counts[v] ?? 0) : null} active={v === current} />
@@ -685,7 +685,7 @@ export function TablePagination({ page, pageSize, total, defaultSize = 50 }: { p
         </span>
         <label className="flex items-center gap-1.5 max-sm:hidden">
           Rows per page
-          <Select size="sm" value={pageSize} onChange={(e) => set({ size: Number(e.target.value) === defaultSize ? null : e.target.value, page: null })}>
+          <Select value={pageSize} onChange={(e) => set({ size: Number(e.target.value) === defaultSize ? null : e.target.value, page: null })}>
             {PAGE_SIZES.map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
@@ -693,8 +693,8 @@ export function TablePagination({ page, pageSize, total, defaultSize = 50 }: { p
         </label>
       </span>
       <span className="flex gap-2">
-        <Button size="sm" disabled={page <= 1} onClick={() => set({ page: page - 1 > 1 ? String(page - 1) : null })}>Previous</Button>
-        <Button size="sm" disabled={page >= pageCount} onClick={() => set({ page: String(page + 1) })}>Next</Button>
+        <Button disabled={page <= 1} onClick={() => set({ page: page - 1 > 1 ? String(page - 1) : null })}>Previous</Button>
+        <Button disabled={page >= pageCount} onClick={() => set({ page: String(page + 1) })}>Next</Button>
       </span>
     </div>
   )

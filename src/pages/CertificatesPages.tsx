@@ -86,7 +86,7 @@ export function CertificatesPage() {
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
       <PageTitle title="Certificates" description="Certificates start from a Certificate request in Service." />
       {due.length > 0 && (
-        <Callout tone="warning" className="mt-4" action={<Button size="sm" onClick={() => setReissue(due)}>Review re-issue</Button>}>
+        <Callout tone="warning" className="mt-4" action={<Button onClick={() => setReissue(due)}>Review re-issue</Button>}>
           {due.length} certificate{due.length === 1 ? '' : 's'} cite policies that renew soon.
         </Callout>
       )}
@@ -432,7 +432,7 @@ export function ReissueDialog({ certs, onClose }: { certs: Certificate[]; onClos
                 <span className="font-mono text-sm">{c.id}</span> · {h?.name} <Flags c={c} />
               </label>
               {!picked[c.id] && (
-                <Select size="sm" aria-label="Reason" value={skip[c.id] ?? ''} onChange={(e) => setSkip({ ...skip, [c.id]: e.target.value })} className="mt-1 ml-6">
+                <Select aria-label="Reason" value={skip[c.id] ?? ''} onChange={(e) => setSkip({ ...skip, [c.id]: e.target.value })} className="mt-1 ml-6">
                   <option value="">Don’t re-issue because…</option>
                   <option>Project ended</option>
                   <option>Holder no longer needs it</option>
@@ -473,7 +473,7 @@ export function HolderDrawer({ accountId, holder, onClose, onSaved }: { accountI
       <div className="flex flex-col gap-3">
         {err && <Callout tone="danger">{err}</Callout>}
         <Field label="Name"><input className={inputCls} value={h.name} onChange={(e) => set('name', e.target.value)} /></Field>
-        {dup && <Callout tone="warning" action={<Button size="sm" onClick={() => { onSaved?.(dup.id); onClose() }}>Use existing</Button>}>A holder with this name and ZIP already exists.</Callout>}
+        {dup && <Callout tone="warning" action={<Button onClick={() => { onSaved?.(dup.id); onClose() }}>Use existing</Button>}>A holder with this name and ZIP already exists.</Callout>}
         <Field label="Address line 1"><input className={inputCls} value={h.address} onChange={(e) => set('address', e.target.value)} /></Field>
         <div className="grid grid-cols-[1fr_72px_110px] gap-3">
           <Field label="City"><input className={inputCls} value={h.city} onChange={(e) => set('city', e.target.value)} /></Field>
@@ -507,7 +507,7 @@ export function AccountCertificates({ account, sub }: { account: Account; sub: '
     const visible = holders.filter((h) => showInactive || h.status !== 'Inactive')
     const lastIssued = (hid: string) => Math.max(-99999, ...issuedFor(hid).map((c) => c.issuedOffset ?? -99999))
     return (
-      <Panel title="Holders" actions={<Gate allowed={canManage} reason="Only Account Managers and Principals can manage Holders."><Button size="sm" onClick={() => setHolderSheet('new')}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> Add holder</Button></Gate>}>
+      <Panel title="Holders" actions={<Gate allowed={canManage} reason="Only Account Managers and Principals can manage Holders."><Button onClick={() => setHolderSheet('new')}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> Add holder</Button></Gate>}>
         <div className="mb-2 flex items-center gap-3 text-sm text-label">
           <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} className="size-4 accent-primary" /> Show inactive</label>
           <span>Showing {holders.filter((h) => h.status !== 'Inactive').length} active holders{showInactive ? '' : ` · ${holders.filter((h) => h.status === 'Inactive').length} inactive hidden`}</span>
@@ -523,7 +523,7 @@ export function AccountCertificates({ account, sub }: { account: Account; sub: '
                 <button onClick={() => setParams({ tab: 'service', sub: 'certificates', holder: h.id }, { replace: true })} className="text-left text-sm text-link hover:underline max-lg:hidden">Issued {issued.length}</button>
                 <span className="tabular text-sm text-label max-lg:hidden">{issued.length ? dateOf(Math.max(...issued.map((c) => c.issuedOffset ?? -9999))) : '—'}</span>
                 <span className="max-lg:hidden"><StatusCell status={h.status === 'Inactive' ? 'Inactive' : 'Active'} /></span>
-                <Gate allowed={canManage} reason="Only Account Managers and Principals can manage Holders."><Button size="sm" onClick={() => setHolderSheet(h)}>Edit</Button></Gate>
+                <Gate allowed={canManage} reason="Only Account Managers and Principals can manage Holders."><Button onClick={() => setHolderSheet(h)}>Edit</Button></Gate>
               </li>
             )
           })}
@@ -539,7 +539,7 @@ export function AccountCertificates({ account, sub }: { account: Account; sub: '
   return (
     <Panel title="Certificates">
       <p className="mb-3 text-sm text-label">Certificates start from a Certificate request. <Link to={`/service?new=certificate&account=${account.id}`} className="text-link underline">New service request</Link></p>
-      {due.length > 0 && <Callout tone="warning" className="mb-3" action={<Button size="sm" onClick={() => setReissue(due)}>Review re-issue</Button>}>{due.length} certificate{due.length === 1 ? '' : 's'} cite policies that renew soon.</Callout>}
+      {due.length > 0 && <Callout tone="warning" className="mb-3" action={<Button onClick={() => setReissue(due)}>Review re-issue</Button>}>{due.length} certificate{due.length === 1 ? '' : 's'} cite policies that renew soon.</Callout>}
       {holderFilter && <div className="mb-2"><FilterChip label={`Holder is ${holders.find((h) => h.id === holderFilter)?.name}`} onRemove={() => { const n = new URLSearchParams(params); n.delete('holder'); setParams(n, { replace: true }) }} /></div>}
       <ul className="divide-y divide-fill">
         {rows.map((c) => {

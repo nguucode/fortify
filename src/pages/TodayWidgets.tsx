@@ -100,7 +100,7 @@ export function GoalPacing() {
   const wonOpps = mine.filter((o) => o.stage === 'Won' && o.type !== 'Remarket' && (o.closedOffset ?? -9999) >= b.first)
   const commission = wonOpps.reduce((n, o) => n + commissionFor(o, data.quotes, data.carriers).producer, 0)
   return (
-    <Widget title="Goal pacing" toolbar={<Segmented size="sm" label="Period" value={period} options={opts('Month', 'Year to date')} onChange={setPeriod} />}>
+    <Widget title="Goal pacing" toolbar={<Segmented label="Period" value={period} options={opts('Month', 'Year to date')} onChange={setPeriod} />}>
       <div className="px-4 pb-4">
         <p className="text-sm text-muted">Set by your Principal</p>
         <dl className="tabular mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-base">
@@ -191,7 +191,7 @@ export function CertificatesWaiting() {
   const list = certs.filter((c) => (tab === 'To issue' ? c.status === 'Requested' : c.status === 'Needs review')).sort((a, b) => a.createdOffset - b.createdOffset)
   const principals = data.users.filter((u) => u.role === 'principal')
   return (
-    <Widget title="Certificates waiting" count={certs.filter((c) => c.status === 'Requested' || c.status === 'Needs review').length} to={tab === 'In review' ? '/certificates?view=needs-review' : '/certificates'} toolbar={<Segmented size="sm" label="Certificates" value={tab} options={opts('To issue', 'In review')} onChange={setTab} />}>
+    <Widget title="Certificates waiting" count={certs.filter((c) => c.status === 'Requested' || c.status === 'Needs review').length} to={tab === 'In review' ? '/certificates?view=needs-review' : '/certificates'} toolbar={<Segmented label="Certificates" value={tab} options={opts('To issue', 'In review')} onChange={setTab} />}>
       {list.length ? (
         <ul className="divide-y divide-fill border-t border-fill">
           {list.slice(0, 6).map((c) => {

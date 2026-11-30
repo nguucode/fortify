@@ -114,7 +114,7 @@ export function AccountPage() {
         }
       />
       {archived && (
-        <Callout tone="warning" bleed icon={Archive} role="status" action={user.role === 'admin' && <Button size="sm" onClick={() => mutate((s) => s.restoreAccount(a.id, user.id), `${a.name} restored`)}>Restore</Button>}>
+        <Callout tone="warning" bleed icon={Archive} role="status" action={user.role === 'admin' && <Button onClick={() => mutate((s) => s.restoreAccount(a.id, user.id), `${a.name} restored`)}>Restore</Button>}>
           Archived {dateOf(a.archived!.offset)} by {userName(a.archived!.byId)} · {a.archived!.reason}. This account is read-only.
         </Callout>
       )}
@@ -136,7 +136,7 @@ export function AccountPage() {
                 <Panel title="At a glance">
                   <KeyValue items={[['Active policies', active.length || null], ['Annual premium', premium ? usd(premium) : null], ['Next expiration', nextExp != null ? `${dateOf(nextExp)} (${inDays(nextExp)})` : null], ['Open opportunities', openOpps.length || null], ['Open requests', openServices.length || null], ['Open tasks', tasks.length || null]]} />
                 </Panel>
-                <Panel title="Open tasks" actions={user.role !== 'admin' && <Button size="sm" onClick={() => setTaskSheet('new')}>New task</Button>}>
+                <Panel title="Open tasks" actions={user.role !== 'admin' && <Button onClick={() => setTaskSheet('new')}>New task</Button>}>
                   {tasks.length ? (
                     <ul className="flex flex-col divide-y divide-fill">
                       {[...tasks].sort((x, y) => x.dueOffset - y.dueOffset).slice(0, 6).map((t) => (
@@ -157,7 +157,7 @@ export function AccountPage() {
                 </Panel>
               </div>
               <div className="flex flex-col gap-4">
-                <Panel title="Contacts" actions={user.role !== 'admin' && !archived && <Button size="sm" onClick={() => setDialog('contacts')}>Manage contacts</Button>}>
+                <Panel title="Contacts" actions={user.role !== 'admin' && !archived && <Button onClick={() => setDialog('contacts')}>Manage contacts</Button>}>
                   {contacts.length ? (
                     <ul className="flex flex-col gap-2 text-base">
                       {contacts.map((c) => (
@@ -216,7 +216,7 @@ export function AccountPage() {
             <div className="flex flex-col gap-4">
               {a.kind === 'Business' && <TabBar param="sub" tabs={[{ id: 'requests', label: 'Requests', count: openServices.length }, { id: 'certificates', label: 'Certificates', count: (data.certificates ?? []).filter((c) => c.accountId === a.id && (c.status === 'Requested' || c.status === 'Needs review')).length || null }, { id: 'holders', label: 'Holders', count: (data.holders ?? []).filter((h) => h.accountId === a.id && h.status !== 'Inactive').length || null }]} />}
               {(a.kind !== 'Business' || sub === 'requests') && (
-                <Panel title="Service requests" actions={user.role !== 'admin' && active.length > 0 && <Button size="sm" onClick={() => setNewRequest(true)}>New request</Button>}>
+                <Panel title="Service requests" actions={user.role !== 'admin' && active.length > 0 && <Button onClick={() => setNewRequest(true)}>New request</Button>}>
                   {services.length ? (
                     <Table head={['Request', 'Type', 'Status', 'Created', 'Owner']} rows={[...services].sort((x, y) => y.createdOffset - x.createdOffset).map((r) => [<Link key="r" to={`/service/${r.id}`} className="text-link hover:underline"><span className="font-mono text-sm">{r.id}</span> {r.subject}</Link>, r.type, <StatusCell key="s" status={r.status} />, dateOf(r.createdOffset), userName(r.ownerId)])} />
                   ) : (

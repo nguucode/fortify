@@ -198,7 +198,7 @@ export function AccountsPage() {
       <FilterChips className="mt-3" filters={FILTERS} extra={includeArchived ? [{ k: 'archived', label: 'Including archived' }] : []} />
       {selected.size > 0 && (
         <SelectionBar matching count={selected.size} total={result.total} onSelectAll={result.total > selected.size ? () => setSelected(new Set(queryAccounts(state.rows, { view, search: q, filters, sort, page: 1, pageSize: 100000, includeArchived }).rows.map((r) => r.id))) : undefined} onClear={() => setSelected(new Set())}>
-          <Button size="sm" onClick={() => setReassign(true)}>Reassign {selected.size.toLocaleString('en-US')} accounts</Button>
+          <Button onClick={() => setReassign(true)}>Reassign {selected.size.toLocaleString('en-US')} accounts</Button>
         </SelectionBar>
       )}
       {creating && <AccountFormSheet onClose={() => setCreating(false)} />}

@@ -103,7 +103,7 @@ components:
     backgroundColor: "{colors.primary-hover}"
   button-secondary:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.link}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: "0 12px"
@@ -113,7 +113,7 @@ components:
   button-ghost:
     textColor: "{colors.label}"
     rounded: "{rounded.md}"
-    height: "32px"
+    height: "36px"
   input-search:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -232,7 +232,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Well Grey** (recessed): row hover, button hover, ghost hover, skeleton bars.
 - **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
-- **Control Line** (line-control): form control edges only (inputs, selects, toggles at rest). 3.16:1 on white, which passes WCAG 1.4.11.
+- **Control Line** (line-control): form control and secondary button edges (inputs, selects, toggles at rest, secondary buttons). 3.16:1 on white, which passes WCAG 1.4.11.
 - **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker and the calendar's now line.
 - **Ink** (ink): default body and cell text.
 - **Label** (label): secondary UI text, inactive nav, ghost buttons, filter labels.
@@ -301,14 +301,14 @@ Responsive: the global search entry collapses to an icon button below 1024px; th
 Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px ring; real shadows appear only on floating layers.
 
 ### Shadow Vocabulary
-- **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, secondary buttons, filter chips, global search entry.
-- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls (search input, selects, toggle off-state) and hover on the global search entry and avatar.
+- **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, filter chips, global search entry.
+- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls and secondary buttons (search input, selects, toggle off-state) and hover on the global search entry and avatar.
 - **Pop** (`box-shadow: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): popovers, menus, toasts, the command palette, the hover-expanded sidebar.
 
 ### Named Rules
 **The Ring Not Border Rule.** Surfaces get edges from a ring shadow, never a CSS border. 1px `line` borders are reserved for structural shell dividers (top bar bottom, sidebar edge, tab strip, sidebar footer), and `fill` borders for table row dividers.
 
-**The Two-Edge Rule.** Cards and tables keep the 0.1 hairline; only form controls get the 0.45 control line.
+**The Two-Edge Rule.** Cards and tables keep the 0.1 hairline; form controls and secondary buttons get the 0.45 control line.
 
 ## Shapes
 
@@ -318,9 +318,9 @@ Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px i
 
 ### Buttons
 Compact and quiet; only one per toolbar is blue.
-- **Shape:** 8px radius, 36px tall (32px small variant), 12px horizontal padding, 6px icon gap, 14px/500 label.
+- **Shape:** 8px radius, 36px tall (one size: buttons, inputs, selects and segmented controls share the height so a mixed row lines up), 12px horizontal padding, 6px icon gap, 14px/500 label.
 - **Primary:** Action Blue fill, white label, leading "+" icon for create actions. Hover shifts to Pressed Blue.
-- **Secondary:** white with a ring, ink label, leading icon (Filters, Export). Hover fills Well Grey.
+- **Secondary:** white with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Well Grey. The colored label and 0.45 edge make it read as a button; the edge matches inputs and selects.
 - **Ghost:** no fill, label color; hover fills Well Grey and text goes strong. Used for icon buttons in the top bar.
 - **Toggle:** a secondary button with `aria-pressed` (Assigned to me, Mine, P0/P1/P2, renewal bands). Pressed fills Well Grey with strong text and the control ring; an optional count pill follows the label. Several mutually exclusive options are a Segmented control instead.
 - **Danger:** Danger fill, white label, Danger Text on hover. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
@@ -333,7 +333,7 @@ Compact and quiet; only one per toolbar is blue.
 - **Applied filter chip** (`FilterChip`, `FilterChips`): 28px, white with ring, 8px radius, 13px text, a 20px remove button; followed by a "Clear all" link.
 
 ### Segmented control
-`Segmented`: a recessed 8px track with 2px padding and 4px-radius items; the selected item is white with a ring, 13px/500 strong. 36px in toolbars and page headers, 32px inside panels, sheets and popovers. Radiogroup semantics. Used for view switchers (Board/List, Month/Week/Day), short scopes (Open/All, Month/Year to date) and small pickers.
+`Segmented`: a recessed 8px track with 2px padding and 4px-radius items; the selected item is white with a ring, 13px/500 strong. 36px everywhere. Radiogroup semantics. Used for view switchers (Board/List, Month/Week/Day), short scopes (Open/All, Month/Year to date) and small pickers.
 
 ### Callouts
 `Callout`: an inline message with a status tint, a ring, 8px radius, 8px/12px padding, a 16px tone icon (warning triangle, danger circle, success check, info) and 14px ink text, with at most one trailing action. Tones: warning (needs attention, may duplicate), danger (errors that block a save; role alert), success (done), info (neutral notes). The `bleed` variant is a full-width banner under a record header (archived Account, pending certificate) with a bottom divider instead of a ring. `AttentionCallout` is the collapsible list form of the warning tone.

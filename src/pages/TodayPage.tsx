@@ -181,9 +181,9 @@ function RenewalsDue({ agency }: { agency?: boolean }) {
       to="/renewals"
       toolbar={
         <div className="flex flex-wrap items-center gap-2">
-          {!agency && <Segmented size="sm" label="Renewal scope" value={scope} options={opts('Mine', 'Office')} onChange={setScope} />}
+          {!agency && <Segmented label="Renewal scope" value={scope} options={opts('Mine', 'Office')} onChange={setScope} />}
           {BANDS.map(([label], i) => (
-            <Button key={label} size="sm" aria-pressed={band === i} onClick={() => setBand(band === i ? null : i)}>
+            <Button key={label} aria-pressed={band === i} onClick={() => setBand(band === i ? null : i)}>
               {label} <CountPill n={open.filter((r) => inBand(r, i)).length} />
             </Button>
           ))}
@@ -261,9 +261,9 @@ function ServiceQueue() {
       to="/service"
       toolbar={
         <div className="flex flex-wrap items-center gap-2">
-          <Segmented size="sm" label="Service scope" value={scope} options={opts('Mine', 'Office')} onChange={setScope} />
+          <Segmented label="Service scope" value={scope} options={opts('Mine', 'Office')} onChange={setScope} />
           {SR_STATUSES.map((s) => (
-            <Button key={s} size="sm" aria-pressed={status === s} onClick={() => setStatus(status === s ? null : s)}>
+            <Button key={s} aria-pressed={status === s} onClick={() => setStatus(status === s ? null : s)}>
               {s} <CountPill n={Math.min(99, open.filter((r) => r.status === s).length)} />
             </Button>
           ))}

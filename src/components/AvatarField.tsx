@@ -46,8 +46,8 @@ export function AvatarField({ name, photo, onChange }: { name: string; photo?: s
       <Avatar name={name.trim() || '?'} photo={photo} size="xl" />
       <div className="flex flex-col gap-1">
         <div className="flex gap-2">
-          <Button size="sm" onClick={() => input.current?.click()} disabled={busy}>{busy ? 'Processing…' : photo ? 'Change photo' : 'Upload photo'}</Button>
-          {photo && <Button size="sm" variant="ghost" onClick={() => { onChange(undefined); setError(null) }} disabled={busy}>Remove</Button>}
+          <Button onClick={() => input.current?.click()} disabled={busy}>{busy ? 'Processing…' : photo ? 'Change photo' : 'Upload photo'}</Button>
+          {photo && <Button variant="ghost" onClick={() => { onChange(undefined); setError(null) }} disabled={busy}>Remove</Button>}
         </div>
         {error ? <span role="alert" className="text-sm text-danger-text">{error}</span> : <span className="text-sm text-muted">PNG, JPG, WebP or GIF, up to 5 MB. Cropped to a square.</span>}
       </div>

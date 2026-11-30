@@ -166,7 +166,7 @@ export function SettingsOffices() {
       <PageTitle className="mb-5" title="Offices" description="Fortify supports the agency's three offices." badge={<ReadOnlyBadge />} />
       <div className="flex flex-col gap-3">
         {data.offices.map((o) => (
-          <Panel key={o.id} title={`${o.name} ${o.state}`} actions={<Edit><Button size="sm" onClick={() => setEditing(o)}>Edit</Button></Edit>}>
+          <Panel key={o.id} title={`${o.name} ${o.state}`} actions={<Edit><Button onClick={() => setEditing(o)}>Edit</Button></Edit>}>
             <KeyValue items={[['Address', [o.address1, o.address2, `${o.city}, ${o.state} ${o.zip ?? ''}`].filter(Boolean).join(', ')], ['Phone', o.phone ?? null], ['Email', o.email ?? null], ['Time zone', o.state === 'FL' ? 'Eastern' : 'Central'], ['Business hours', o.hours ?? null], ['Users', <Link key="u" to={`/settings/users?office=${o.id}`} className="text-link hover:underline">{data.users.filter((u) => u.officeId === o.id && u.status !== 'Deactivated').length}</Link>], ['Accounts', <Link key="a" to={`/accounts?office=${o.id}`} className="text-link hover:underline">{data.accounts.filter((a) => a.officeId === o.id && a.lifecycle === 'active').length}</Link>]]} />
           </Panel>
         ))}
@@ -216,7 +216,7 @@ export function SettingsRoles() {
               <span className="w-36 text-label">{sc}</span>
               <span className="flex-1 text-label">{desc}</span>
               <Link to={`/settings/users?role=${r}`} className="text-sm text-link hover:underline">{ROLE_LABEL[r]} · {data.users.filter((u) => u.role === r && u.status !== 'Deactivated').length} users</Link>
-              <Button size="sm" onClick={() => { const u = data.users.find((x) => x.role === r && x.status === 'Active'); if (u) { setUser(u); navigate('/today') } }}>View as {ROLE_LABEL[r]}</Button>
+              <Button onClick={() => { const u = data.users.find((x) => x.role === r && x.status === 'Active'); if (u) { setUser(u); navigate('/today') } }}>View as {ROLE_LABEL[r]}</Button>
             </li>
           ))}
         </ul>
@@ -263,12 +263,12 @@ export function SettingsPipeline() {
       <ul className="divide-y divide-fill">
         {draft[key].map((r, i) => (
           <li key={i} className="flex items-center gap-2 py-1.5">
-            <input aria-label={`Reason ${i + 1}`} disabled={!canEdit || r.retired} className={cx(controlCls('sm'), 'w-full', r.retired && 'text-muted line-through')} value={r.name} onChange={(e) => setDraft({ ...draft, [key]: draft[key].map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
-            <Edit><Button size="sm" onClick={() => setDraft({ ...draft, [key]: draft[key].map((x, j) => (j === i ? { ...x, retired: !x.retired } : x)) })}>{r.retired ? 'Restore' : 'Retire'}</Button></Edit>
+            <input aria-label={`Reason ${i + 1}`} disabled={!canEdit || r.retired} className={cx(controlCls(), 'w-full', r.retired && 'text-muted line-through')} value={r.name} onChange={(e) => setDraft({ ...draft, [key]: draft[key].map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
+            <Edit><Button onClick={() => setDraft({ ...draft, [key]: draft[key].map((x, j) => (j === i ? { ...x, retired: !x.retired } : x)) })}>{r.retired ? 'Restore' : 'Retire'}</Button></Edit>
           </li>
         ))}
       </ul>
-      {canEdit && <div className="mt-2 flex gap-2"><input aria-label="New reason" className={cx(controlCls('sm'), 'w-full')} value={value} onChange={(e) => setValue(e.target.value)} placeholder="New reason" /><Button size="sm" disabled={!value.trim()} onClick={() => { setDraft({ ...draft, [key]: [...draft[key], { name: value.trim() }] }); setValue('') }}>Add</Button></div>}
+      {canEdit && <div className="mt-2 flex gap-2"><input aria-label="New reason" className={cx(controlCls(), 'w-full')} value={value} onChange={(e) => setValue(e.target.value)} placeholder="New reason" /><Button disabled={!value.trim()} onClick={() => { setDraft({ ...draft, [key]: [...draft[key], { name: value.trim() }] }); setValue('') }}>Add</Button></div>}
       <p className="mt-2 text-sm text-muted">Retired reasons stay on past records and leave the picker.</p>
     </Panel>
   )
@@ -284,8 +284,8 @@ export function SettingsPipeline() {
               <tr key={st} className={mini.tr}>
                 <td className={cx(mini.td, 'font-medium')}>{st}</td>
                 {st === 'Won' || st === 'Lost' ? <><td className={cx(mini.td, 'text-label')}>{draft.stages[st]?.probability ?? (st === 'Won' ? 100 : 0)}</td><td className={cx(mini.td, 'text-muted')}>—</td></> : <>
-                <td className={mini.td}><input aria-label={`${st} probability`} inputMode="numeric" disabled={!canEdit} className={cx(controlCls('sm'), 'w-full max-w-24')} value={draft.stages[st]?.probability ?? 0} onChange={(e) => setDraft({ ...draft, stages: { ...draft.stages, [st]: { ...draft.stages[st], probability: Math.min(100, Number(e.target.value.replace(/\D/g, '')) || 0) } } })} /></td>
-                <td className={mini.td}><input aria-label={`${st} stale days`} inputMode="numeric" disabled={!canEdit} className={cx(controlCls('sm'), 'w-full max-w-24')} value={draft.stages[st]?.staleDays ?? 0} onChange={(e) => setDraft({ ...draft, stages: { ...draft.stages, [st]: { ...draft.stages[st], staleDays: Math.min(90, Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1)) } } })} /></td></>}
+                <td className={mini.td}><input aria-label={`${st} probability`} inputMode="numeric" disabled={!canEdit} className={cx(controlCls(), 'w-full max-w-24')} value={draft.stages[st]?.probability ?? 0} onChange={(e) => setDraft({ ...draft, stages: { ...draft.stages, [st]: { ...draft.stages[st], probability: Math.min(100, Number(e.target.value.replace(/\D/g, '')) || 0) } } })} /></td>
+                <td className={mini.td}><input aria-label={`${st} stale days`} inputMode="numeric" disabled={!canEdit} className={cx(controlCls(), 'w-full max-w-24')} value={draft.stages[st]?.staleDays ?? 0} onChange={(e) => setDraft({ ...draft, stages: { ...draft.stages, [st]: { ...draft.stages[st], staleDays: Math.min(90, Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1)) } } })} /></td></>}
               </tr>
             ))}
           </tbody>
@@ -334,8 +334,8 @@ export function SettingsTemplates() {
       render: (t) => (
         <Edit>
           <span className="flex gap-1">
-            <Button size="sm" onClick={() => setEditing({ ...t, id: '', name: `Copy of ${t.name}` })}>Duplicate</Button>
-            <Button size="sm" onClick={() => mutate((s) => s.setTemplateStatus(t.id, t.status === 'Active' ? 'Retired' : 'Active'), t.status === 'Active' ? 'Template retired' : 'Template restored')}>{t.status === 'Active' ? 'Retire' : 'Restore'}</Button>
+            <Button onClick={() => setEditing({ ...t, id: '', name: `Copy of ${t.name}` })}>Duplicate</Button>
+            <Button onClick={() => mutate((s) => s.setTemplateStatus(t.id, t.status === 'Active' ? 'Retired' : 'Active'), t.status === 'Active' ? 'Template retired' : 'Template restored')}>{t.status === 'Active' ? 'Retire' : 'Restore'}</Button>
           </span>
         </Edit>
       ),
@@ -396,7 +396,7 @@ function TemplateEditor({ template: t, onClose }: { template?: Template; onClose
       </fieldset>
       <section className="mt-5 border-t border-fill pt-4">
         <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-base font-semibold text-strong">Preview</h3>
-          <Select size="sm" aria-label="Sample account" value={sample} onChange={(e) => setSample(e.target.value)} className="max-w-60">{data.accounts.filter((a) => a.lifecycle === 'active').slice(0, 40).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>
+          <Select aria-label="Sample account" value={sample} onChange={(e) => setSample(e.target.value)} className="max-w-60">{data.accounts.filter((a) => a.lifecycle === 'active').slice(0, 40).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>
         </div>
         <div className="rounded-md bg-recessed p-3 text-base whitespace-pre-wrap">
           {v.channel === 'Email' && <p className="mb-2 font-medium">{preview(v.subject)}</p>}
@@ -602,7 +602,7 @@ export function SettingsIntegrations() {
               {k !== 'ams' && (
                 <div className="mt-3">
                   <Edit>
-                    {busy === k ? <Button size="sm" disabled>Connecting…</Button> : st.status === 'Connected' ? <Button size="sm" onClick={() => setConfirm({ key: k, to: 'Not connected' })}>Disconnect</Button> : <Button size="sm" variant={st.status === 'Error' ? 'secondary' : 'primary'} onClick={() => setConfirm({ key: k, to: 'Connected' })}>{st.status === 'Error' ? 'Reconnect' : 'Connect'}</Button>}
+                    {busy === k ? <Button disabled>Connecting…</Button> : st.status === 'Connected' ? <Button onClick={() => setConfirm({ key: k, to: 'Not connected' })}>Disconnect</Button> : <Button variant={st.status === 'Error' ? 'secondary' : 'primary'} onClick={() => setConfirm({ key: k, to: 'Connected' })}>{st.status === 'Error' ? 'Reconnect' : 'Connect'}</Button>}
                   </Edit>
                 </div>
               )}

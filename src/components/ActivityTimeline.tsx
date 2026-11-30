@@ -171,7 +171,7 @@ function Entry({ a }: { a: Activity }) {
         {editing ? (
           <div className="mt-1 flex flex-col gap-2">
             <textarea aria-label="Edit note" className={`${inputCls} h-20 py-2`} value={text} onChange={(e) => setText(e.target.value)} />
-            <span className="flex gap-2"><Button size="sm" variant="primary" onClick={() => mutate((s) => s.editNote(a.id, text, user.id), 'Note updated').then(() => setEditing(false)).catch(() => {})}>Save</Button><Button size="sm" onClick={() => { setText(a.body ?? ''); setEditing(false) }}>Cancel</Button></span>
+            <span className="flex gap-2"><Button variant="primary" onClick={() => mutate((s) => s.editNote(a.id, text, user.id), 'Note updated').then(() => setEditing(false)).catch(() => {})}>Save</Button><Button onClick={() => { setText(a.body ?? ''); setEditing(false) }}>Cancel</Button></span>
           </div>
         ) : (
           a.body && <p className="mt-0.5 text-sm text-muted">{withMentions(a.body, a.mentions, userName)}</p>
