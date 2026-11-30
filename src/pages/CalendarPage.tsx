@@ -155,7 +155,7 @@ export function CalendarPage() {
   const nowMin = now.getHours() * 60 + now.getMinutes()
   return (
     <div className="flex h-full flex-col px-8 pt-6 pb-6 max-sm:px-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle title="Calendar" description={`${title}${who !== user.id ? ` · ${userName(who)}` : ''}`} />
         <div className="flex flex-wrap items-center gap-2">
           {user.role !== 'producer' && (
