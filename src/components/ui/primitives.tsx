@@ -1,6 +1,6 @@
 import * as RTooltip from '@radix-ui/react-tooltip'
-import { AlertCircle, AlertTriangle, CheckCircle2, Clock, Info, Search, X, type LucideIcon } from 'lucide-react'
-import { forwardRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { AlertCircle, AlertTriangle, Building2, CheckCircle2, Clock, Info, Search, X, type LucideIcon } from 'lucide-react'
+import { forwardRef, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { changeTone, type DueTone } from '@/domain/urgency'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -80,16 +80,18 @@ export function Badge({ children, icon: Icon, className, title }: { children: Re
   )
 }
 
-/** Avatar: the person's photo, else initials on a neutral fill (no per-person hues: they read as status or a second accent). sm 24px for list rows, md 28px for the top bar, lg 32px for two-line rows and record headers, xl 48px for the photo picker. `square` marks an organisation (Business) rather than a person. */
+/** Avatar: the person's photo, else initials on a light tint whose hue is hashed from the name (stable per person). sm 24px for list rows, md 28px for the top bar, lg 32px for two-line rows and record headers, xl 48px for the photo picker. `square` marks an organisation (Business): a building icon instead of initials. */
 export function Avatar({ name, photo, size = 'sm', className, labelled, square }: { name: string; photo?: string; size?: 'sm' | 'md' | 'lg' | 'xl'; square?: boolean; className?: string; /** Announce the name: set when no visible name sits beside the avatar. */ labelled?: boolean }) {
   const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 360
   return (
     <span
       {...(labelled ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}
       title={name}
-      className={cx('grid shrink-0 place-items-center overflow-hidden bg-fill text-xs font-medium text-label', square ? 'rounded-md' : 'rounded-full', size === 'sm' ? 'size-6' : size === 'md' ? 'size-7' : size === 'lg' ? 'size-8 text-sm' : 'size-12 text-base', className)}
+      style={photo ? undefined : { '--avatar-h': hue } as CSSProperties}
+      className={cx('grid shrink-0 place-items-center overflow-hidden text-xs font-medium', photo ? 'bg-fill' : 'avatar-tint', square ? 'rounded-md' : 'rounded-full', size === 'sm' ? 'size-6' : size === 'md' ? 'size-7' : size === 'lg' ? 'size-8 text-sm' : 'size-12 text-base', className)}
     >
-      {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initials}
+      {photo ? <img src={photo} alt="" className="size-full object-cover" /> : square ? <Building2 className="size-[55%]" strokeWidth={1.75} /> : initials}
     </span>
   )
 }

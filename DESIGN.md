@@ -230,7 +230,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Console Grey** (canvas): page background, top bar and sidebar.
 - **Paper White** (surface): tables, controls, popovers, toasts. Named `surface`, not `base`, because Tailwind v4's `text-base` size utility collides with a `base` color.
 - **Well Grey** (recessed): row hover, button hover, ghost hover, skeleton bars.
-- **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, avatar, the ribbon baseline, scrollbar thumb.
+- **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
 - **Control Line** (line-control): form control edges only (inputs, selects, toggles at rest). 3.16:1 on white, which passes WCAG 1.4.11.
 - **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker and the calendar's now line.
@@ -312,7 +312,7 @@ Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px r
 
 ## Shapes
 
-Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px is the base: buttons, inputs (the global search entry included), panels, cards, callouts, table containers, nav items, popovers and toasts (the logomark uses its own squircle); 12px only for the content area, the command palette, dialogs and chat bubbles; 4px for menu items, segmented items, kbd hints, dismiss buttons, highlights and skeleton bars; full round for count pills, badges, status dots, toggles and avatars. No other radius values. The table container rounds only its top corners; the pagination footer closes the bottom.
+Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px is the base: buttons, inputs (the global search entry included), panels, cards, callouts, table containers, nav items, popovers and toasts (the logomark uses its own squircle); 12px only for the content area, the command palette, dialogs and chat bubbles; 4px for menu items, segmented items, kbd hints, dismiss buttons, highlights and skeleton bars; full round for count pills, badges, status dots, toggles and person avatars (Business avatars take 8px). No other radius values. The table container rounds only its top corners; the pagination footer closes the bottom.
 
 ## Components
 
@@ -348,7 +348,7 @@ Compact and quiet; only one per toolbar is blue.
 `ProgressLine`: the one progress indicator, a solid 2px Action Blue line (table refetch, AMS sync, palette search). No pulsing bars.
 
 ### Avatar
-`Avatar`: initials on a fill circle, 12px/500 label text; 24px in rows and timelines, 28px for the top-bar account menu.
+`Avatar`: photo, else initials on a light tint (93% L, 0.045 C) of a hue hashed from the name, text the same hue at 42% L; a Business account is a rounded square with a building icon instead of initials. 12px/500; 24px in rows and timelines, 28px for the top-bar account menu.
 
 ### Status Cell
 An 8px colored dot plus a 13px/500 label in the hue's AA text color (info-text, success-text, warning-text, danger-text; neutral is label grey), optional muted "· reason" with a tooltip. Never a filled colored pill. Unknown statuses fall back to the neutral dot. Empty status shows a muted "—".

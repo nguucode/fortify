@@ -271,6 +271,16 @@
   }
 }
 
+/* Avatar placeholder: a light tint of a per-name hue (Avatar sets --avatar-h). Low chroma so it never reads as a status hue. */
+@utility avatar-tint {
+  background-color: oklch(93% 0.045 var(--avatar-h));
+  color: oklch(42% 0.09 var(--avatar-h));
+  html[data-theme='dark'] & {
+    background-color: oklch(34% 0.05 var(--avatar-h));
+    color: oklch(88% 0.06 var(--avatar-h));
+  }
+}
+
 /* color-mix resolves --color-strong on the item itself, so chrome-scoped overrides (picked backgrounds) apply. */
 @utility nav-hover {
   background-color: color-mix(in oklab, var(--color-strong) var(--nav-hover-a), transparent);
