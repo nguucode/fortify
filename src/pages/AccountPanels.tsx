@@ -122,11 +122,11 @@ export function DetailsPanel({ account, onEdit }: { account: Account; onEdit?: (
           <ul className="divide-y divide-fill">
             {locations.map((l) => (
               <li key={l.id}>
-                <Link to={`/policies/${l.policyId}`} className="grid h-10 grid-cols-[32px_1fr_auto_auto] items-center gap-3 text-base hover:text-link">
+                <Link to={`/policies/${l.policyId}`} className="grid h-10 grid-cols-[32px_minmax(0,1fr)_160px_96px] items-center gap-x-6 text-base hover:text-link">
                   <span className="tabular text-sm text-muted">#{l.number}</span>
                   <span className="truncate">{l.address}</span>
-                  <span className="text-sm text-label">{l.occupancy}</span>
-                  <span className="tabular text-sm text-label">{usd(l.buildingValue)}</span>
+                  <span className="truncate text-sm text-label">{l.occupancy}</span>
+                  <span className="tabular text-right text-sm text-label">{usd(l.buildingValue)}</span>
                 </Link>
               </li>
             ))}
@@ -373,11 +373,11 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
           const row = (x: XDate) => {
             const o = x.opportunityId ? data.opportunities.find((y) => y.id === x.opportunityId) : undefined
             return (
-              <li key={x.id} className="grid grid-cols-[1fr_auto_auto_auto_auto_auto] items-center gap-3 py-2 text-base max-md:grid-cols-[1fr_auto]">
+              <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_80px_88px_72px_64px_104px] items-center gap-x-6 py-2 text-base max-md:grid-cols-[minmax(0,1fr)_88px]">
                 <button onClick={() => setXd(x)} className="min-w-0 truncate text-left text-strong hover:text-link hover:underline">{x.line} · {x.currentCarrier}</button>
-                <span className="tabular text-sm text-label max-md:hidden">{x.premium ? usd(x.premium) : '—'}</span>
+                <span className="tabular text-right text-sm text-label max-md:hidden">{x.premium ? usd(x.premium) : '—'}</span>
                 <span className="tabular text-sm">{dateOf(x.xDateOffset)}</span>
-                <span className={cx('w-20 text-right text-sm max-md:hidden', x.xDateOffset < 0 ? 'text-muted' : 'text-label')}><Due tone={x.xDateOffset < 0 ? null : dueTone(x.xDateOffset, account.kind === 'Business' ? 90 : 45)}>{x.xDateOffset < 0 ? 'passed' : `${x.xDateOffset} days`}</Due></span>
+                <span className={cx('text-right text-sm max-md:hidden', x.xDateOffset < 0 ? 'text-muted' : 'text-label')}><Due tone={x.xDateOffset < 0 ? null : dueTone(x.xDateOffset, account.kind === 'Business' ? 90 : 45)}>{x.xDateOffset < 0 ? 'passed' : `${x.xDateOffset} days`}</Due></span>
                 <span className="text-sm text-label max-md:hidden">{x.interestLevel}</span>
                 <span className="text-sm max-md:hidden">{o ? <Link to={`/pipeline/${o.id}`} className="text-link hover:underline">{o.stage}</Link> : <span className="text-muted">—</span>}</span>
               </li>
@@ -455,7 +455,7 @@ export function RenewalsTab({ account }: { account: Account }) {
           <ul className="divide-y divide-fill">
             {past.map((r) => (
               <li key={r.id}>
-                <Link to={`/renewals/${r.id}`} className="tabular grid h-10 grid-cols-[1fr_120px_140px_90px] items-center gap-3 text-base hover:text-link">
+                <Link to={`/renewals/${r.id}`} className="tabular grid h-10 grid-cols-[minmax(0,1fr)_96px_140px_80px] items-center gap-x-6 text-base hover:text-link">
                   <span className="truncate">{pol(r.policyId).line} · {pol(r.policyId).policyNumber}</span>
                   <span>{dateOf(termOf(r.termId).expirationOffset)}</span>
                   <span>{r.decision ?? '—'}</span>

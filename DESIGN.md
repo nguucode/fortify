@@ -368,6 +368,8 @@ White container, ring, 8px radius (top corners only when the pagination footer c
 
 **Small tables** inside panels and sheets use the same grammar through the `mini` classes: 12px cell padding, 40px rows, fill dividers, no toolbar.
 
+**Row lists** (widget and panel lists built as one grid per row, not a `<table>`): every column except the primary one has a fixed width, never `auto`, so a column starts at the same x in every row; columns are 24px apart (`gap-x-6`, the same as 12px + 12px table cell padding); an optional icon keeps a fixed slot even when absent; numbers align right.
+
 **Loading:** skeleton rows only on first load, and only after 150ms, so fast loads never flash. **Refetch:** rows stay in place and a solid 2px Action Blue line runs under the header row. **Empty and error:** left-aligned, no illustration: a 24px muted (or danger) icon, a 16/500 title, a muted body, and one action.
 
 ### Inputs / Fields

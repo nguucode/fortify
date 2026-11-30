@@ -133,7 +133,7 @@ export function RecordHeader({ back, icon: Icon, title, meta, status, actions }:
       <Link to={back.to} className="text-sm text-label hover:text-link hover:underline">
         ← {back.label}
       </Link>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="flex items-start gap-2 text-title font-semibold text-strong">
             {Icon && <Icon aria-hidden className="mt-[3px] size-6 shrink-0 text-muted" strokeWidth={1.75} />}
@@ -458,7 +458,7 @@ export function useView(views: string[], param = 'view') {
 /** List page title block used by every module list. */
 export function PageTitle({ title, description, actions, badge, className }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; badge?: ReactNode; className?: string }) {
   return (
-    <header className={cx('flex items-start justify-between gap-6', className)}>
+    <header className={cx('flex items-center justify-between gap-6', className)}>
       <div className="min-w-0">
         <h1 className="flex items-center gap-2 text-title font-semibold text-strong">{title}{badge}</h1>
         {description && <p className="mt-1 text-base text-muted">{description}</p>}

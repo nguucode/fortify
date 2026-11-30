@@ -62,14 +62,15 @@ export function UpcomingXDates() {
             const task = x.followUpTaskId ? data.tasks.find((t) => t.id === x.followUpTaskId) : undefined
             return (
               <li key={x.id}>
-                <button onClick={() => navigate(`/accounts/${a.id}?tab=sales`)} className="grid w-full grid-cols-[1fr_auto_auto] items-center gap-3 px-4 py-2 text-left hover:bg-recessed">
+                <button onClick={() => navigate(`/accounts/${a.id}?tab=sales`)} className="grid w-full grid-cols-[minmax(0,1fr)_96px_104px] items-center gap-x-6 px-4 py-2 text-left hover:bg-recessed">
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-strong">{a.name} <span className="text-sm font-normal text-muted">· {a.status}</span></span>
                     <span className="block truncate text-sm text-label">{x.line} · {x.currentCarrier}{x.premium ? ` · ${usd(x.premium)}` : ''}</span>
                   </span>
                   <span className="tabular text-right text-sm">{dateOf(x.xDateOffset)}<span className="block text-muted">{inDays(x.xDateOffset)}</span></span>
                   <span className="flex items-center gap-2">
-                    {x.xDateOffset <= w && <Tip label={`Quote window open.${task ? ` A Task was created on ${dateOf(task.dueOffset)}.` : ''}`}><Info aria-label="Quote window open" className="size-4 text-link" strokeWidth={1.75} /></Tip>}
+                    {/* fixed icon slot so the interest status starts at the same x in every row */}
+                    <span className="flex size-4 shrink-0">{x.xDateOffset <= w && <Tip label={`Quote window open.${task ? ` A Task was created on ${dateOf(task.dueOffset)}.` : ''}`}><Info aria-label="Quote window open" className="size-4 text-link" strokeWidth={1.75} /></Tip>}</span>
                     {(() => { const lvl = x.interestLevel === 'High' ? 'High' : x.interestLevel === 'Low' ? 'Low' : 'Medium'; return <StatusCell status={lvl} tone={INTEREST_TONE[lvl]} /> })()}
                   </span>
                 </button>
@@ -197,13 +198,13 @@ export function CertificatesWaiting() {
             const h = ageOf(c.history?.[0]?.at)
             return (
               <li key={c.id}>
-                <button onClick={() => navigate(`/certificates/${c.id}`)} className="grid w-full grid-cols-[1fr_auto] gap-3 px-4 py-2 text-left hover:bg-recessed">
+                <button onClick={() => navigate(`/certificates/${c.id}`)} className="grid w-full grid-cols-[minmax(0,1fr)_64px] gap-x-6 px-4 py-2 text-left hover:bg-recessed">
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-strong">{data.holders?.find((x) => x.id === c.holderId)?.name}</span>
                     <span className="block truncate text-sm text-muted">{account(c.accountId)?.name} · {provisions(c)}</span>
                     {tab === 'In review' && <span className="block text-sm text-label">Waiting on {principals.filter((p) => p.id !== c.submittedById).map((p) => userName(p.id)).join(' or ')}</span>}
                   </span>
-                  <Due tone={tab === 'To issue' && h > 4 ? 'soon' : null} className={cx('text-sm', !(tab === 'To issue' && h > 4) && 'text-label')}>{ageText(h)}</Due>
+                  <Due tone={tab === 'To issue' && h > 4 ? 'soon' : null} className={cx('justify-end text-sm', !(tab === 'To issue' && h > 4) && 'text-label')}>{ageText(h)}</Due>
                 </button>
               </li>
             )
@@ -351,13 +352,13 @@ export function CertificateApprovals() {
             const own = [c.submittedById, c.preparedById, c.createdById].includes(user.id)
             return (
               <li key={c.id}>
-                <button onClick={() => navigate(`/certificates/${c.id}?mode=review`)} className="grid w-full grid-cols-[1fr_auto] gap-3 px-4 py-2 text-left hover:bg-recessed">
+                <button onClick={() => navigate(`/certificates/${c.id}?mode=review`)} className="grid w-full grid-cols-[minmax(0,1fr)_64px] gap-x-6 px-4 py-2 text-left hover:bg-recessed">
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-strong">{data.holders?.find((x) => x.id === c.holderId)?.name}</span>
                     <span className="block truncate text-sm text-muted">{account(c.accountId)?.name} · Prepared by {userName(c.preparedById ?? c.submittedById)}</span>
                     <span className="block truncate text-sm text-label">{own ? 'Needs another Principal' : provisions(c)}</span>
                   </span>
-                  <Due tone={h > 9 ? 'overdue' : h > 4 ? 'soon' : null} className={cx('text-sm', h <= 4 && 'text-label')}>{ageText(h)}</Due>
+                  <Due tone={h > 9 ? 'overdue' : h > 4 ? 'soon' : null} className={cx('justify-end text-sm', h <= 4 && 'text-label')}>{ageText(h)}</Due>
                 </button>
               </li>
             )
@@ -391,7 +392,7 @@ export function UsersAndLicenses() {
         <ul className="pb-2">
           {lic.map(({ u, l }, i) => (
             <li key={i}>
-              <button onClick={() => navigate('/settings/licenses')} className="tabular grid w-full grid-cols-[1fr_48px_1fr_110px_120px] items-center gap-2 px-4 py-1.5 text-left text-sm hover:bg-recessed max-md:grid-cols-[1fr_auto]">
+              <button onClick={() => navigate('/settings/licenses')} className="tabular grid w-full grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)_88px_120px] items-center gap-x-6 px-4 py-1.5 text-left text-sm hover:bg-recessed max-md:grid-cols-[1fr_auto]">
                 <span className="truncate text-base text-strong">{userName(u.id)} <span className="text-sm text-muted">· {office(u.officeId)?.name}</span></span>
                 <span className="max-md:hidden">{l.state}</span>
                 <span className="truncate text-label max-md:hidden">{l.lineOfAuthority}</span>

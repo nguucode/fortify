@@ -46,12 +46,12 @@ function NewLeads() {
       {list.length ? (
         <ul className="divide-y divide-fill border-t border-fill">
           {list.slice(0, 6).map((l) => (
-            <li key={l.id} className="grid grid-cols-[1fr_auto_120px_48px] items-center gap-3 px-4 py-2 max-sm:grid-cols-[1fr_auto]">
+            <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_128px_96px_40px] items-center gap-x-6 px-4 py-2 max-sm:grid-cols-[minmax(0,1fr)_40px]">
               <Link to={`/leads/${l.id}`} className="min-w-0 hover:underline">
                 <span className="block truncate font-medium text-strong">{l.name}</span>
                 <span className="block truncate text-sm text-muted">{lines(l.linesOfInterest)}</span>
               </Link>
-              <span className="text-sm text-label max-sm:hidden">{l.source}</span>
+              <span className="truncate text-sm text-label max-sm:hidden" title={l.source}>{l.source}</span>
               <span className="max-sm:hidden"><StatusCell status={l.status} /></span>
               {l.status === 'New' && l.createdOffset < 0 ? (
                 <Tip label="No contact attempt for 2h+">
