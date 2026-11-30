@@ -1,11 +1,10 @@
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { NotificationsButton } from './Notifications'
 import { MobileNav } from './Sidebar'
-import { GradientEditor } from './GradientEditor'
-import { onCanvasTokens } from './canvasInk'
+import { oklchHex, onCanvasTokens } from './canvasInk'
 import * as Popover from '@radix-ui/react-popover'
 import { Building2, Check, ChevronDown, Palette, Search, SlidersHorizontal, UserRound } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { dataStore, officeName, resetData, useApp, useDemoControls, viewAsUsers } from '@/app/store'
 import { Avatar, cx, Kbd, Tip } from '@/components/ui/primitives'
 import { useToast } from '@/components/ui/toast'
@@ -16,37 +15,60 @@ export const ROLE_LABEL: Record<Role, string> = { producer: 'Producer', 'account
 export const menuContent = 'z-50 min-w-56 rounded-md bg-surface p-1 text-base shadow-pop'
 export const menuItem = 'flex h-8 cursor-default items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-recessed'
 
-type ChromeBg = 'white' | 'transparent'
-type ChromeTheme = { sidebar: ChromeBg; topbar: ChromeBg; content: ChromeBg; app: 'white' | 'gray' | 'custom' | 'gradient'; appColor: string; gradFrom: string; gradTo: string; primary: string; mode: 'light' | 'dark' | 'system' }
+// Appearance presets: the only Topbar / Sidebar / Content combinations offered, each checked against WCAG 2.2
+// (research: vault 00-inbox/research/2026-11-30-app-shell-color-combos.md). Brand colours come from the primary
+// (deep steps only), and content sits on white or on the neutral gray, never on a brand colour, so the chrome text
+// solved by canvasInk.ts never has to carry dense content. The id 'tinted' is the Gradient tile, kept for saved themes.
+// Order is the tile grid (3 columns): White row, Gray row, then the canvases.
+type Preset = 'clean' | 'dark-bar' | 'brand-bar' | 'gray' | 'gray-dark' | 'gray-brand' | 'flat' | 'canvas' | 'tinted'
+const PRESETS: Record<Preset, { name: string; short: string; app: 'white' | 'gray' | 'gradient'; topbar: 'white' | 'dark' | 'brand' | 'transparent'; sidebar: 'white' | 'transparent'; content: 'white' | 'flush' | 'transparent' }> = {
+  clean: { name: 'Clean', short: 'Clean', app: 'white', topbar: 'white', sidebar: 'white', content: 'flush' },
+  'dark-bar': { name: 'Dark top bar', short: 'Dark bar', app: 'white', topbar: 'dark', sidebar: 'white', content: 'flush' },
+  'brand-bar': { name: 'Brand top bar', short: 'Brand bar', app: 'white', topbar: 'brand', sidebar: 'white', content: 'flush' },
+  gray: { name: 'Gray', short: 'Gray', app: 'gray', topbar: 'transparent', sidebar: 'transparent', content: 'flush' },
+  'gray-dark': { name: 'Gray, dark top bar', short: 'Gray dark', app: 'gray', topbar: 'dark', sidebar: 'transparent', content: 'flush' },
+  'gray-brand': { name: 'Gray, brand top bar', short: 'Gray brand', app: 'gray', topbar: 'brand', sidebar: 'transparent', content: 'flush' },
+  flat: { name: 'Flat gray', short: 'Flat', app: 'gray', topbar: 'transparent', sidebar: 'transparent', content: 'transparent' },
+  canvas: { name: 'Soft canvas', short: 'Canvas', app: 'gray', topbar: 'transparent', sidebar: 'transparent', content: 'white' },
+  tinted: { name: 'Brand gradient', short: 'Gradient', app: 'gradient', topbar: 'transparent', sidebar: 'transparent', content: 'white' },
+}
+type Appearance = { preset: Preset; primary: string; mode: 'light' | 'dark' | 'system' }
 const THEME_KEY = 'fortify.chromeTheme'
-const DEFAULT_THEME: ChromeTheme = { sidebar: 'transparent', topbar: 'transparent', content: 'transparent', app: 'gray', appColor: '#eef2f7', gradFrom: '#e8eefc', gradTo: '#fbe9f3', primary: 'blue', mode: 'light' }
+const DEFAULT_THEME: Appearance = { preset: 'canvas', primary: 'blue', mode: 'light' }
 // Hues mirror html[data-primary] in index.css; blue is the exact @theme token.
 const PRIMARIES = [['red', 25], ['orange', 50], ['yellow', 85], ['green', 150], ['blue', 260], ['indigo', 280], ['violet', 310]] as const
+// Brand top bar: a deep step of the primary hue (L 35%), so it follows the primary and white text always reads.
+const hue = (primary: string) => PRIMARIES.find(([v]) => v === primary)?.[1] ?? 260
+const brandBar = (primary: string) => oklchHex(0.35, 0.14, hue(primary))
+// Brand gradient: deep primary into a deeper neighbour hue, so the chrome on it always takes white ink.
+const brandGradient = (primary: string) => [oklchHex(0.4, 0.15, hue(primary)), oklchHex(0.27, 0.12, hue(primary) + 35)]
 
-function readTheme(): ChromeTheme {
+function readTheme(): Appearance {
   try {
-    return { ...DEFAULT_THEME, ...JSON.parse(localStorage.getItem(THEME_KEY) ?? '{}') }
+    const t = { ...DEFAULT_THEME, ...JSON.parse(localStorage.getItem(THEME_KEY) ?? '{}') }
+    return t.preset in PRESETS ? t : { ...t, preset: DEFAULT_THEME.preset } // pre-preset saves fall back
   } catch {
     return DEFAULT_THEME
   }
 }
-const bgStops = (t: ChromeTheme) => (t.app === 'custom' ? [t.appColor] : t.app === 'gradient' ? [t.gradFrom, t.gradTo] : null)
 
-const applyTheme = (t: ChromeTheme) => {
+const applyTheme = (t: Appearance) => {
+  const p = PRESETS[t.preset]
   const d = document.documentElement.dataset
-  d.sidebarBg = t.sidebar
-  d.topbarBg = t.topbar
-  d.contentBg = t.content
-  d.appBg = t.app
+  d.sidebarBg = p.sidebar
+  d.topbarBg = p.topbar
+  d.contentBg = p.content
+  d.appBg = p.app
   const st = document.documentElement.style
-  st.setProperty('--app-color', t.appColor)
-  st.setProperty('--grad-from', t.gradFrom)
-  st.setProperty('--grad-to', t.gradTo)
+  st.setProperty('--brand-bar', brandBar(t.primary))
+  const [from, to] = brandGradient(t.primary)
+  st.setProperty('--grad-from', from)
+  st.setProperty('--grad-to', to)
   d.primary = t.primary
   d.theme = t.mode === 'system' ? (systemDark?.matches ? 'dark' : 'light') : t.mode
   // Text roles solved against the picked background (canvasInk.ts); index.css applies them in Light mode only,
   // since Dark mode tints the picks dark and its own tokens already read there.
-  const stops = bgStops(t)
+  const stops = p.topbar === 'brand' ? [brandBar(t.primary)] : p.app === 'gradient' ? [from, to] : null
   if (stops) for (const [k, v] of Object.entries(onCanvasTokens(stops).css)) st.setProperty(k, v)
 }
 const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)') // absent in jsdom
@@ -54,14 +76,11 @@ systemDark?.addEventListener('change', () => applyTheme(readTheme()))
 applyTheme(readTheme()) // at import, before first paint
 
 const keepOpen = (e: Event) => e.preventDefault() // menu stays open so options can be compared
-const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
 const segmentItem = 'flex h-7 flex-1 cursor-default items-center justify-center rounded-[6px] px-2 text-sm whitespace-nowrap text-label outline-none data-[highlighted]:text-strong data-[highlighted]:ring-1 data-[highlighted]:ring-line-control data-[state=checked]:bg-surface data-[state=checked]:font-medium data-[state=checked]:text-strong data-[state=checked]:shadow-ring'
 
 function ThemeMenu() {
   const [theme, setTheme] = useState(readTheme)
-  const [gradOpen, setGradOpen] = useState(false)
-  const set = (patch: Partial<ChromeTheme>) => {
-    if (patch.app && patch.app !== 'gradient') setGradOpen(false) // picking another background closes the editor
+  const set = (patch: Partial<Appearance>) => {
     const t = { ...theme, ...patch }
     setTheme(t)
     applyTheme(t)
@@ -69,8 +88,8 @@ function ThemeMenu() {
   }
   const label = (text: string) => <Menu.Label className="px-2 pt-1.5 pb-1 text-xs text-muted">{text}</Menu.Label>
   // Compact layout: every choice is a segmented control or a tile row, so the menu stays short.
-  const segmented = (part: keyof ChromeTheme, options: Record<string, string>, aria: string) => (
-    <Menu.RadioGroup aria-label={aria} value={theme[part]} onValueChange={(v) => set({ [part]: v })} className="flex flex-1 gap-0.5 rounded-md bg-recessed p-0.5">
+  const segmented = (part: 'mode', options: Record<string, string>, aria: string) => (
+    <Menu.RadioGroup aria-label={aria} value={theme[part]} onValueChange={(v) => set({ [part]: v as Appearance['mode'] })} className="flex flex-1 gap-0.5 rounded-md bg-recessed p-0.5">
       {Object.entries(options).map(([v, name]) => (
         <Menu.RadioItem key={v} value={v} onSelect={keepOpen} className={segmentItem}>
           {name}
@@ -78,18 +97,21 @@ function ThemeMenu() {
       ))}
     </Menu.RadioGroup>
   )
-  const surface = (part: 'sidebar' | 'topbar' | 'content', name: string) => (
-    <div className="flex items-center gap-2 px-2 py-0.5">
-      <span className="w-16 shrink-0 text-sm text-label">{name}</span>
-      {segmented(part, { white: 'White', transparent: 'Transparent' }, `${name} background`)}
-    </div>
-  )
-  const tile = (v: ChromeTheme['app'], name: string, swatch: ReactNode) => (
-    <Menu.RadioItem value={v} onSelect={keepOpen} className="group flex cursor-default flex-col items-center gap-1 rounded-md p-1 outline-none data-[highlighted]:bg-recessed">
-      <span className={cx('flex h-7 w-full overflow-hidden rounded-md shadow-ring', theme.app === v && 'ring-2 ring-primary ring-offset-1 ring-offset-surface')}>{swatch}</span>
-      <span className={cx('text-xs', theme.app === v ? 'font-medium text-strong' : 'text-label')}>{name}</span>
-    </Menu.RadioItem>
-  )
+  // Thumbnail of each preset: top bar strip, sidebar, content, drawn with the tokens it will use.
+  const thumb = (v: Preset) => {
+    const p = PRESETS[v]
+    const canvas = p.app === 'gray' ? 'var(--color-recessed)' : p.app === 'gradient' ? `linear-gradient(135deg, ${brandGradient(theme.primary).join(', ')})` : 'var(--color-surface)'
+    const top = p.topbar === 'dark' ? 'oklch(20.5% 0 0)' : p.topbar === 'brand' ? brandBar(theme.primary) : p.topbar === 'white' ? 'var(--color-surface)' : 'transparent'
+    const side = p.sidebar === 'white' ? 'var(--color-surface)' : 'transparent'
+    const line = p.content !== 'white' ? '1px solid var(--color-line)' : undefined
+    return (
+      <span aria-hidden className="grid h-10 w-full grid-cols-[30%_1fr] grid-rows-[28%_1fr] overflow-hidden rounded-md shadow-ring" style={{ background: canvas }}>
+        <span className="col-span-2" style={{ background: top, borderBottom: line }} />
+        <span style={{ background: side, borderRight: line }} />
+        <span className={cx(p.content !== 'transparent' && 'bg-surface', p.content === 'white' && 'm-[3px] ml-0 rounded-[3px] shadow-ring')} />
+      </span>
+    )
+  }
   return (
     <Menu.Root>
       <Tip label="Theme">
@@ -102,8 +124,6 @@ function ThemeMenu() {
           align="end"
           sideOffset={4}
           className={cx(menuContent, 'w-72')}
-          // The gradient editor is portalled to <body>; working in it must not close the menu.
-          onInteractOutside={(e) => (e.target as Element | null)?.closest?.('[data-gradient-editor]') && e.preventDefault()}
         >
           {label('Theme')}
           <div className="px-2 pb-1.5">{segmented('mode', { light: 'Light', dark: 'Dark', system: 'System' }, 'Theme')}</div>
@@ -129,60 +149,22 @@ function ThemeMenu() {
             ))}
           </Menu.RadioGroup>
           <Menu.Separator className="my-1 h-px bg-fill" />
-          {label('App background')}
-          {/* The gradient editor opens under its tile, like the native picker under the Color tile. */}
-          <Popover.Root open={gradOpen} onOpenChange={setGradOpen}>
-            <Menu.RadioGroup aria-label="App background" value={theme.app} onValueChange={(v) => set({ app: v as ChromeTheme['app'] })} className="grid grid-cols-4 gap-1 px-1 pb-1">
-              {tile('white', 'White', <span className="flex-1 bg-surface" />)}
-              {tile('gray', 'Gray', <span className="flex-1 bg-recessed" />)}
-              {tile('custom', 'Color', (
-                <input
-                  type="color"
-                  aria-label="Background color"
-                  value={theme.appColor}
-                  onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  onChange={(e) => set({ app: 'custom', appColor: e.target.value })}
-                  className="h-full w-full cursor-pointer border-0 bg-transparent p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
-                />
-              ))}
-              {tile('gradient', 'Gradient', (
-                <Popover.Trigger aria-label="Edit gradient" className="flex-1" style={{ background: `linear-gradient(135deg, ${theme.gradFrom}, ${theme.gradTo})` }} />
-              ))}
-            </Menu.RadioGroup>
-            <Popover.Portal>
-              <Popover.Content
-                data-gradient-editor
-                side="bottom"
-                align="end"
-                sideOffset={6}
-                // Hovering menu items moves focus to them; that must not close the editor. A click outside still does.
-                onFocusOutside={(e) => e.preventDefault()}
-                collisionPadding={8}
-                // React bubbles portalled events to the RadioItem; keep typing and clicks from reaching it.
-                onKeyDown={stop}
-                onPointerMove={stop}
-                onPointerDown={stop}
-                onPointerUp={stop}
-                onClick={stop}
-                className="z-50 rounded-md bg-surface p-3 shadow-pop"
+          {label('Appearance')}
+          <Menu.RadioGroup aria-label="Appearance" value={theme.preset} onValueChange={(v) => set({ preset: v as Preset })} className="grid grid-cols-3 gap-1 px-1 pb-1">
+            {(Object.keys(PRESETS) as Preset[]).map((v) => (
+              <Menu.RadioItem
+                key={v}
+                value={v}
+                onSelect={keepOpen}
+                title={PRESETS[v].name}
+                aria-label={PRESETS[v].name}
+                className="flex cursor-default flex-col items-center gap-1 rounded-md p-1 outline-none data-[highlighted]:bg-recessed"
               >
-                <GradientEditor
-                  from={theme.gradFrom}
-                  to={theme.gradTo}
-                  dark={document.documentElement.dataset.theme === 'dark'}
-                  onChange={(v) => set({ app: 'gradient', ...v })}
-                />
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
-          <Menu.Separator className="my-1 h-px bg-fill" />
-          {label('Surfaces')}
-          <div className="flex flex-col gap-1 pb-1">
-            {surface('sidebar', 'Sidebar')}
-            {surface('topbar', 'Top bar')}
-            {surface('content', 'Content')}
-          </div>
+                <span className={cx('w-full rounded-md', theme.preset === v && 'ring-2 ring-primary ring-offset-1 ring-offset-surface')}>{thumb(v)}</span>
+                <span className={cx('text-xs whitespace-nowrap', theme.preset === v ? 'font-medium text-strong' : 'text-label')}>{PRESETS[v].short}</span>
+              </Menu.RadioItem>
+            ))}
+          </Menu.RadioGroup>
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

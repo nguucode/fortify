@@ -75,6 +75,25 @@
   html[data-content-bg='white'][data-sidebar-bg='transparent'][data-topbar-bg='transparent'] { --chrome-edge: transparent; }
   html { --chrome-content: transparent; --chrome-content-solid: var(--color-canvas); --chrome-content-ring: 0 0 #0000; }
   html[data-content-bg='white'] { --chrome-content: var(--color-surface); --chrome-content-solid: var(--color-surface); --chrome-content-ring: var(--shadow-ring); }
+  /* Flush: the Content Area fills to the chrome edges, no card (Clean, Dark top bar, Brand top bar). Margin and radius
+     are reset outside the layers below, since <main>'s utilities would win inside them. */
+  html[data-content-bg='flush'] { --chrome-content: var(--color-surface); --chrome-content-solid: var(--color-surface); }
+  /* Dark top bar (Carbon, GitHub): a fixed near-black bar that takes the dark neutral ramp, in either theme. */
+  html[data-topbar-bg='dark'] [data-chrome='topbar'] {
+    color-scheme: dark;
+    --chrome-topbar: oklch(20.5% 0 0);
+    --color-surface: oklch(20.5% 0 0);
+    --color-recessed: oklch(26% 0 0);
+    --color-fill: oklch(32% 0 0);
+    --color-line: oklch(100% 0 0 / 0.1);
+    --color-line-control: oklch(100% 0 0 / 0.32);
+    --color-strong: oklch(98.5% 0 0);
+    --color-ink: oklch(92% 0 0);
+    --color-label: oklch(77% 0 0);
+    --color-muted: oklch(66% 0 0);
+    --color-inactive: oklch(40% 0 0);
+    --color-link: oklch(76% 0.13 var(--ph));
+  }
   /* Primary colour (ThemeMenu): blue keeps the exact @theme tokens; the rest share one formula on hue --ph. */
   /* Nav item states (Sidebar, MobileNav): a wash of the strong ink, so it darkens a light rail and lightens a dark one
      on any sidebar/app background. Dark needs a heavier wash to show on a near-black canvas. */
@@ -125,27 +144,27 @@
   /* App background (ThemeMenu): gray is the canvas token. Everything that paints "the page" reads --color-canvas,
      so swapping it here keeps sticky headers and the floating rail in step. Gradient keeps a solid canvas for those. */
   html[data-app-bg='white'] { --color-canvas: var(--color-surface); }
-  html[data-app-bg='custom'] { --color-canvas: var(--app-color, #f5f5f5); }
+  /* Brand top bar: a deep step of the primary (TopBar.tsx brandBar), already dark, so the same in both themes. */
+  html[data-topbar-bg='brand'] { --chrome-topbar: var(--brand-bar); }
   html[data-app-bg='gradient'] {
     --color-canvas: color-mix(in oklab, var(--grad-from), var(--grad-to));
     --app-bg-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
   }
   /* Dark theme: Material 2 branded dark surface. The chosen colours overlay the dark canvas at 8%, so any pick
      stays a dark, on-theme backdrop that light text reads on. */
-  html[data-theme='dark'][data-app-bg='custom'] { --color-canvas: color-mix(in srgb, var(--app-color, #f5f5f5) 8%, oklch(16% 0 0)); }
   html[data-theme='dark'][data-app-bg='gradient'] {
     --grad-dark-from: color-mix(in srgb, var(--grad-from) 8%, oklch(16% 0 0));
     --grad-dark-to: color-mix(in srgb, var(--grad-to) 8%, oklch(16% 0 0));
     --color-canvas: color-mix(in oklab, var(--grad-dark-from), var(--grad-dark-to));
     --app-bg-image: linear-gradient(135deg, var(--grad-dark-from), var(--grad-dark-to));
   }
-  /* Text on a picked page background (ThemeMenu → App background Color/Gradient, Light mode). TopBar.tsx solves
+  /* Text on a picked page background (ThemeMenu → Brand top bar / Tinted canvas, Light mode). TopBar.tsx solves
      each role against the actual colours (canvasInk.ts, Leonardo-style target contrast) into --oc-*. Only chrome
      left transparent sits on the background, so only it takes them; cards (.bg-surface) inside reset to the
      theme's own values. Dark mode tints the picks dark, where the dark tokens already read. */
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-topbar-bg='transparent'] [data-chrome='topbar'],
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-sidebar-bg='transparent'] [data-chrome='sidebar'],
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-content-bg='transparent'] #main {
+  html[data-topbar-bg='brand'] [data-chrome='topbar'],
+  html[data-theme='light'][data-app-bg='gradient'][data-topbar-bg='transparent'] [data-chrome='topbar'],
+  html[data-theme='light'][data-app-bg='gradient'][data-sidebar-bg='transparent'] [data-chrome='sidebar'] {
     --color-strong: var(--oc-strong);
     --color-ink: var(--oc-ink);
     --color-label: var(--oc-label);
@@ -155,16 +174,19 @@
     --color-line-control: var(--oc-line-control);
     --color-recessed: var(--oc-recessed);
     --color-fill: var(--oc-fill);
+    /* The primary can match the picked hue; the ring takes the solved ink so it keeps 3:1 (1.4.11). */
+    --focus-ring: var(--oc-strong);
   }
   /* A picked background can be any hue, so blue text on it can't be guaranteed to read: the active nav item
      takes the solved strong ink instead, and a heavier wash so it still stands apart from hover without the blue. */
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-sidebar-bg='transparent'] [data-chrome='sidebar'] {
+  html[data-theme='light'][data-app-bg='gradient'][data-sidebar-bg='transparent'] [data-chrome='sidebar'] {
     --nav-active-ink: var(--oc-strong);
     --nav-active-a: 10%;
   }
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-topbar-bg='transparent'] [data-chrome='topbar'] .bg-surface,
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-sidebar-bg='transparent'] [data-chrome='sidebar'] .bg-surface,
-  html[data-theme='light']:is([data-app-bg='custom'], [data-app-bg='gradient'])[data-content-bg='transparent'] #main .bg-surface {
+  html[data-topbar-bg='brand'] [data-chrome='topbar'] .bg-surface,
+  html[data-theme='light'][data-app-bg='gradient'][data-topbar-bg='transparent'] [data-chrome='topbar'] .bg-surface,
+  html[data-theme='light'][data-app-bg='gradient'][data-sidebar-bg='transparent'] [data-chrome='sidebar'] .bg-surface {
+    --focus-ring: var(--color-primary);
     --color-strong: oklch(14.5% 0 0);
     --color-ink: oklch(20.5% 0 0);
     --color-label: oklch(43.9% 0 0);
@@ -186,7 +208,7 @@
     color: var(--color-strong);
   }
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--focus-ring, var(--color-primary));
     outline-offset: 2px;
   }
   input,
@@ -281,4 +303,14 @@ select:not([multiple]) {
   background-position: right 8px center;
   background-size: 16px;
   padding-right: 32px;
+}
+
+/* Outside the layers so it beats <main>'s m-2.5 / rounded-lg utilities (see html[data-content-bg='flush']). */
+html[data-content-bg='flush'] #main { margin: 0; border-radius: 0; }
+/* Card content (Canvas, Gradient): the chrome's own padding is the gap, so the active nav item sits evenly between
+   the window edge and the card, and the search box evenly between the window top and the card. -1px cancels the
+   transparent 1px border on the rail and the top bar. Below md the rail is hidden and the card keeps its side margin. */
+html[data-content-bg='white'] #main { margin-top: -1px; }
+@media (min-width: 48rem) {
+  html[data-content-bg='white'] #main { margin-left: -1px; }
 }
