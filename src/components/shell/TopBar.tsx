@@ -289,7 +289,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         className="ml-2 flex h-9 w-full max-w-[420px] max-sm:ml-0 items-center gap-2 rounded-md bg-field px-3 text-left text-base text-muted shadow-control max-lg:w-9 max-lg:px-2.5"
       >
         <Search aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
-        <span className="flex-1 truncate max-lg:sr-only">Search</span>
+        <span className="flex-1 truncate max-lg:sr-only">Search accounts, policies, people</span>
         <span className="max-lg:hidden">
           <Kbd>⌘K</Kbd>
         </span>
