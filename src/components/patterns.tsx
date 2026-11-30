@@ -528,23 +528,22 @@ export function Panel({ title, children, actions, className }: { title?: string;
 }
 
 export type AttentionItem = { key: string; title: string; detail?: string; to?: string; onClick?: () => void }
-/** HOM-015 / PIP-016 / REN-003 / CLM-006: collapsible "Needs attention" callout; collapse state persists per browser. */
-export function AttentionCallout({ items, storageKey, storage = 'local', title = 'Needs attention', max = 5, badge = true, children }: { items: AttentionItem[]; storageKey: string; storage?: 'local' | 'session'; title?: string; max?: number; badge?: boolean; children?: ReactNode }) {
+/** HOM-015 / PIP-016 / REN-003 / CLM-006: collapsible "Needs attention" callout; collapse state persists per browser. Two or more messages become a bulleted list. */
+export function AttentionCallout({ items, storageKey, storage = 'local', title = 'Needs attention', max = 5, children }: { items: AttentionItem[]; storageKey: string; storage?: 'local' | 'session'; title?: string; max?: number; children?: ReactNode }) {
   const store = () => (storage === 'local' ? localStorage : sessionStorage)
   const [collapsed, setCollapsed] = useState(() => { try { return store().getItem(storageKey) === '1' } catch { return false } })
   if (!items.length) return null
   const toggle = () => { const n = !collapsed; setCollapsed(n); try { store().setItem(storageKey, n ? '1' : '0') } catch { /* storage blocked */ } }
   return (
     <section aria-label={title} className="rounded-md bg-warning-tint px-3 py-2 shadow-ring">
-      <button aria-expanded={!collapsed} onClick={toggle} className="flex w-full items-center gap-2 text-left text-base font-medium text-ink">
-        <AlertTriangle aria-hidden className="size-4 text-warning-text" strokeWidth={1.75} />{title}
-        {badge && <CountPill n={items.length} onTint />}
+      <button aria-expanded={!collapsed} onClick={toggle} className="flex w-full items-center gap-2 text-left text-base font-medium text-warning-text">
+        <AlertTriangle aria-hidden className="size-4" strokeWidth={1.75} />{title}
         <ChevronDown aria-hidden className={cx('ml-auto size-4 transition-transform', !collapsed && 'rotate-180')} strokeWidth={1.75} />
       </button>
       {!collapsed && (
-        <ul className="mt-1.5 flex flex-col gap-1">
+        <ul className={cx('mt-1 flex flex-col gap-1 pl-6', items.length > 1 && 'list-disc marker:text-warning-text')}>
           {items.slice(0, max).map((i) => {
-            const body = <><span className="block font-medium text-ink">{i.title}</span>{i.detail && <span className="block text-sm text-label">{i.detail}</span>}</>
+            const body = <><span className="block text-ink">{i.title}</span>{i.detail && <span className="block text-sm text-label">{i.detail}</span>}</>
             return <li key={i.key}>{i.to ? <Link to={i.to} onClick={i.onClick} className="block rounded-sm py-0.5 hover:underline">{body}</Link> : i.onClick ? <button onClick={i.onClick} className="block w-full py-0.5 text-left hover:underline">{body}</button> : <div className="py-0.5">{body}</div>}</li>
           })}
           {children}

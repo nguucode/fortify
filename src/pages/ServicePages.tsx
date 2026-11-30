@@ -117,8 +117,8 @@ export function ServicePage() {
       />
       {attention.length > 0 && (
         <div className="mt-4">
-          <AttentionCallout title={`${attention.length} request${attention.length === 1 ? '' : 's'} need attention`} badge={false} storage="session" storageKey="fortify.service.attention.collapsed" max={6} items={attention.map((r) => ({ key: r.id, title: `${r.id} · ${r.type}`, detail: waitingDays(r) > 5 ? `Waiting ${waitingDays(r)}d` : dueLabel(dueDate(r), now, false).text, to: `/service/${r.id}` }))}>
-            {attention.length > 6 && <li className="text-sm text-label">and {attention.length - 6} more</li>}
+          <AttentionCallout title={`${attention.length} request${attention.length === 1 ? '' : 's'} need attention`} storage="session" storageKey="fortify.service.attention.collapsed" max={6} items={attention.map((r) => ({ key: r.id, title: `${r.id} · ${r.type}`, detail: waitingDays(r) > 5 ? `Waiting ${waitingDays(r)}d` : dueLabel(dueDate(r), now, false).text, to: `/service/${r.id}` }))}>
+            {attention.length > 6 && <li className="list-none text-sm text-label">and {attention.length - 6} more</li>}
           </AttentionCallout>
         </div>
       )}
