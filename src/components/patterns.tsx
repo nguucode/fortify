@@ -239,7 +239,7 @@ export function DisplayMenu({ columns, prefs, onChange }: { columns: { key: stri
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={6} className="z-50 w-60 rounded-md bg-surface p-3 shadow-pop">
           <p className="mb-1 text-xs font-medium text-label">Rows</p>
-          <Segmented label="Row density" className="mb-3" value={prefs.compact ? 'compact' : 'comfortable'} onChange={(v) => onChange({ ...prefs, compact: v === 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
+          <Segmented fill label="Row density" className="mb-3" value={prefs.compact ? 'compact' : 'comfortable'} onChange={(v) => onChange({ ...prefs, compact: v === 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
           <p className="mb-1 text-xs font-medium text-label">Columns</p>
           <ul>
             {columns.map((c, i) => (
