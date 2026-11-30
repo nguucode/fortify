@@ -232,9 +232,28 @@
   a {
     text-underline-offset: 3px;
   }
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-fill) transparent;
+  /* Slim overlay-style bar flush to the container edge. Chrome ignores ::-webkit-scrollbar once
+     scrollbar-width/color is set, so the standard props are Firefox-only. */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--color-fill);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-fill) transparent;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,
