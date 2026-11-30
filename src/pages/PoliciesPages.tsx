@@ -79,8 +79,8 @@ export function PoliciesPage() {
       <DataTable
         className="mt-4"
         toolbar={<SearchField value={q} onChange={setQ} placeholder="Search policy number or Account" label="Search policies" />}
-        actions={<AmsBadge />}
         meta={`Showing ${list.length} policies`}
+        metaEnd={<AmsBadge />}
         pageSize={50} rows={list} columns={cols} minWidth={1100} listId="policies" exportName="policies" onRowClick={(r) => navigate(`/policies/${r.id}`)} empty={<EmptyState icon={FileText} title="No policies in this view" body="Policies appear here once the AMS syncs them." />} />
     </div>
   )
