@@ -259,6 +259,8 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 
 **The State-Only Color Rule.** Status hues appear only where they encode state (pipeline stage, policy status, renewal risk, urgency) and always beside a text label or icon.
 
+**The Meaningful Figure Rule.** Key numbers and facts (widget header figures, KPI cards, totals, deltas, pacing) take the text tone of what they mean, using the hue map above: in-flight work info-text, good outcomes success-text, waiting or at-risk warning-text, bad outcomes or shortfalls danger-text. A figure whose value carries no state (zero won, an empty total, a plain count) stays strong ink. Example: My pipeline header, Open and Est. premium info, Won this month success when above zero.
+
 **The Urgency Rule.** One rule for every date, deadline and SLA counter (`dueTone` in `src/domain/urgency.ts`, rendered by `<Due>`): past due or breached is Danger Text at 500; due today or inside its window (30 days unless the domain sets one, such as the X-date quote window) is Warning Text at 500; both carry a 14px clock. Nothing else gets an urgency color.
 
 ## Typography
