@@ -72,7 +72,7 @@ export function Sidebar() {
         to={it.route}
         aria-current={active ? 'page' : undefined}
         className={cx(
-          'group flex h-8 items-center gap-2.5 rounded-md px-2.5 text-base font-medium transition-colors duration-150',
+          'group flex h-8 items-center gap-2.5 rounded-md px-3 text-base font-medium transition-colors duration-150',
           active ? 'nav-active' : 'text-label hover:nav-hover',
         )}
       >
@@ -95,20 +95,20 @@ export function Sidebar() {
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && collapse()}
         data-chrome="sidebar"
         className={cx(
-          'absolute inset-y-0 left-0 z-30 flex flex-col border-r border-(--chrome-edge) px-2 py-3 transition-[width,box-shadow] duration-150',
+          'absolute inset-y-0 left-0 z-30 flex flex-col border-r border-(--chrome-edge) pl-2 pr-[7px] py-3 transition-[width,box-shadow] duration-150',
           open ? 'w-60' : 'w-14',
           // Floating over the page, a transparent rail would show content through it.
           hover && !pinned ? 'bg-(--chrome-sidebar-float) shadow-pop' : 'bg-(--chrome-sidebar)',
         )}
       >
-        {/* -mx-2 px-2: the scroll box spans the rail so its bar sits on the edge, not inside the padding. */}
-        <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2">
+        {/* Negative margin = nav padding: the scroll box spans the rail so its bar sits on the edge. pr is 7px because border-r takes 1px, keeping the icon centred (12/12) in the 56px rail. */}
+        <div className="-ml-2 -mr-[7px] flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pl-2 pr-[7px]">
           {sidebarGroups.map((g, i) => {
             const items = g.items.map(item).filter(Boolean)
             if (!items.length) return null
             return (
               <div key={g.group ?? i} className={cx('flex flex-col gap-0.5', i > 0 && 'mt-4')}>
-                {g.group && open && <p className="px-2.5 pb-1 text-xs text-muted">{g.group}</p>}
+                {g.group && open && <p className="px-3 pb-1 text-xs text-muted">{g.group}</p>}
                 {g.group && !open && <hr aria-hidden className="mx-2 mb-1 border-line" />}
                 {items}
               </div>
@@ -121,7 +121,7 @@ export function Sidebar() {
             onClick={togglePin}
             aria-pressed={pinned}
             aria-label={pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
-            className="mt-1 flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm text-muted hover:bg-recessed hover:text-strong"
+            className="mt-1 flex h-8 items-center gap-2.5 rounded-md px-3 text-sm text-muted hover:bg-recessed hover:text-strong"
           >
             {pinned ? <PinOff aria-hidden className="size-4 shrink-0" strokeWidth={1.75} /> : <Pin aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />}
             <span className={cx(!open && 'sr-only')}>{pinned ? 'Unpin sidebar' : 'Pin sidebar'}</span>
