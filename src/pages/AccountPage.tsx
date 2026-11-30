@@ -96,7 +96,7 @@ export function AccountPage() {
               {user.role !== 'admin' && <Button onClick={() => setTaskSheet('new')}>New task</Button>}
               {user.role !== 'admin' && active.length > 0 && <Button variant="primary" onClick={() => setNewRequest(true)}>New request</Button>}
               <Menu.Root>
-                <Menu.Trigger aria-label="More actions" className="grid size-9 place-items-center rounded-md bg-field text-label shadow-button hover:bg-field-hover">
+                <Menu.Trigger aria-label="More actions" className="grid size-9 place-items-center rounded-md bg-field text-label shadow-control hover:bg-field-hover">
                   <MoreHorizontal className="size-4" strokeWidth={1.75} />
                 </Menu.Trigger>
                 <Menu.Portal>

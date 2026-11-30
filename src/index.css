@@ -28,7 +28,7 @@
   --color-recessed: oklch(96.5% 0 0);
   --color-fill: oklch(92.2% 0 0);
   --color-line: oklch(14.5% 0 0 / 0.1);
-  --color-line-control: oklch(14.5% 0 0 / 0.36);
+  --color-line-control: oklch(14.5% 0 0 / 0.2);
 
   --color-strong: oklch(14.5% 0 0);
   --color-ink: oklch(20.5% 0 0);
@@ -64,8 +64,6 @@
 
   --shadow-ring: 0 0 0 1px var(--color-line);
   --shadow-control: 0 0 0 1px var(--color-line-control);
-  /* Secondary and icon buttons: a lighter edge than fields. The label identifies a button, so 1.4.11 doesn't need 3:1 on its edge; fields keep line-control. */
-  --shadow-button: 0 0 0 1px oklch(from var(--color-line-control) l c h / calc(alpha * 0.55));
   --shadow-pop: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
@@ -96,7 +94,7 @@
     --color-recessed: oklch(26% 0 0);
     --color-fill: oklch(32% 0 0);
     --color-line: oklch(100% 0 0 / 0.1);
-    --color-line-control: oklch(100% 0 0 / 0.26);
+    --color-line-control: oklch(100% 0 0 / 0.14);
     --color-strong: oklch(98.5% 0 0);
     --color-ink: oklch(92% 0 0);
     --color-label: oklch(77% 0 0);
@@ -135,7 +133,7 @@
     --color-recessed: oklch(24.5% 0 0);
     --color-fill: oklch(30% 0 0);
     --color-line: oklch(100% 0 0 / 0.1);
-    --color-line-control: oklch(100% 0 0 / 0.26);
+    --color-line-control: oklch(100% 0 0 / 0.14);
     --color-strong: oklch(98.5% 0 0);
     --color-ink: oklch(92% 0 0);
     --color-label: oklch(77% 0 0);
@@ -207,7 +205,7 @@
     --color-muted: oklch(55.6% 0 0);
     --color-inactive: oklch(87% 0 0);
     --color-line: oklch(14.5% 0 0 / 0.1);
-    --color-line-control: oklch(14.5% 0 0 / 0.36);
+    --color-line-control: oklch(14.5% 0 0 / 0.2);
     --color-recessed: oklch(96.5% 0 0);
     --color-fill: oklch(92.2% 0 0);
   }

@@ -7,7 +7,7 @@ colors:
   recessed: "oklch(96.5% 0 0)"
   fill: "oklch(92.2% 0 0)"
   line: "oklch(14.5% 0 0 / 0.1)"
-  line-control: "oklch(14.5% 0 0 / 0.36)"
+  line-control: "oklch(14.5% 0 0 / 0.2)"
   strong: "oklch(14.5% 0 0)"
   ink: "oklch(20.5% 0 0)"
   label: "oklch(43.9% 0 0)"
@@ -232,7 +232,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Well Grey** (recessed): row hover, button hover, ghost hover, skeleton bars.
 - **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
-- **Control Line** (line-control): form control edges (inputs, selects, toggles at rest). 3.16:1 on white, which passes WCAG 1.4.11. Secondary and icon buttons take a lighter edge (`--shadow-button`, line-control at 55% of its alpha): the label identifies a button, so 1.4.11 does not require 3:1 on its edge.
+- **Control Line** (line-control): every control edge (inputs, selects, toggles at rest, secondary buttons, hand-built icon buttons). 0.2 alpha light, 0.14 dark: about 1.6:1 on white. A known deviation from WCAG 1.4.11's 3:1, chosen 2026-11-30 for a quieter UI; fields still carry a visible label and placeholder.
 - **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker and the calendar's now line.
 - **Ink** (ink): default body and cell text.
 - **Label** (label): secondary UI text, inactive nav, ghost buttons, filter labels.
@@ -303,14 +303,13 @@ Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px r
 
 ### Shadow Vocabulary
 - **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, filter chips, global search entry.
-- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls (search input, selects, toggle off-state) and hover on the global search entry and avatar.
-- **Button** (`--shadow-button`, line-control at 55% alpha, derived so it follows every theme and canvas): secondary buttons and every hand-built button that sits beside them (icon "More actions" triggers, stage arrows, dialog Close). Never `shadow-ring` on a button: that is the card edge.
+- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls, secondary buttons and every hand-built button beside them (icon "More actions" triggers, stage arrows, dialog Close), plus hover on the global search entry and avatar. Never `shadow-ring` on a button: that is the card edge.
 - **Pop** (`box-shadow: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): popovers, menus, toasts, the command palette, the hover-expanded sidebar.
 
 ### Named Rules
 **The Ring Not Border Rule.** Surfaces get edges from a ring shadow, never a CSS border. 1px `line` borders are reserved for structural shell dividers (top bar bottom, sidebar edge, Inbox channel header, sidebar footer), and `fill` borders for table row dividers.
 
-**The Two-Edge Rule.** Cards and tables keep the 0.1 hairline; form controls and secondary buttons get the 0.36 control line.
+**The Two-Edge Rule.** Cards and tables keep the 0.1 hairline; form controls and secondary buttons get the 0.2 control line.
 
 ## Shapes
 
@@ -322,7 +321,7 @@ Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px i
 Compact and quiet; only one per toolbar is blue.
 - **Shape:** 8px radius, 36px tall (one size: buttons, inputs, selects and segmented controls share the height so a mixed row lines up), 12px horizontal padding, 6px icon gap, 14px/500 label.
 - **Primary:** Action Blue fill, white label, leading "+" icon for create actions. Hover shifts to Pressed Blue.
-- **Secondary:** white with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Well Grey. The colored label and 0.36 edge make it read as a button; the edge matches inputs and selects.
+- **Secondary:** white with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Well Grey. The colored label and 0.2 edge make it read as a button; the edge matches inputs and selects.
 - **Ghost:** no fill, label color; hover fills Well Grey and text goes strong. Used for icon buttons in the top bar.
 - **Toggle:** a secondary button with `aria-pressed` (Assigned to me, Mine, P0/P1/P2, renewal bands). Pressed fills Well Grey with strong text and the control ring; an optional count pill follows the label. Several mutually exclusive options are a Segmented control instead.
 - **Danger:** Danger fill, white label, Danger Text on hover. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
@@ -406,7 +405,7 @@ A 120px, 12-month strip in each Account row, drawn from data at runtime. A 1px f
 
 ### Do:
 - **Do** use Action Blue only for the primary action, focus, links, selection, ribbon ticks and the logomark.
-- **Do** give surfaces a 1px ring at 0.1 alpha, and form controls the 0.36 control line.
+- **Do** give surfaces a 1px ring at 0.1 alpha, and form controls the 0.2 control line.
 - **Do** keep rows at 40px and controls at 36px with an 8px radius; 12px only for the content area, dialogs, the command palette and chat bubbles. A control never takes 12px, so the search entry matches the cards below it.
 - **Do** show status as a dot plus a 13px label, and keep pills for counts and plan-like badges.
 - **Do** build list pages from `PageTitle`, `ViewTabs` and `DataTable` (toolbar, filters, actions, meta), and messages from `Callout`; never hand-roll them.
