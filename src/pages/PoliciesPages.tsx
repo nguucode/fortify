@@ -74,7 +74,7 @@ export function PoliciesPage() {
   ]
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Policies" description="Read-only view of policies synced from the AMS. Request changes through Service." />
+      <PageTitle title="Policies" description="Synced from the AMS. Request changes through Service." />
       <ViewTabs views={VIEWS} counts={counts} />
       <DataTable
         className="mt-4"

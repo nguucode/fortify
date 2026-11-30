@@ -165,7 +165,7 @@ export function AccountsPage() {
 
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Accounts" description="Households and Businesses the agency sells to and services." />
+      <PageTitle title="Accounts" />
       <ViewTabs views={views} counts={showRows ? result.viewCounts : null} />
 
       <ListToolbar

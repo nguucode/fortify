@@ -33,7 +33,7 @@ As an Account Manager, I want a list of every Contact in my scope with the Accou
 
 ## Design notes
 
-- List page per Part B: H1 "Contacts", description "People at the Households and Businesses the agency serves.", search placeholder "Search contacts by name, phone, or email".
+- List page per Part B: H1 "Contacts", search placeholder "Search contacts by name, phone, or email".
 - Meta line "Showing 50 of 1,412 contacts".
 - Phone in tabular figures; email in default text (not mono, as it is not a technical context).
 

@@ -34,7 +34,7 @@ As a Producer, I want one list of every Lead waiting on me, newest and least-wor
 
 ## Design notes
 
-- Standard list page: H1 "Leads", muted description "Sales requests not yet qualified. Qualify a lead to create an Account and an Opportunity."
+- Standard list page: H1 "Leads"
 - Saved views as an underline tab row between the header and the toolbar, each with a neutral count pill. Unassigned holds New or Contacted Leads with no assignee, so the callout's "Assign" pairs with it.
 - Toolbar: search "Search leads", Filters (Status, Source, Assigned to, Office, Lines of interest, Received date range, Personal / Commercial), Display options, Import (US-LEA-010), primary "+ Add lead".
 - Status cell is a dot plus label, never a filled pill: New (blue), Contacted (purple), Qualified (green), Disqualified (neutral, with reason in the tooltip).

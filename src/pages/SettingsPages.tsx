@@ -86,7 +86,7 @@ export function SettingsUsers() {
   ]
   return (
     <>
-      <PageTitle title="Users" description="Who works in Fortify, their role, and their Office." badge={<ReadOnlyBadge />} />
+      <PageTitle title="Users" badge={<ReadOnlyBadge />} />
       <DataTable
         search={{ label: 'Search users', placeholder: 'Search name or email', match: (u, q) => `${u.name} ${u.email}`.toLowerCase().includes(q) }}
         className="mt-4"
@@ -163,7 +163,7 @@ export function SettingsOffices() {
   const [editing, setEditing] = useState<Office | null>(null)
   return (
     <>
-      <PageTitle className="mb-5" title="Offices" description="Fortify supports the agency's three offices." badge={<ReadOnlyBadge />} />
+      <PageTitle className="mb-5" title="Offices" badge={<ReadOnlyBadge />} />
       <div className="flex flex-col gap-3">
         {data.offices.map((o) => (
           <Panel key={o.id} title={`${o.name} ${o.state}`} actions={<Edit><Button onClick={() => setEditing(o)}>Edit</Button></Edit>}>
@@ -207,7 +207,7 @@ export function SettingsRoles() {
   const matrix = md.slice(md.indexOf('## '))
   return (
     <>
-      <PageTitle className="mb-5" title="Roles" description="Roles are fixed in this version. Use View as to preview any role." badge={<ReadOnlyBadge />} />
+      <PageTitle className="mb-5" title="Roles" badge={<ReadOnlyBadge />} />
       <Panel title="Scope">
         <ul className="divide-y divide-fill">
           {scope.map(([r, sc, desc]) => (
@@ -274,7 +274,7 @@ export function SettingsPipeline() {
   )
   return (
     <>
-      <PageTitle className="mb-5" title="Pipeline" description="Stage probabilities, stale thresholds, and the reasons people pick." badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={!dirty} onClick={save}>Save changes</Button></Edit>} />
+      <PageTitle className="mb-5" title="Pipeline" badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={!dirty} onClick={save}>Save changes</Button></Edit>} />
       {warn && <Callout tone="warning" className="mb-3" action={<button onClick={save} className="text-link underline">Save anyway</button>}>{warn}</Callout>}
       <Panel title="Opportunity stages">
         <table className={cx(mini.table, 'tabular max-w-xl')}>
@@ -344,7 +344,7 @@ export function SettingsTemplates() {
   ]
   return (
     <>
-      <PageTitle title="Templates" description="Email, SMS, and certificate wording offered across Fortify." badge={<ReadOnlyBadge />} />
+      <PageTitle title="Templates" badge={<ReadOnlyBadge />} />
       <DataTable
         search={{ label: 'Search templates', placeholder: 'Search templates', match: (t, q) => `${t.name} ${t.usedIn}`.toLowerCase().includes(q) }}
         className="mt-4"
@@ -438,7 +438,7 @@ export function SettingsCarriers() {
   const c = open ? data.carriers.find((x) => x.id === open) : undefined
   return (
     <>
-      <PageTitle title="Carriers & appointments" description="Managed in the AMS and carrier portals. Read only in Fortify." badge={<ReadOnlyBadge />} />
+      <PageTitle title="Carriers & appointments" description="Managed in the AMS and carrier portals." badge={<ReadOnlyBadge />} />
       <DataTable
         search={{ label: 'Search carriers', placeholder: 'Search carrier or NAIC', match: (c, q) => `${c.name} ${c.naic}`.toLowerCase().includes(q) }}
         className="mt-4"
@@ -494,7 +494,7 @@ export function SettingsLicenses() {
   ]
   return (
     <>
-      <PageTitle title="Licenses" description="Licenses are tracked by the agency's licensing process. Read only in Fortify." badge={<ReadOnlyBadge />} />
+      <PageTitle title="Licenses" description="Managed by the agency’s licensing process." badge={<ReadOnlyBadge />} />
       {(soon.length > 0 || expired.length > 0) && <Callout tone="warning" className="mt-4">{soon.length} licenses expire in the next 60 days · {expired.length} expired: {[...expired, ...soon].slice(0, 6).map((r) => r.u.name).join(', ')}</Callout>}
       <DataTable
         search={{ label: 'Search licenses', placeholder: 'Search name or license', match: (r, q) => `${r.u.name} ${JSON.stringify(r.l)}`.toLowerCase().includes(q) }}
@@ -528,7 +528,7 @@ export function SettingsDataSync() {
   }
   return (
     <>
-      <PageTitle className="mb-5" title="AMS data sync" description="Fortify reads policies, terms, and commission from the AMS. It never writes them back. Claims are tracked in Fortify." badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</Button></Edit>} />
+      <PageTitle className="mb-5" title="AMS data sync" description="Reads policies, terms, and commission from the AMS. Never writes back." badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</Button></Edit>} />
       {busy && <ProgressLine className="mb-3" />}
       <Panel title="Status">
         <p className="mb-2 flex items-center gap-2 text-base"><Icon aria-hidden className={cx('size-4', overall === 'Healthy' ? 'text-success' : overall === 'Degraded' ? 'text-warning-text' : 'text-danger')} strokeWidth={1.75} /><span className="font-medium">{overall}</span>{runs[0]?.error && <span className="text-danger-text">· {runs[0].error}</span>}</p>
@@ -586,7 +586,7 @@ export function SettingsIntegrations() {
   }
   return (
     <>
-      <PageTitle className="mb-5" title="Integrations" description="Connections to the agency’s other systems." badge={<ReadOnlyBadge />} />
+      <PageTitle className="mb-5" title="Integrations" badge={<ReadOnlyBadge />} />
       <p className="mb-4 rounded-md bg-recessed px-4 py-2.5 text-base">Integrations are simulated in this demo. No data leaves your browser.</p>
       <div className="grid grid-cols-2 gap-3 max-lg:grid-cols-1">
         {INTEGRATIONS.map(([k, name, purpose, loses]) => {

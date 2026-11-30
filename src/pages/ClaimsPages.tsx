@@ -57,7 +57,7 @@ export function ClaimsPage() {
   const open = rows.filter((c) => c.status !== 'Closed')
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Claims" description="Claims your agency reported. The carrier’s adjuster handles each claim; Fortify tracks it." />
+      <PageTitle title="Claims" />
       <div className="mt-4"><ClaimFollowUps claims={all} /></div>
       <ViewTabs views={VIEWS} counts={Object.fromEntries(VIEWS.map((v) => [v, all.filter(inView[v]).length]))} />
       <DataTable

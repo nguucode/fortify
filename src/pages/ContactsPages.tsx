@@ -60,7 +60,7 @@ export function ContactsPage() {
   ]
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Contacts" description="People on your accounts. A contact can belong to more than one account." />
+      <PageTitle title="Contacts" />
       <DataTable
         className="mt-4"
         toolbar={
