@@ -101,7 +101,8 @@ export function Sidebar() {
           hover && !pinned ? 'bg-(--chrome-sidebar-float) shadow-pop' : 'bg-(--chrome-sidebar)',
         )}
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        {/* -mx-2 px-2: the scroll box spans the rail so its bar sits on the edge, not inside the padding. */}
+        <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2">
           {sidebarGroups.map((g, i) => {
             const items = g.items.map(item).filter(Boolean)
             if (!items.length) return null
