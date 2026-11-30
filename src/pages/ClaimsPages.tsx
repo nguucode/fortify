@@ -131,7 +131,7 @@ export function ClaimPage() {
               )}
               {c.status === 'Reported' && (
                 <Menu.Root>
-                  <Menu.Trigger aria-label="More actions" className="grid size-9 place-items-center rounded-md bg-surface text-label shadow-ring hover:bg-recessed"><MoreHorizontal aria-hidden className="size-4" strokeWidth={1.75} /></Menu.Trigger>
+                  <Menu.Trigger aria-label="More actions" className="grid size-9 place-items-center rounded-md bg-field text-label shadow-ring hover:bg-field-hover"><MoreHorizontal aria-hidden className="size-4" strokeWidth={1.75} /></Menu.Trigger>
                   <Menu.Portal><Menu.Content align="end" sideOffset={4} className={menuContent}><Menu.Item className={menuItem} onSelect={() => setDialog('withdraw')}>Withdraw</Menu.Item></Menu.Content></Menu.Portal>
                 </Menu.Root>
               )}

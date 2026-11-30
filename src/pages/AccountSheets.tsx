@@ -137,7 +137,7 @@ export function AccountFormSheet({ account, onClose }: { account?: Account; onCl
         <p className="mb-3 text-base text-label">What kind of account?</p>
         <div className="grid grid-cols-2 gap-3">
           {(['Household', 'Business'] as const).map((k) => (
-            <button key={k} onClick={() => setKind(k)} className="rounded-md bg-surface p-4 text-left shadow-ring hover:bg-recessed focus-visible:outline-2 focus-visible:outline-primary">
+            <button key={k} onClick={() => setKind(k)} className="rounded-md bg-field p-4 text-left shadow-ring hover:bg-field-hover focus-visible:outline-2 focus-visible:outline-primary">
               <span className="block text-base font-semibold text-strong">{k}</span>
               <span className="mt-0.5 block text-sm text-muted">{k === 'Household' ? 'A family and its personal lines.' : 'A company and its commercial lines.'}</span>
             </button>

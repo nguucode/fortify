@@ -737,4 +737,4 @@ export function BoardColumn({ title, count, figure, children, footer }: { title:
   )
 }
 /** A board card: white with a ring, 12px padding, Well Grey on hover (never the Pop shadow). */
-export const boardCard = 'rounded-md bg-surface p-3 text-left shadow-ring transition-colors duration-150 hover:bg-recessed'
+export const boardCard = 'rounded-md bg-field p-3 text-left shadow-ring transition-colors duration-150 hover:bg-field-hover'
