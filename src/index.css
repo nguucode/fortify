@@ -55,6 +55,8 @@
   --color-info-text: oklch(42.4% 0.199 265.6);
   --color-info-tint: oklch(93.2% 0.032 255.6 / 0.45);
 
+  /* Radius: base md (8px) for controls, cards, menus, tooltips. sm (4px) only for things nested in an md surface
+     (menu rows, segment items, chips, kbd). lg (12px) only for the content area, dialogs and message bubbles. */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;

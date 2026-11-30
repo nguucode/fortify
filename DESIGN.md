@@ -124,7 +124,7 @@ components:
   search-entry-global:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.muted}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.md}"
     height: "36px"
   table-row:
     backgroundColor: "{colors.surface}"
@@ -310,7 +310,7 @@ Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px r
 
 ## Shapes
 
-Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px for buttons, inputs, panels, cards, callouts, table containers, nav items, popovers and toasts (the logomark uses its own squircle); 12px for the global search entry, the command palette, dialogs and chat bubbles; 4px for menu items, segmented items, kbd hints, dismiss buttons, highlights and skeleton bars; full round for count pills, badges, status dots, toggles and avatars. No other radius values. The table container rounds only its top corners; the pagination footer closes the bottom.
+Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px is the base: buttons, inputs (the global search entry included), panels, cards, callouts, table containers, nav items, popovers and toasts (the logomark uses its own squircle); 12px only for the content area, the command palette, dialogs and chat bubbles; 4px for menu items, segmented items, kbd hints, dismiss buttons, highlights and skeleton bars; full round for count pills, badges, status dots, toggles and avatars. No other radius values. The table container rounds only its top corners; the pagination footer closes the bottom.
 
 ## Components
 
@@ -401,7 +401,7 @@ A 120px, 12-month strip in each Account row, drawn from data at runtime. A 1px f
 ### Do:
 - **Do** use Action Blue only for the primary action, focus, links, selection, ribbon ticks and the logomark.
 - **Do** give surfaces a 1px ring at 0.1 alpha, and form controls the 0.45 control line.
-- **Do** keep rows at 40px and controls at 36px with an 8px radius; 12px only for the global search entry and large panels.
+- **Do** keep rows at 40px and controls at 36px with an 8px radius; 12px only for the content area, dialogs, the command palette and chat bubbles. A control never takes 12px, so the search entry matches the cards below it.
 - **Do** show status as a dot plus a 13px label, and keep pills for counts and plan-like badges.
 - **Do** build list pages from `PageTitle`, `ViewTabs` and `DataTable` (toolbar, filters, actions, meta), and messages from `Callout`; never hand-roll them.
 - **Do** use tabular figures and right alignment for numbers, and a muted "—" for empty cells.
