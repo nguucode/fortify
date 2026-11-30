@@ -109,7 +109,7 @@ export function GoalPacing() {
           <dt className="text-label">Should be at</dt><dd className="text-right">{usd(should)} <span className="text-sm text-muted">day {b.day} of {b.days}</span></dd>
           <dt className="text-label">Still needed</dt><dd className="text-right">{usd(Math.max(0, goal - won.premium))}</dd>
         </dl>
-        <div className="mt-3 h-2 rounded-full bg-fill"><div className="h-2 rounded-full bg-strong" style={{ width: `${Math.min(100, pct * 100)}%` }} /></div>
+        <div className="mt-3 h-2 rounded-full bg-fill"><div className="h-2 rounded-full bg-primary" style={{ width: `${Math.min(100, pct * 100)}%` }} /></div>
         <p className={cx('mt-2 text-sm font-medium', won.premium < should ? 'text-warning-text' : 'text-success-text')}>{won.premium < should ? `Behind pace by ${usd(should - won.premium)}` : `Ahead of pace by ${usd(won.premium - should)}`}</p>
         <p className="tabular mt-1 text-sm text-label">Policies: {won.count} of {period === 'Month' ? g.monthlyPolicies : g.annualPolicies}</p>
         {canSeeCommission(user, user.id) && <p className="tabular mt-1 text-sm text-label">Est. new commission {usd(commission)}</p>}

@@ -357,7 +357,7 @@ function AcordBody({ cert }: { cert: Certificate }) {
   const box = 'border border-strong/40 p-2'
   return (
     <div className="relative bg-surface p-4 font-sans text-xs text-strong">
-      {!issued && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center text-title font-semibold text-danger/25 [transform:rotate(-24deg)]">DRAFT · NOT ISSUED</span>}
+      {!issued && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center text-title font-semibold text-strong/10 [transform:rotate(-24deg)]">DRAFT · NOT ISSUED</span>}
       <p className="text-center text-sm font-semibold">CERTIFICATE OF LIABILITY INSURANCE</p>
       <div className="mt-2 grid grid-cols-2">
         <div className={box}><p className="font-semibold">DATE</p><p>{issued && cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString('en-US') : '—'}</p></div>

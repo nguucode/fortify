@@ -86,6 +86,7 @@ export function XDatesPage() {
 
 /** US-XDT-002: view (with source, follow-up, opportunity), add, and edit. */
 export function XDateDrawer({ xdate, accountId: lockedAccount, onClose }: { xdate?: XDate; accountId?: string; onClose: () => void }) {
+  const navigate = useNavigate()
   const { data, user } = useApp()
   const { account: getAccount, carrierName } = useLookups()
   const mutate = useMutate()
@@ -125,7 +126,7 @@ export function XDateDrawer({ xdate, accountId: lockedAccount, onClose }: { xdat
   const quoteReason = user.role === 'admin' ? 'Admins have read-only access to Opportunities' : 'Account Managers can create Cross-sell Opportunities only'
   if (!editing && xdate)
     return (
-      <Sheet open onOpenChange={(v) => !v && onClose()} title={`${xdate.line} · ${xdate.currentCarrier}`} description={account?.name} footer={<><SheetCancel>Close</SheetCancel>{user.role !== 'admin' && <Button onClick={() => setEditing(true)}>Edit</Button>}{user.role !== 'admin' && xdate.xDateOffset < 0 && (!opp || ['Won', 'Lost'].includes(opp.stage)) && (xdate.interestLevel === 'Closed' ? <Tip label="Change the interest level from Closed first."><span tabIndex={0}><Button disabled>Roll forward</Button></span></Tip> : <Button onClick={() => mutate((s) => s.rollForwardXDate(xdate.id, user.id)).then((d) => toast(`Rolled forward to ${d}`, 'success'))}>Roll forward</Button>)}{opp && opp.stage !== 'Lost' ? <Link to={`/pipeline/${opp.id}`} className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-base font-medium text-white">Open Opportunity</Link> : <Gate allowed={canQuote} reason={quoteReason}><Button variant="primary" onClick={() => setQuoting(true)}>Start quote</Button></Gate>}</>}>
+      <Sheet open onOpenChange={(v) => !v && onClose()} title={`${xdate.line} · ${xdate.currentCarrier}`} description={account?.name} footer={<><SheetCancel>Close</SheetCancel>{user.role !== 'admin' && <Button onClick={() => setEditing(true)}>Edit</Button>}{user.role !== 'admin' && xdate.xDateOffset < 0 && (!opp || ['Won', 'Lost'].includes(opp.stage)) && (xdate.interestLevel === 'Closed' ? <Tip label="Change the interest level from Closed first."><span tabIndex={0}><Button disabled>Roll forward</Button></span></Tip> : <Button onClick={() => mutate((s) => s.rollForwardXDate(xdate.id, user.id)).then((d) => toast(`Rolled forward to ${d}`, 'success'))}>Roll forward</Button>)}{opp && opp.stage !== 'Lost' ? <Button variant="primary" onClick={() => navigate(`/pipeline/${opp.id}`)}>Open Opportunity</Button> : <Gate allowed={canQuote} reason={quoteReason}><Button variant="primary" onClick={() => setQuoting(true)}>Start quote</Button></Gate>}</>}>
         <KeyValue
           items={[
             ['Account', <Link key="a" to={`/accounts/${xdate.accountId}?tab=sales`} className="text-link hover:underline">{account?.name}</Link>],
