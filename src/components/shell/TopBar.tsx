@@ -212,7 +212,7 @@ function DemoControlsButton() {
   const route = '/' + (pathname.split('/')[1] ?? '')
   const overrides = [!c.latency && 'Latency off', c.forceErrorOn && `Error on ${c.forceErrorOn}`, c.empty && 'Empty data'].filter(Boolean)
   const row = (label: string, desc: string, on: boolean, toggle: () => void) => (
-    <label className="flex cursor-pointer items-start justify-between gap-4 py-2">
+    <label className="flex cursor-pointer items-center justify-between gap-4 py-2">
       <span>
         <span className="block text-base font-medium text-strong">{label}</span>
         <span className="block text-sm text-muted">{desc}</span>
