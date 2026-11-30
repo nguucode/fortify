@@ -1,5 +1,5 @@
 import * as RTooltip from '@radix-ui/react-tooltip'
-import { AlertCircle, AlertTriangle, Building2, CheckCircle2, Clock, Info, Search, X, type LucideIcon } from 'lucide-react'
+import { Building2, Clock, Search, X, type LucideIcon } from 'lucide-react'
 import { forwardRef, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { changeTone, type DueTone } from '@/domain/urgency'
 
@@ -166,23 +166,40 @@ export function FilterChip({ label, onRemove }: { label: ReactNode; onRemove: ()
   )
 }
 
-type CalloutTone = 'warning' | 'danger' | 'success' | 'info'
-const CALLOUT: Record<CalloutTone, { bg: string; icon: LucideIcon; color: string }> = {
-  warning: { bg: 'bg-warning-tint', icon: AlertTriangle, color: 'text-warning-text' },
-  danger: { bg: 'bg-danger-tint', icon: AlertCircle, color: 'text-danger-text' },
-  success: { bg: 'bg-success-tint', icon: CheckCircle2, color: 'text-success-text' },
-  info: { bg: 'bg-info-tint', icon: Info, color: 'text-info-text' },
+export type CalloutTone = 'warning' | 'danger' | 'success' | 'info'
+/** Solid tone glyphs: a filled shape with the mark cut out in the surface colour (lucide has no filled set). */
+const SOLID: Record<CalloutTone, { shape: ReactNode; mark: string }> = {
+  warning: { shape: <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />, mark: 'M12 9v4M12 17h.01' },
+  danger: { shape: <circle cx="12" cy="12" r="10" />, mark: 'M12 8v4M12 16h.01' },
+  success: { shape: <circle cx="12" cy="12" r="10" />, mark: 'm8.5 12 2.5 2.5 4.5-5' },
+  info: { shape: <circle cx="12" cy="12" r="10" />, mark: 'M12 16v-4M12 8h.01' },
 }
+export function ToneIcon({ tone, className }: { tone: CalloutTone; className?: string }) {
+  const g = SOLID[tone]
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className} strokeLinecap="round" strokeLinejoin="round">
+      <g fill="currentColor" stroke="currentColor" strokeWidth={1.5}>{g.shape}</g>
+      <path d={g.mark} fill="none" stroke="var(--color-surface)" strokeWidth={2.25} />
+    </svg>
+  )
+}
+const CALLOUT: Record<CalloutTone, { bg: string; ring: string; edge: string; color: string }> = {
+  warning: { bg: 'bg-warning-tint', ring: 'shadow-[0_0_0_1px_var(--color-warning)]', edge: 'border-warning', color: 'text-warning-text' },
+  danger: { bg: 'bg-danger-tint', ring: 'shadow-[0_0_0_1px_var(--color-danger)]', edge: 'border-danger', color: 'text-danger-text' },
+  success: { bg: 'bg-success-tint', ring: 'shadow-[0_0_0_1px_var(--color-success)]', edge: 'border-success', color: 'text-success-text' },
+  info: { bg: 'bg-info-tint', ring: 'shadow-[0_0_0_1px_var(--color-info)]', edge: 'border-info', color: 'text-info-text' },
+}
+export const calloutFrame = (tone: CalloutTone) => cx(CALLOUT[tone].bg, CALLOUT[tone].ring)
 /**
- * Inline message (DESIGN.md › Callouts): tint, 16px tone icon, 14px ink text, one optional action.
+ * Inline message (DESIGN.md › Callouts): tint, tone ring, 16px solid tone icon, 14px ink text, one optional action.
  * `bleed` is the full-width banner under a record header (no radius or ring, shell gutters).
  */
 export function Callout({ tone, children, action, icon, bleed, role, className }: { tone: CalloutTone; children: ReactNode; action?: ReactNode; icon?: LucideIcon | false; bleed?: boolean; role?: 'alert' | 'status'; className?: string }) {
   const t = CALLOUT[tone]
-  const Icon = icon === false ? null : (icon ?? t.icon)
+  const Icon = icon || null
   return (
-    <div role={role ?? (tone === 'danger' ? 'alert' : undefined)} className={cx('flex items-start gap-2 text-base text-ink', t.bg, bleed ? 'border-b border-line px-8 py-2.5 max-sm:px-4' : 'rounded-md px-3 py-2 shadow-ring', className)}>
-      {Icon && <Icon aria-hidden className={cx('mt-0.5 size-4 shrink-0', t.color)} strokeWidth={1.75} />}
+    <div role={role ?? (tone === 'danger' ? 'alert' : undefined)} className={cx('flex items-start gap-2 text-base text-ink', t.bg, bleed ? cx('border-b px-8 py-2.5 max-sm:px-4', t.edge) : cx('rounded-md px-3 py-2', t.ring), className)}>
+      {Icon ? <Icon aria-hidden className={cx('mt-0.5 size-4 shrink-0', t.color)} strokeWidth={1.75} /> : icon !== false && <ToneIcon tone={tone} className={cx('mt-0.5 size-4 shrink-0', t.color)} />}
       <div className="min-w-0 flex-1">{children}</div>
       {action && <div className="-my-1 shrink-0">{action}</div>}
     </div>

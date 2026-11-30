@@ -2,10 +2,10 @@ import * as Dialog from '@radix-ui/react-dialog'
 import * as Popover from '@radix-ui/react-popover'
 import { downloadCsv } from '@/app/csv'
 import { useIsMobile } from '@/app/media'
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, Download, Filter, SlidersHorizontal, X, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Download, Filter, SlidersHorizontal, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Button, controlCls, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Segmented, Select, Tip } from './ui/primitives'
+import { Button, controlCls, calloutFrame, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Segmented, Select, Tip, ToneIcon } from './ui/primitives'
 
 /**
  * Side sheet for create/edit forms (US-FND-014). 480px, focus-trapped, Esc closes unless busy.
@@ -535,13 +535,13 @@ export function AttentionCallout({ items, storageKey, storage = 'local', title =
   if (!items.length) return null
   const toggle = () => { const n = !collapsed; setCollapsed(n); try { store().setItem(storageKey, n ? '1' : '0') } catch { /* storage blocked */ } }
   return (
-    <section aria-label={title} className="rounded-md bg-warning-tint px-3 py-2 shadow-ring">
-      <button aria-expanded={!collapsed} onClick={toggle} className="flex w-full items-center gap-2 text-left text-base font-medium text-warning-text">
-        <AlertTriangle aria-hidden className="size-4" strokeWidth={1.75} />{title}
+    <section aria-label={title} className={cx('rounded-md px-3 py-2', calloutFrame('warning'))}>
+      <button aria-expanded={!collapsed} onClick={toggle} className="flex w-full items-center gap-2 text-left text-lg font-semibold text-warning-text">
+        <ToneIcon tone="warning" className="size-5 shrink-0" />{title}
         <ChevronDown aria-hidden className={cx('ml-auto size-4 transition-transform', !collapsed && 'rotate-180')} strokeWidth={1.75} />
       </button>
       {!collapsed && (
-        <ul className={cx('mt-1 flex flex-col gap-1 pl-6', items.length > 1 && 'list-disc marker:text-warning-text')}>
+        <ul className={cx('mt-1 flex flex-col gap-1 pl-7', items.length > 1 && 'list-disc marker:text-warning-text')}>
           {items.slice(0, max).map((i) => {
             const body = <><span className="block text-ink">{i.title}</span>{i.detail && <span className="block text-sm text-label">{i.detail}</span>}</>
             return <li key={i.key}>{i.to ? <Link to={i.to} onClick={i.onClick} className="block rounded-sm py-0.5 hover:underline">{body}</Link> : i.onClick ? <button onClick={i.onClick} className="block w-full py-0.5 text-left hover:underline">{body}</button> : <div className="py-0.5">{body}</div>}</li>
