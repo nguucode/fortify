@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import * as Popover from '@radix-ui/react-popover'
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import { AlertTriangle, AtSign, Check, ChevronDown, CircleCheck, CircleSlash, FileText, Image, Inbox, Mail, MessageSquare, Paperclip, Phone, Plus, X } from 'lucide-react'
+import { AlertTriangle, AtSign, Check, ChevronDown, CircleCheck, CircleSlash, FileText, Image, Inbox, Paperclip, Phone, Plus, X } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { dateOf, useMutate } from '@/app/hooks'
 import { mergeValues } from '@/app/merge'
@@ -10,6 +10,7 @@ import { canSeeAccount } from '@/domain/access'
 import { smsSegments } from '@/domain/templates'
 import { outsideTextingWindow } from '@/domain/sms'
 import type { CallOutcome, Channel, Conversation, Dataset, Message, User } from '@/domain/types'
+import { TypeIcon } from '@/components/ActivityTimeline'
 import { Confirm, Field, inputCls, Sheet, SheetCancel } from '@/components/patterns'
 import { Avatar, Button, Callout, CountPill, cx, pillItem, pillTrack, SearchField, Select, Tip } from '@/components/ui/primitives'
 import { EmptyState } from '@/components/ui/states'
@@ -23,7 +24,6 @@ type Tab = 'all' | Channel | 'mentions'
 type Scope = 'me' | 'book' | 'office' | 'unmatched' | 'all'
 const TABS: [Tab, string][] = [['all', 'All'], ['email', 'Email'], ['sms', 'SMS'], ['call', 'Calls'], ['mentions', 'Mentions']]
 const SCOPE_LABEL: Record<Scope, string> = { me: 'Assigned to me', book: 'My Book', office: 'My Office', unmatched: 'Unmatched', all: 'All' }
-const ICON: Record<Channel, typeof Mail> = { email: Mail, sms: MessageSquare, call: Phone }
 const PAGE = 50
 const drafts = new Map<string, Draft>()
 type Draft = { to: string[]; cc: string[]; subject: string; body: string; attachments: string[] }
@@ -218,7 +218,6 @@ function PickMenu<T extends string>({ label, items, value, onPick }: { label: st
 }
 
 function ConversationRow({ c, name, account, snippet, selected, unread, checked, onCheck, onOpen, arrivedAt }: { c: Conversation; name: string; account?: string; snippet: string; selected: boolean; unread: boolean; checked: boolean; onCheck: (v: boolean) => void; onOpen: () => void; arrivedAt?: string | null }) {
-  const Icon = ICON[c.channel]
   // US-INB-011: a new arrival flashes recessed for 2 seconds.
   const [flash, setFlash] = useState(false)
   useEffect(() => {
@@ -232,7 +231,7 @@ function ConversationRow({ c, name, account, snippet, selected, unread, checked,
       <input type="checkbox" aria-label={`Select conversation with ${name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-strong)]" />
       <button onClick={onOpen} aria-current={selected ? 'true' : undefined} className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <span aria-hidden className={cx('size-2 shrink-0 rounded-full', unread ? 'bg-primary' : 'bg-transparent')} />
-        <Icon aria-label={c.channel === 'call' ? 'Call' : c.channel === 'sms' ? 'SMS' : 'Email'} className="size-4 shrink-0 text-label" strokeWidth={1.75} />
+        <TypeIcon type={c.channel} label={c.channel === 'call' ? 'Call' : c.channel === 'sms' ? 'SMS' : 'Email'} />
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="flex items-baseline gap-2">
             <span title={name} className={cx('truncate text-base', unread ? 'font-semibold text-strong' : 'text-ink')}>{name}</span>

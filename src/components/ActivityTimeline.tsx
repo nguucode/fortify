@@ -19,6 +19,16 @@ function withMentions(text: string, mentions: string[] | undefined, name: (id: s
   return parts.map((p, i) => (names.includes(p.slice(1)) && p.startsWith('@') ? <span key={i} className="rounded-sm bg-fill px-1 font-medium text-strong">{p}</span> : p))
 }
 
+/** Activity or Inbox channel icon in its type tint (24px chip). Decorative unless given a label. */
+export function TypeIcon({ type, label }: { type: ActivityType; label?: string }) {
+  const Icon = ICON[type]
+  return (
+    <span role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={type === 'system' ? undefined : { '--avatar-h': HUE[type] } as CSSProperties} className={`grid size-6 shrink-0 place-items-center rounded-full ${type === 'system' ? 'bg-fill text-muted' : 'avatar-tint'}`}>
+      <Icon className="size-3.5" strokeWidth={1.75} />
+    </span>
+  )
+}
+
 /** US-WRK-001: newest first; system events are muted. Reused on every record page. */
 export function ActivityTimeline({ accountId, linked, limit = 25 }: { accountId?: string; linked?: Activity['linked']; limit?: number }) {
   const { data } = useApp()
@@ -160,16 +170,13 @@ function Entry({ a }: { a: Activity }) {
   const mutate = useMutate()
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState(a.body ?? '')
-  const Icon = ICON[a.type]
   const isNote = a.type === 'note'
   const fresh = !!a.loggedAt && Date.now() - new Date(a.loggedAt).getTime() < 24 * 3_600_000
   const why = a.createdById !== user.id ? 'Only the author can edit a note.' : !fresh ? 'Notes can be edited for 24 hours after they’re logged.' : null
   const stamp = (iso: string) => new Date(iso).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' })
   return (
     <li id={a.id} className="flex scroll-mt-40 gap-3 border-b border-fill py-2.5 last:border-0">
-      <span aria-hidden style={a.type === 'system' ? undefined : { '--avatar-h': HUE[a.type] } as CSSProperties} className={`grid size-6 shrink-0 place-items-center rounded-full ${a.type === 'system' ? 'bg-fill text-muted' : 'avatar-tint'}`}>
-        <Icon className="size-3.5" strokeWidth={1.75} />
-      </span>
+      <TypeIcon type={a.type} />
       <div className="min-w-0 flex-1">
         <p className={`text-base ${a.type === 'system' ? 'text-label' : 'text-ink'}`}>{withMentions(a.subject, a.mentions, userName)}</p>
         {editing ? (
