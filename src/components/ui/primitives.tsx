@@ -134,7 +134,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, s
   )
 }
 
-const controlBase = 'rounded-md bg-surface text-ink shadow-control outline-none focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50'
+const controlBase = 'rounded-md bg-field text-ink shadow-control outline-none focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50'
 /** Form control classes. md (36px) is the default everywhere, sm (32px) only inside footers and dense inline rows. */
 export const controlCls = (size: 'md' | 'sm' = 'md') => cx(controlBase, size === 'md' ? 'h-9 px-2.5 text-base' : 'h-8 px-2 text-sm')
 

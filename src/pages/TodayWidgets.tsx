@@ -137,8 +137,8 @@ export function MyDay() {
       {tasks.length ? (
         <ul className="divide-y divide-fill border-t border-fill">
           {tasks.slice(0, 8).map((t) => (
-            <li key={t.id} className="flex items-start gap-3 px-4 py-2">
-              <input type="checkbox" aria-label={`Complete ${t.title}`} disabled={user.role === 'admin'} onChange={() => complete(t)} className="mt-1 size-4 accent-primary" />
+            <li key={t.id} className="flex items-center gap-3 px-4 py-2">
+              <input type="checkbox" aria-label={`Complete ${t.title}`} disabled={user.role === 'admin'} onChange={() => complete(t)} className="size-4 accent-primary" />
               <span className="min-w-0 flex-1">
                 <button onClick={() => go(t)} className="block max-w-full truncate text-left text-base text-strong hover:underline">{t.title}</button>
                 <span className="block truncate text-sm text-muted">{account(t.accountId)?.name} · {t.source === 'Manual' ? t.type : t.source}</span>

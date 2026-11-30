@@ -21,6 +21,9 @@
 
   --color-canvas: oklch(98.75% 0 0);
   --color-surface: #fff;
+  /* Form controls. Light: the surface plus the control border. Dark: one step lighter than whatever it sits on
+     (canvas, card, dialog, dark top bar) so an empty field still reads as a place to click. */
+  --color-field: #fff;
   --color-recessed: oklch(96.5% 0 0);
   --color-fill: oklch(92.2% 0 0);
   --color-line: oklch(14.5% 0 0 / 0.1);
@@ -83,6 +86,7 @@
     color-scheme: dark;
     --chrome-topbar: oklch(20.5% 0 0);
     --color-surface: oklch(20.5% 0 0);
+    --color-field: oklch(29% 0 0);
     --color-recessed: oklch(26% 0 0);
     --color-fill: oklch(32% 0 0);
     --color-line: oklch(100% 0 0 / 0.1);
@@ -120,6 +124,7 @@
     --sel-c: 0.08;
     --color-canvas: oklch(16% 0 0);
     --color-surface: oklch(20.5% 0 0);
+    --color-field: oklch(25.5% 0 0);
     --color-recessed: oklch(24.5% 0 0);
     --color-fill: oklch(30% 0 0);
     --color-line: oklch(100% 0 0 / 0.1);
@@ -183,10 +188,11 @@
     --nav-active-ink: var(--oc-strong);
     --nav-active-a: 10%;
   }
-  html[data-topbar-bg='brand'] [data-chrome='topbar'] .bg-surface,
-  html[data-theme='light'][data-app-bg='gradient'][data-topbar-bg='transparent'] [data-chrome='topbar'] .bg-surface,
-  html[data-theme='light'][data-app-bg='gradient'][data-sidebar-bg='transparent'] [data-chrome='sidebar'] .bg-surface {
+  html[data-topbar-bg='brand'] [data-chrome='topbar'] :is(.bg-surface, .bg-field),
+  html[data-theme='light'][data-app-bg='gradient'][data-topbar-bg='transparent'] [data-chrome='topbar'] :is(.bg-surface, .bg-field),
+  html[data-theme='light'][data-app-bg='gradient'][data-sidebar-bg='transparent'] [data-chrome='sidebar'] :is(.bg-surface, .bg-field) {
     --focus-ring: var(--color-primary);
+    --color-field: #fff;
     --color-strong: oklch(14.5% 0 0);
     --color-ink: oklch(20.5% 0 0);
     --color-label: oklch(43.9% 0 0);

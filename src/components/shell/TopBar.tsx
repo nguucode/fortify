@@ -212,7 +212,7 @@ function DemoControlsButton() {
   const route = '/' + (pathname.split('/')[1] ?? '')
   const overrides = [!c.latency && 'Latency off', c.forceErrorOn && `Error on ${c.forceErrorOn}`, c.empty && 'Empty data'].filter(Boolean)
   const row = (label: string, desc: string, on: boolean, toggle: () => void) => (
-    <label className="flex cursor-pointer items-start justify-between gap-4 py-2">
+    <label className="flex cursor-pointer items-center justify-between gap-4 py-2">
       <span>
         <span className="block text-base font-medium text-strong">{label}</span>
         <span className="block text-sm text-muted">{desc}</span>
@@ -286,7 +286,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       <OfficeControl />
       <button
         onClick={onOpenPalette}
-        className="ml-2 flex h-9 w-full max-w-[420px] max-sm:ml-0 items-center gap-2 rounded-lg bg-surface px-3 text-left text-base text-muted shadow-ring hover:shadow-control max-lg:w-9 max-lg:px-2.5"
+        className="ml-2 flex h-9 w-full max-w-[420px] max-sm:ml-0 items-center gap-2 rounded-lg bg-field px-3 text-left text-base text-muted shadow-control max-lg:w-9 max-lg:px-2.5"
       >
         <Search aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
         <span className="flex-1 truncate max-lg:sr-only">Search accounts, policies, people</span>

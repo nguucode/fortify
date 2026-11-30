@@ -315,8 +315,8 @@ function QualifyDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
     const a = data.accounts.find((x) => x.id === m.accountId)!
     const inScope = canSeeAccount(user, a)
     return (
-      <label key={m.accountId} className={cx('flex items-start gap-3 rounded-md px-3 py-2.5 shadow-ring', target === a.id && 'bg-selection', !inScope && 'opacity-70')}>
-        <input type="radio" name="match" disabled={!inScope} checked={target === a.id} onChange={() => setTarget(a.id)} className="mt-1 accent-primary" />
+      <label key={m.accountId} className={cx('flex items-center gap-3 rounded-md px-3 py-2.5 shadow-ring', target === a.id && 'bg-selection', !inScope && 'opacity-70')}>
+        <input type="radio" name="match" disabled={!inScope} checked={target === a.id} onChange={() => setTarget(a.id)} className="accent-primary" />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
             <span className="font-medium text-strong">{a.name}</span>
@@ -347,8 +347,8 @@ function QualifyDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
             {step === 1 ? (
               <div className="flex flex-col gap-2">
                 {matches.length ? matches.map(row) : <p className="text-base text-ink">No matching Accounts or Contacts.</p>}
-                <label className={cx('flex items-start gap-3 rounded-md px-3 py-2.5 shadow-ring', target === null && 'bg-selection')}>
-                  <input type="radio" name="match" checked={target === null} onChange={() => setTarget(null)} className="mt-1 accent-primary" />
+                <label className={cx('flex items-center gap-3 rounded-md px-3 py-2.5 shadow-ring', target === null && 'bg-selection')}>
+                  <input type="radio" name="match" checked={target === null} onChange={() => setTarget(null)} className="accent-primary" />
                   <span>
                     <span className="font-medium text-strong">Create a new Prospect Account</span>
                     <span className="block text-sm text-label">{newName}</span>
