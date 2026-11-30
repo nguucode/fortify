@@ -276,7 +276,7 @@ export function AccountsPage() {
                     <tr
                       key={r.id}
                       onClick={(e) => !(e.target as HTMLElement).closest('a,button,[tabindex]') && navigate(`/accounts/${r.id}`)}
-                      className={cx(rowH, 'cursor-pointer border-b border-fill text-base transition-colors duration-100 hover:bg-recessed')}
+                      className={cx(rowH, 'cursor-pointer border-b border-fill last:border-b-0 text-base transition-colors duration-100 hover:bg-recessed')}
                     >
                       <td className="sticky left-0 z-10 bg-inherit px-3">
                         <div className="flex min-w-0 items-center gap-2">

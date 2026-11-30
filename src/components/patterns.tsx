@@ -239,7 +239,7 @@ export function DisplayMenu({ columns, prefs, onChange }: { columns: { key: stri
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={6} className="z-50 w-60 rounded-md bg-surface p-3 shadow-pop">
           <p className="mb-1 text-xs font-medium text-label">Rows</p>
-          <Segmented label="Row density" className="mb-3" value={prefs.compact ? 'compact' : 'comfortable'} onChange={(v) => onChange({ ...prefs, compact: v === 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
+          <Segmented fill label="Row density" className="mb-3" value={prefs.compact ? 'compact' : 'comfortable'} onChange={(v) => onChange({ ...prefs, compact: v === 'compact' })} options={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }]} />
           <p className="mb-1 text-xs font-medium text-label">Columns</p>
           <ul>
             {columns.map((c, i) => (
@@ -401,7 +401,7 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.id} onClick={(e) => onRowClick && !(e.target as HTMLElement).closest('a,button,input,label') && onRowClick(r)} className={cx(rowH, 'border-b border-fill text-base transition-colors duration-100', selected.has(r.id) ? 'bg-recessed' : 'bg-surface', onRowClick && 'cursor-pointer hover:bg-recessed')}>
+              <tr key={r.id} onClick={(e) => onRowClick && !(e.target as HTMLElement).closest('a,button,input,label') && onRowClick(r)} className={cx(rowH, 'border-b border-fill last:border-b-0 text-base transition-colors duration-100', selected.has(r.id) ? 'bg-recessed' : 'bg-surface', onRowClick && 'cursor-pointer hover:bg-recessed')}>
                 {bulkActions && (
                   <td className="sticky left-0 z-10 bg-inherit pl-3">
                     <input type="checkbox" aria-label={`Select row ${r.id}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-primary" />
@@ -678,7 +678,7 @@ export function TablePagination({ page, pageSize, total, defaultSize = 50 }: { p
     setParams(next, { replace: true })
   }
   return (
-    <div className="tabular flex items-center justify-between rounded-b-md border-t border-fill bg-surface px-3 py-2 text-sm text-label shadow-ring">
+    <div className="tabular flex items-center justify-between rounded-b-md bg-surface px-3 py-2 text-sm text-label shadow-ring">
       <span className="flex items-center gap-4">
         <span>
           {((page - 1) * pageSize + 1).toLocaleString('en-US')}–{Math.min(page * pageSize, total).toLocaleString('en-US')} of {total.toLocaleString('en-US')}

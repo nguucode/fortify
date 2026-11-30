@@ -99,8 +99,8 @@ export function Avatar({ name, photo, size = 'sm', className, labelled, square }
 export const pillTrack = 'flex w-fit max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-md bg-recessed p-0.5'
 export const pillItem = (active: boolean) => cx('flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50', active ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:text-strong')
 
-/** Segmented control: md is 36px to sit in a toolbar, sm is 32px for panels and popovers. */
-export function Segmented<V extends string>({ options, value, onChange, label, className }: { options: { value: V; label: ReactNode; disabled?: boolean; title?: string }[]; value: V; onChange: (v: V) => void; label: string; className?: string }) {
+/** Segmented control. `fill` stretches the track to its container and splits it evenly: use it when the pill nearly fills the box anyway (popovers, narrow panels). */
+export function Segmented<V extends string>({ options, value, onChange, label, className, fill }: { options: { value: V; label: ReactNode; disabled?: boolean; title?: string }[]; value: V; onChange: (v: V) => void; label: string; className?: string; fill?: boolean }) {
   // Radiogroup keyboard model: one tab stop on the checked item, arrow keys move and select.
   const move = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -114,7 +114,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
   }
   const focusable = options.some((o) => o.value === value && !o.disabled) ? value : options.find((o) => !o.disabled)?.value
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={move} className={cx(pillTrack, className)}>
+    <div role="radiogroup" aria-label={label} onKeyDown={move} className={cx(fill ? pillTrack.replace('w-fit', 'w-full') : pillTrack, className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -126,7 +126,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
           disabled={o.disabled}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={pillItem(value === o.value)}
+          className={cx(pillItem(value === o.value), fill && 'flex-1 justify-center')}
         >
           {o.label}
         </button>
