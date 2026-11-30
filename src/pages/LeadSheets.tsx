@@ -12,13 +12,14 @@ import { useToast } from '@/components/ui/toast'
 
 const PL: Line[] = ['Auto', 'Home', 'Umbrella', 'Renters', 'Condo', 'Flood', 'Boat']
 const CL: Line[] = ['BOP', 'GL', 'WC', 'Commercial auto', 'Commercial umbrella']
-const SOURCES: LeadSource[] = ['Referral', 'Trusted Choice', 'Purchased list', 'Web form', 'Phone']
+const SOURCES: LeadSource[] = ['Referral', 'Trusted Choice', 'Purchased list', 'Web form', 'Phone', 'Social media']
 const DETAIL: Record<LeadSource, { label: string; options?: string[]; placeholder?: string }> = {
   Referral: { label: 'Referred by', placeholder: 'Kim Alvarez, Lone Star Mortgage' },
   'Trusted Choice': { label: 'Referral type', options: ['Consumer Choice', 'Claim-it', 'Claim-it Warm Transfer'] },
   'Purchased list': { label: 'List name and vendor', placeholder: 'Q4 homeowners · Everquote' },
   'Web form': { label: 'Form name', placeholder: 'Home quote request' },
   Phone: { label: 'Called number or campaign', placeholder: 'Main line' },
+  'Social media': { label: 'Platform', options: ['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'Nextdoor'] },
 }
 const code = (id: string) => `L-${1000 + Number(id.replace(/\D/g, ''))}`
 const fromIso = (v: string) => offsetOfDate(new Date(`${v}T12:00:00`))

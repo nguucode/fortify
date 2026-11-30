@@ -127,7 +127,7 @@ export function Field({ label, children, hint, error }: { label: string; childre
 export const inputCls = cx(controlCls(), 'w-full')
 
 /** Record page header (US-FND-013): back link, title, meta, status, actions. Sticky under the top bar. */
-export function RecordHeader({ back, icon: Icon, title, meta, status, actions }: { back: { to: string; label: string }; icon?: LucideIcon; title: ReactNode; meta?: ReactNode; status?: ReactNode; actions?: ReactNode }) {
+export function RecordHeader({ back, icon: Icon, avatar, title, meta, status, actions }: { back: { to: string; label: string }; icon?: LucideIcon; /** Replaces the icon for people and organisations (an <Avatar size="lg">). */ avatar?: ReactNode; title: ReactNode; meta?: ReactNode; status?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-(--chrome-content-solid) px-8 pt-4 pb-4 max-sm:px-4">
       <Link to={back.to} className="text-sm text-label hover:text-link hover:underline">
@@ -136,7 +136,7 @@ export function RecordHeader({ back, icon: Icon, title, meta, status, actions }:
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="flex items-start gap-2 text-title font-semibold text-strong">
-            {Icon && <Icon aria-hidden className="mt-[3px] size-6 shrink-0 text-muted" strokeWidth={1.75} />}
+            {avatar ?? (Icon && <Icon aria-hidden className="mt-[3px] size-6 shrink-0 text-muted" strokeWidth={1.75} />)}
             <span className="min-w-0 sm:truncate">{title}</span>
           </h1>
           {(meta || status) && (
@@ -704,11 +704,12 @@ export function TablePagination({ page, pageSize, total, defaultSize = 50 }: { p
  * The primary column of every list (DESIGN.md › Data Table): kind icon, the name (14/500 strong, a link, truncated)
  * and a muted 13px secondary token, on one line.
  */
-export function PrimaryCell({ icon: Icon, iconLabel, name, to, token, mono }: { icon?: LucideIcon; iconLabel?: string; name: ReactNode; to?: string; token?: ReactNode; /** A reference ID shown before the name (CERT-0131, SR-10439). */ mono?: ReactNode }) {
+export function PrimaryCell({ icon: Icon, iconLabel, avatar, name, to, token, mono }: { icon?: LucideIcon; iconLabel?: string; /** Replaces the icon for a person or organisation (an <Avatar>). */ avatar?: ReactNode; name: ReactNode; to?: string; token?: ReactNode; /** A reference ID shown before the name (CERT-0131, SR-10439). */ mono?: ReactNode }) {
   const label = typeof name === 'string' ? name : undefined
   return (
     <div className="flex min-w-0 items-center gap-2">
-      {Icon && <Icon {...(iconLabel ? { 'aria-label': iconLabel } : { 'aria-hidden': true })} className="size-4 shrink-0 text-muted" strokeWidth={1.75} />}
+      {avatar}
+      {!avatar && Icon && <Icon {...(iconLabel ? { 'aria-label': iconLabel } : { 'aria-hidden': true })} className="size-4 shrink-0 text-muted" strokeWidth={1.75} />}
       {mono && <span className="shrink-0 font-mono text-sm text-label">{mono}</span>}
       {to ? (
         <Link to={to} title={label} className="max-w-[72%] flex-none truncate font-medium text-strong hover:text-link hover:underline">{name}</Link>

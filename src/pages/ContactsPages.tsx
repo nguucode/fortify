@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { Building2, Copy, Home, User, Users } from 'lucide-react'
+import { Building2, Copy, Home, Users } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { ago, dateOf, useLookups } from '@/app/hooks'
 import { canSeeAccount, visibleAccounts } from '@/domain/access'
 import type { Contact } from '@/domain/types'
 import { DataTable, KeyValue, PageTitle, Panel, RecordHeader, type Column } from '@/components/patterns'
 import { ActivityTimeline } from '@/components/ActivityTimeline'
-import { Button, SearchField, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, SearchField, Tip } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
@@ -35,7 +35,7 @@ export function ContactsPage() {
     return offs.length ? Math.max(...offs) : null
   }
   const cols: Column<Contact>[] = [
-    { key: 'name', label: 'Name', sort: (a, b) => a.name.localeCompare(b.name), render: (c) => <Link to={`/contacts/${c.id}`} className="font-medium text-strong hover:text-link hover:underline">{c.name}</Link>, csv: (c) => c.name },
+    { key: 'name', label: 'Name', sort: (a, b) => a.name.localeCompare(b.name), render: (c) => <span className="flex min-w-0 items-center gap-2"><Avatar name={c.name} photo={c.photo} /><Link to={`/contacts/${c.id}`} className="truncate font-medium text-strong hover:text-link hover:underline">{c.name}</Link></span>, csv: (c) => c.name },
     {
       key: 'accounts',
       label: 'Accounts',
@@ -101,7 +101,7 @@ export function ContactPage() {
     <div className="pb-10">
       <RecordHeader
         back={{ to: '/contacts', label: 'Contacts' }}
-        icon={User}
+        avatar={<Avatar name={c.name} photo={c.photo} size="lg" />}
         title={c.name}
         meta={
           <>

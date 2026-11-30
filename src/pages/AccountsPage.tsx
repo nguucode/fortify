@@ -2,13 +2,13 @@ import { downloadCsv } from '@/app/csv'
 import { AccountFormSheet, ReassignDialog } from './AccountSheets'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ArrowDown, ArrowUp, Building2, Download, Home, Plus, SearchX, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Download, Plus, SearchX, Users } from 'lucide-react'
 import { accountRows, useApp, useDemoControls } from '@/app/store'
 import { savedViewsFor } from '@/app/sitemap'
 import { scopeOf, visibleAccounts } from '@/domain/access'
 import { ACCOUNT_VIEWS, queryAccounts, type AccountRow, type AccountSortKey, type AccountView } from '@/domain/accounts'
 import { daysBetween, formatUSDate } from '@/mock/dates'
-import { Button, cx, Due, ProgressLine, SearchField, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, cx, Due, ProgressLine, SearchField, Tip } from '@/components/ui/primitives'
 import { DisplayMenu, PAGE_SIZES, TablePagination, FilterChips, FilterMenu, ListToolbar, PageTitle, SelectionBar, useTablePrefs, ViewTabs, type FilterDef } from '@/components/patterns'
 import { dueTone } from '@/domain/urgency'
 import { useIsMobile } from '@/app/media'
@@ -217,6 +217,7 @@ export function AccountsPage() {
               result.rows.map((r) => (
                 <li key={r.id}>
                   <Link to={`/accounts/${r.id}`} className="flex min-h-14 items-center gap-3 px-3 py-2 text-base active:bg-recessed">
+                    <Avatar name={r.name} photo={r.kind === 'Household' ? r.contactPhoto : undefined} square={r.kind === 'Business'} size="lg" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-strong">{r.name}</span>
                       <span className="mt-0.5 block text-sm"><StatusCell status={r.status} /></span>
@@ -280,7 +281,7 @@ export function AccountsPage() {
                       <td className="sticky left-0 z-10 bg-inherit px-3">
                         <div className="flex min-w-0 items-center gap-2">
                           {canBulk && <input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.has(r.id)} onChange={() => setSelected((x) => { const n = new Set(x); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n })} className="size-4 shrink-0 accent-primary" />}
-                          {r.kind === 'Household' ? <Home aria-label="Household" className="size-4 shrink-0 text-muted" strokeWidth={1.75} /> : <Building2 aria-label="Business" className="size-4 shrink-0 text-muted" strokeWidth={1.75} />}
+                          <Avatar name={r.name} photo={r.kind === 'Household' ? r.contactPhoto : undefined} square={r.kind === 'Business'} />
                           <Tip label={r.name}>
                             <Link to={`/accounts/${r.id}`} className="max-w-[72%] flex-none truncate font-medium text-strong hover:text-link hover:underline">
                               {r.name}
