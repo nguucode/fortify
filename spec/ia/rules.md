@@ -169,7 +169,7 @@ There is no published industry standard. Vendors cite 2 to 24 hours for certific
 
 | Token | Value | Contrast | Note |
 |---|---|---|---|
-| `line-control` | oklch(14.5% 0 0 / .45) | 3.16:1 | Form control borders only |
+| `line-control` | oklch(14.5% 0 0 / .2) | ~1.6:1 | All control edges. Below 1.4.11's 3:1 by decision 2026-11-30 |
 | `text-placeholder` | oklch(55.6% 0 0) | 4.73:1 | |
 | `text-warning` | oklch(55% .13 57.5) | 5.06:1 | Replaces 59.7% .144, which was 4.18:1 |
 

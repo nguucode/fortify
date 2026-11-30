@@ -21,7 +21,7 @@ export function canvasInk(stops: string[]) {
   return light > dark ? { ink: 'light' as const, worst: light } : { ink: 'dark' as const, worst: dark }
 }
 
-// [token, design alpha, minimum contrast]. Text roles meet WCAG AA (4.5:1); control borders meet 3:1 (1.4.11).
+// [token, design alpha, minimum contrast]. Text roles meet WCAG AA (4.5:1). Control borders keep a light design alpha (decided 2026-11-30, below 1.4.11's 3:1).
 // Strong/ink aim for 7:1 and settle at full ink when the background can't give that. Inactive and the
 // decorative line keep their design alpha (disabled and decorative UI are exempt).
 const ROLES = [
@@ -31,7 +31,7 @@ const ROLES = [
   ['muted', 0.6, 4.5],
   ['inactive', 0.3, 0],
   ['line', 0.12, 0],
-  ['line-control', 0.42, 3],
+  ['line-control', 0.22, 0],
   ['recessed', 0.06, 0],
   ['fill', 0.1, 0],
 ] as const
