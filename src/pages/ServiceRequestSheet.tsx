@@ -6,7 +6,7 @@ import { dateOf, offsetOfDate, usd, useMutate } from '@/app/hooks'
 import { visibleAccounts } from '@/domain/access'
 import type { Line, ServiceRequest, ServiceType } from '@/domain/types'
 import { Field, inputCls, Sheet, SheetCancel } from '@/components/patterns'
-import { Button, Callout, cx } from '@/components/ui/primitives'
+import { Button, Callout, cx, Select } from '@/components/ui/primitives'
 import { useToast } from '@/components/ui/toast'
 
 export const SR_TYPES: ServiceType[] = ['Policy change', 'Certificate request', 'Claim report', 'ID card / evidence', 'Billing question', 'Cancellation request', 'General']
@@ -136,12 +136,12 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
   )
   const sel = (k: string, label: string, opts: string[], extra?: { error?: string; disabled?: (o: string) => string | null }) => (
     <Field label={label} error={extra?.error}>
-      <select className={inputCls} value={String(d[k] ?? '')} onChange={(e) => set(k, e.target.value)}>
+      <Select className="w-full" value={String(d[k] ?? '')} onChange={(e) => set(k, e.target.value)}>
         {opts.map((o) => {
           const why = extra?.disabled?.(o)
           return <option key={o} value={o} disabled={!!why}>{o}{why ? ` (${why})` : ''}</option>
         })}
-      </select>
+      </Select>
     </Field>
   )
 
@@ -159,39 +159,39 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
         ) : (
           <>
             <Field label="Type">
-              <select className={inputCls} value={type} onChange={(e) => { setType(e.target.value as ServiceType); setPolicyId(presetPolicy ?? '') }}>
+              <Select className="w-full" value={type} onChange={(e) => { setType(e.target.value as ServiceType); setPolicyId(presetPolicy ?? '') }}>
                 {SR_TYPES.map((t) => (
                   <option key={t} disabled={t === 'Certificate request' && !!account && !business}>{t}{t === 'Certificate request' && account && !business ? ' (Business accounts only)' : ''}</option>
                 ))}
-              </select>
+              </Select>
             </Field>
             {type === 'Certificate request' && account && !business && <p className="-mt-2 text-sm text-label">Certificates are for Business Accounts. Use ID card / evidence for a Household.</p>}
             <Field label="Account" error={err('account')}>
-              <select className={inputCls} value={accountId} disabled={!!presetAccount} onChange={(e) => { setAccountId(e.target.value); setPolicyId('') }}>
+              <Select className="w-full" value={accountId} disabled={!!presetAccount} onChange={(e) => { setAccountId(e.target.value); setPolicyId('') }}>
                 <option value="">Choose an Account</option>
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-              </select>
+              </Select>
             </Field>
           </>
         )}
 
         {type === 'Claim report' && (
           <Field label="Loss type">
-            <select className={inputCls} value={String(d.lossType)} onChange={(e) => { set('lossType', e.target.value); setPolicyId('') }}>
+            <Select className="w-full" value={String(d.lossType)} onChange={(e) => { set('lossType', e.target.value); setPolicyId('') }}>
               {LOSS.map((l) => {
                 const blocked = l.type === "Workers' compensation" && nonSub
                 return <option key={l.type} value={l.type} disabled={blocked}>{l.type} ({l.form}){blocked ? ` · ${account?.name} is a Texas WC non-subscriber` : ''}</option>
               })}
-            </select>
+            </Select>
           </Field>
         )}
 
         {type !== 'Certificate request' && (
           <Field label={['Policy change', 'Cancellation request', 'ID card / evidence', 'Claim report'].includes(type) ? 'Policy' : 'Policy (optional)'} error={err('policy')}>
-            <select className={inputCls} value={policyId} disabled={!accountId || !!presetPolicy || editing} onChange={(e) => setPolicyId(e.target.value)}>
+            <Select className="w-full" value={policyId} disabled={!accountId || !!presetPolicy || editing} onChange={(e) => setPolicyId(e.target.value)}>
               <option value="">{accountId ? 'Choose a Policy' : 'Choose an Account first'}</option>
               {policies.map((p) => <option key={p.id} value={p.id}>{p.line} · {p.policyNumber}</option>)}
-            </select>
+            </Select>
           </Field>
         )}
 
@@ -205,10 +205,10 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
         {type === 'Certificate request' && business && (
           <>
             <Field label="Holder" error={err('cert')}>
-              <select className={inputCls} value={String(d.holderId ?? 'new')} onChange={(e) => set('holderId', e.target.value === 'new' ? undefined : e.target.value)}>
+              <Select className="w-full" value={String(d.holderId ?? 'new')} onChange={(e) => set('holderId', e.target.value === 'new' ? undefined : e.target.value)}>
                 {holders.map((h) => <option key={h.id} value={h.id}>{h.name} · {h.city}</option>)}
                 <option value="new">New holder</option>
-              </select>
+              </Select>
             </Field>
             {!d.holderId && (
               <div className="grid grid-cols-2 gap-3 rounded-md bg-recessed p-3">
@@ -245,18 +245,18 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
               <Callout tone="warning">Date of loss {dateOf(lossOff)} is outside the selected term ({dateOf(term.effectiveOffset)} – {dateOf(term.expirationOffset)}). Check which policy was in force.</Callout>
             )}
             <Field label="Reported by">
-              <select className={inputCls} value={String(d.reportedBy ?? '')} onChange={(e) => set('reportedBy', e.target.value)}>
+              <Select className="w-full" value={String(d.reportedBy ?? '')} onChange={(e) => set('reportedBy', e.target.value)}>
                 <option value="">Choose…</option>
                 {contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 <option value="other">Someone else</option>
-              </select>
+              </Select>
             </Field>
             {d.reportedBy === 'other' && <div className="grid grid-cols-2 gap-3"><Field label="Name"><input className={inputCls} value={String(d.reporterName ?? '')} onChange={(e) => set('reporterName', e.target.value)} /></Field><Field label="Phone"><input className={inputCls} value={String(d.reporterPhone ?? '')} onChange={(e) => set('reporterPhone', e.target.value)} /></Field></div>}
             <Field label="Loss location"><input className={inputCls} value={String(d.location ?? `${account?.details?.street ?? ''}, ${account?.city ?? ''}`)} onChange={(e) => set('location', e.target.value)} /></Field>
             {d.lossType === 'Auto' && (
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Vehicle"><select className={inputCls} value={String(d.vehicle ?? '')} onChange={(e) => set('vehicle', e.target.value)}><option value="">Choose…</option>{items.filter((i) => i.kind === 'Vehicle').map((v) => v.kind === 'Vehicle' && <option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></Field>
-                <Field label="Driver"><select className={inputCls} value={String(d.driver ?? '')} onChange={(e) => set('driver', e.target.value)}><option value="">Choose…</option>{items.filter((i) => i.kind === 'Driver').map((v) => v.kind === 'Driver' && <option key={v.id} value={v.id}>{v.name}</option>)}<option value="unlisted">Driver not listed</option></select></Field>
+                <Field label="Vehicle"><Select className="w-full" value={String(d.vehicle ?? '')} onChange={(e) => set('vehicle', e.target.value)}><option value="">Choose…</option>{items.filter((i) => i.kind === 'Vehicle').map((v) => v.kind === 'Vehicle' && <option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</Select></Field>
+                <Field label="Driver"><Select className="w-full" value={String(d.driver ?? '')} onChange={(e) => set('driver', e.target.value)}><option value="">Choose…</option>{items.filter((i) => i.kind === 'Driver').map((v) => v.kind === 'Driver' && <option key={v.id} value={v.id}>{v.name}</option>)}<option value="unlisted">Driver not listed</option></Select></Field>
                 <Field label="Other party name"><input className={inputCls} value={String(d.otherName ?? '')} onChange={(e) => set('otherName', e.target.value)} /></Field>
                 <Field label="Other party carrier"><input className={inputCls} value={String(d.otherCarrier ?? '')} onChange={(e) => set('otherCarrier', e.target.value)} /></Field>
                 {sel('drivable', 'Vehicle drivable', ['Yes', 'No'])}
@@ -293,11 +293,11 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
               </Field>
             )}
             <Field label="Send to">
-              <select className={inputCls} value={String(d.sendTo)} onChange={(e) => set('sendTo', e.target.value)}>
+              <Select className="w-full" value={String(d.sendTo)} onChange={(e) => set('sendTo', e.target.value)}>
                 {contacts.map((c) => <option key={c.id} value={`contact:${c.id}`}>{c.name} · {c.email || 'no email'}</option>)}
                 {(policy?.interests ?? []).map((x, i) => <option key={i} value={`interest:${i}`}>{x.name} · {x.type} · Loan #••••{x.loan4}</option>)}
                 <option value="other">Other</option>
-              </select>
+              </Select>
             </Field>
             {d.sendTo === 'other' && <div className="grid grid-cols-2 gap-3"><Field label="Name"><input className={inputCls} value={String(d.otherName ?? '')} onChange={(e) => set('otherName', e.target.value)} /></Field><Field label="Email"><input className={inputCls} value={String(d.otherEmail ?? '')} onChange={(e) => set('otherEmail', e.target.value)} /></Field></div>}
             {sel('delivery', 'Delivery', d.document === 'Auto ID card' ? ['Email', 'Text message link', 'Print'] : ['Email', 'Print'])}
@@ -351,15 +351,15 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
           <textarea className={`${inputCls} h-24 py-2`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What the client asked for, VINs, names, dates." />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Requested via"><select className={inputCls} value={via} onChange={(e) => setVia(e.target.value)}>{VIA.map((v) => <option key={v}>{v}</option>)}</select></Field>
-          <Field label="Priority"><select className={inputCls} value={priority} onChange={(e) => setPriority(e.target.value as 'Normal' | 'High')}><option>Normal</option><option>High</option></select></Field>
+          <Field label="Requested via"><Select className="w-full" value={via} onChange={(e) => setVia(e.target.value)}>{VIA.map((v) => <option key={v}>{v}</option>)}</Select></Field>
+          <Field label="Priority"><Select className="w-full" value={priority} onChange={(e) => setPriority(e.target.value as 'Normal' | 'High')}><option>Normal</option><option>High</option></Select></Field>
         </div>
         {editing && (
           <div className="grid grid-cols-2 gap-3">
             <Field label="Assignee">
-              <select className={inputCls} value={owner || request!.ownerId} onChange={(e) => setOwner(e.target.value)}>
+              <Select className="w-full" value={owner || request!.ownerId} onChange={(e) => setOwner(e.target.value)}>
                 {managers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-              </select>
+              </Select>
             </Field>
             <Field label="Due" error={err('dueReason')}>
               <input type="date" className={inputCls} value={due} onChange={(e) => setDue(e.target.value)} />

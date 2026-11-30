@@ -145,8 +145,8 @@ function UserDrawer({ user: u, onClose }: { user?: User; onClose: () => void }) 
         </div>
         <Field label="Email"><input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value.trim())} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Role" hint={self ? 'You can’t change your own role or status.' : undefined}><select className={inputCls} disabled={self} value={role} onChange={(e) => setRole(e.target.value as User['role'])}>{Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-          <Field label="Office"><select className={inputCls} value={officeId} onChange={(e) => setOfficeId(e.target.value)}>{data.offices.map((o) => <option key={o.id} value={o.id}>{o.name} {o.state}</option>)}</select></Field>
+          <Field label="Role" hint={self ? 'You can’t change your own role or status.' : undefined}><Select className="w-full" disabled={self} value={role} onChange={(e) => setRole(e.target.value as User['role'])}>{Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+          <Field label="Office"><Select className="w-full" value={officeId} onChange={(e) => setOfficeId(e.target.value)}>{data.offices.map((o) => <option key={o.id} value={o.id}>{o.name} {o.state}</option>)}</Select></Field>
           <Field label="Title (optional)"><input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="Phone (optional)"><input className={inputCls} value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} /></Field>
         </div>
@@ -378,8 +378,8 @@ function TemplateEditor({ template: t, onClose }: { template?: Template; onClose
         {err && <Callout tone="danger">{err}</Callout>}
         <Field label="Name"><input className={inputCls} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Channel"><select className={inputCls} value={v.channel} onChange={(e) => setV({ ...v, channel: e.target.value as Template['channel'] })}><option>Email</option><option>SMS</option><option>Certificate wording</option></select></Field>
-          <Field label="Category"><select className={inputCls} value={v.category} onChange={(e) => setV({ ...v, category: e.target.value as Template['category'] })}>{['Sales', 'X-date', 'Renewal', 'Service', 'Certificates'].map((c) => <option key={c}>{c}</option>)}</select></Field>
+          <Field label="Channel"><Select className="w-full" value={v.channel} onChange={(e) => setV({ ...v, channel: e.target.value as Template['channel'] })}><option>Email</option><option>SMS</option><option>Certificate wording</option></Select></Field>
+          <Field label="Category"><Select className="w-full" value={v.category} onChange={(e) => setV({ ...v, category: e.target.value as Template['category'] })}>{['Sales', 'X-date', 'Renewal', 'Service', 'Certificates'].map((c) => <option key={c}>{c}</option>)}</Select></Field>
         </div>
         <Field label="Used in"><input readOnly className={cx(inputCls, 'bg-recessed')} value={v.usedIn} /></Field>
         {v.channel === 'Email' && <Field label="Subject"><input className={inputCls} value={v.subject} onChange={(e) => setV({ ...v, subject: e.target.value })} /></Field>}
@@ -388,10 +388,10 @@ function TemplateEditor({ template: t, onClose }: { template?: Template; onClose
         </Field>
         {unknown.length > 0 && <p className="text-sm font-medium text-danger-text">{unknown.length} unknown field{unknown.length === 1 ? '' : 's'}: {unknown.join(', ')}</p>}
         <Field label="Insert field">
-          <select className={inputCls} value="" onChange={(e) => e.target.value && insert(e.target.value)}>
+          <Select className="w-full" value="" onChange={(e) => e.target.value && insert(e.target.value)}>
             <option value="">Choose a field…</option>
             {Object.entries(MERGE_FIELDS).map(([g, fs]) => <optgroup key={g} label={g}>{fs.map((x) => <option key={x} value={x}>{`{{${x}}}`}</option>)}</optgroup>)}
-          </select>
+          </Select>
         </Field>
       </fieldset>
       <section className="mt-5 border-t border-fill pt-4">

@@ -482,7 +482,7 @@ export function HolderDrawer({ accountId, holder, onClose, onSaved }: { accountI
         </div>
         <Field label="Email"><input className={inputCls} value={h.email} onChange={(e) => set('email', e.target.value.trim())} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Type"><select className={inputCls} value={h.type} onChange={(e) => set('type', e.target.value)}><option>Holder-only</option><option>Additional insured</option></select></Field>
+          <Field label="Type"><Select className="w-full" value={h.type} onChange={(e) => set('type', e.target.value)}><option>Holder-only</option><option>Additional insured</option></Select></Field>
           <Field label="Project (optional)"><input className={inputCls} value={h.project ?? ''} onChange={(e) => set('project', e.target.value)} /></Field>
         </div>
         {changedAddr && issued > 0 && <p className="text-sm text-label">{issued} issued certificate{issued === 1 ? ' shows' : 's show'} the old address. Re-issue them from the Certificates sub-tab.</p>}

@@ -9,7 +9,7 @@ import { formatUSDate, resolveOffset } from '@/mock/dates'
 import { useToast } from '@/components/ui/toast'
 import type { Task } from '@/domain/types'
 import { BulkPickDialog, Confirm, DataTable, Field, inputCls, PageTitle, ViewTabs, useView, type Column, type FilterDef } from '@/components/patterns'
-import { Button, controlCls, cx, Due } from '@/components/ui/primitives'
+import { Button, controlCls, cx, Due, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
 import { EmptyState } from '@/components/ui/states'
 import { StatusCell } from '@/components/ui/status'
@@ -196,7 +196,7 @@ function BulkDue({ ids, onClose, onDone }: { ids: string[]; onClose: () => void;
       onClose()
     }}>
       <div className="flex flex-col gap-3">
-        <Field label="New due date"><select className={inputCls} value={choice} onChange={(e) => setChoice(e.target.value)}><option value="1">Tomorrow</option><option value={String(mon)}>Next Monday</option><option value="7">+7 days</option><option value="custom">Pick a date…</option></select></Field>
+        <Field label="New due date"><Select className="w-full" value={choice} onChange={(e) => setChoice(e.target.value)}><option value="1">Tomorrow</option><option value={String(mon)}>Next Monday</option><option value="7">+7 days</option><option value="custom">Pick a date…</option></Select></Field>
         {choice === 'custom' && <Field label="Date"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>}
       </div>
     </Confirm>

@@ -244,7 +244,7 @@ export function DocumentsTab({ account }: { account: Account }) {
           footer={<><SheetCancel /><Button variant="primary" onClick={() => mutate((s) => s.addDocuments(account.id, pending.map((f) => ({ name: f.name, size: f.size })), type, null, user.id), `${pending.length} document${pending.length === 1 ? '' : 's'} added`).then(() => setPending(null))}>Add</Button></>}
         >
           <ul className="mb-4 text-base">{pending.map((f) => <li key={f.name} className="flex justify-between py-1"><span className="truncate">{f.name}</span><span className={cx('text-sm', f.size > 25 * 1024 * 1024 ? 'text-danger-text' : 'text-muted')}>{kb(f.size)}</span></li>)}</ul>
-          <Field label="Type"><select value={type} onChange={(e) => setType(e.target.value as DocumentType)} className={inputCls}>{DOC_TYPES.map((t) => <option key={t}>{t}</option>)}</select></Field>
+          <Field label="Type"><Select value={type} onChange={(e) => setType(e.target.value as DocumentType)} className="w-full">{DOC_TYPES.map((t) => <option key={t}>{t}</option>)}</Select></Field>
           <p className="mt-2 text-sm text-muted">Files stay in this demo session; nothing is uploaded.</p>
         </Sheet>
       )}
