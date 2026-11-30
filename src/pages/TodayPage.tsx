@@ -22,9 +22,9 @@ const lines = (ls: string[]) => (ls.length > 4 ? `${ls.slice(0, 4).join(', ')} +
 const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : usd(n))
 
 /** One card grammar for every Today widget: title, count pill, figures, "View all" (always visible, it is navigation). */
-const Figure = ({ label, value }: { label: string; value: string }) => (
+const Figure = ({ label, value, tone = 'text-strong' }: { label: string; value: string; tone?: string }) => (
   <span>
-    {label} <span className="tabular text-base font-semibold text-strong">{value}</span>
+    {label} <span className={cx('tabular text-base font-semibold', tone)}>{value}</span>
   </span>
 )
 const Empty = ({ children, to, link }: { children: ReactNode; to: string; link: string }) => (
@@ -91,9 +91,9 @@ function Pipeline({ agency }: { agency?: boolean }) {
       to="/pipeline"
       figures={
         <>
-          <Figure label="Open" value={String(open.length)} />
-          <Figure label="Est. premium" value={short(sum(open))} />
-          <Figure label="Won this month" value={short(wonPremium)} />
+          <Figure label="Open" value={String(open.length)} tone="text-info-text" />
+          <Figure label="Est. premium" value={short(sum(open))} tone="text-info-text" />
+          <Figure label="Won this month" value={short(wonPremium)} tone={wonPremium > 0 ? 'text-success-text' : 'text-strong'} />
         </>
       }
     >
@@ -323,7 +323,7 @@ export function TodayPage() {
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
   const main =
     user.role === 'producer'
-      ? [<NewLeads key="l" />, <Pipeline key="p" />, <UpcomingXDates key="x" />]
+      ? [<Pipeline key="p" />, <NewLeads key="l" />, <UpcomingXDates key="x" />]
       : user.role === 'account-manager'
         ? [<RenewalsDue key="r" />, <ServiceQueue key="s" />, <CertificatesWaiting key="c" />]
         : user.role === 'principal'
