@@ -79,6 +79,17 @@ describe('Contacts on an Account (US-ACC-010/013)', () => {
     expect(c).toMatchObject({ name: 'Mia Torres', accountIds: ['acc-1'], relationships: { 'acc-1': 'Child' }, smsConsent: { state: 'Opted out', offset: 0 } })
     expect(() => s.saveContact(null, { firstName: 'No', lastName: 'Reach', phone: '', email: '' }, { accountId: 'acc-1', relationship: 'Other' }, 'm')).toThrow('phone or email')
   })
+  it('sets, keeps and removes a contact photo', () => {
+    const s = createDataStore(base(), today)
+    const edit = { firstName: 'Ana', lastName: 'Torres', phone: '(555) 010-2231', email: 'ana@example.com' }
+    const photo = () => s.getState().contacts.find((x) => x.id === 'con-1')!.photo
+    s.saveContact('con-1', { ...edit, photo: 'data:image/jpeg;base64,AA' }, null, 'm')
+    expect(photo()).toBe('data:image/jpeg;base64,AA')
+    s.saveContact('con-1', edit, null, 'm')
+    expect(photo()).toBe('data:image/jpeg;base64,AA')
+    s.saveContact('con-1', { ...edit, photo: undefined }, null, 'm')
+    expect(photo()).toBeUndefined()
+  })
 })
 
 describe('reassignAccounts (US-ACC-015/016)', () => {

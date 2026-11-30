@@ -6,6 +6,7 @@ import { findMatches } from '@/domain/rules'
 import { autoMap, IMPORT_FIELDS, parseCsv, reviewRows, type ImportField } from '@/domain/leadImport'
 import type { Lead, LeadSource, Line, UsState } from '@/domain/types'
 import { Confirm, Field, inputCls, mini, Sheet, SheetCancel } from '@/components/patterns'
+import { AvatarField } from '@/components/AvatarField'
 import { Button, Callout, cx, Segmented, Select } from '@/components/ui/primitives'
 import { formatPhone } from './AccountSheets'
 import { useToast } from '@/components/ui/toast'
@@ -56,6 +57,7 @@ export function LeadSheet({ lead, prefill, onClose, onSaved }: { lead?: Lead; pr
   const [source, setSource] = useState<LeadSource>(init?.source ?? 'Referral')
   const [detail, setDetail] = useState(init?.sourceDetail ?? '')
   const [notes, setNotes] = useState(init?.notes ?? '')
+  const [photo, setPhoto] = useState(init?.photo)
   const producers = data.users.filter((u) => u.role === 'producer' && (user.role === 'account-manager' ? u.officeId === user.officeId : true))
   const [assignee, setAssignee] = useState<string>(lead?.assigneeId ?? (user.role === 'producer' ? user.id : ''))
   const [touched, setTouched] = useState(false)
@@ -79,7 +81,7 @@ export function LeadSheet({ lead, prefill, onClose, onSaved }: { lead?: Lead; pr
       const id = await mutate((s) =>
         s.saveLead(
           lead?.id ?? null,
-          { kind, firstName: first, lastName: last, businessName: kind === 'Business' ? business.trim() : null, phone, email, street, city, state: office.state as UsState, zip, linesOfInterest: lines, currentCarrier: carrier || null, currentPremium: Number(premium) || null, xDateOffset: xdate ? fromIso(xdate) : null, source, sourceDetail: detail || null, notes: notes || null, officeId, assigneeId: assignee || null },
+          { kind, firstName: first, lastName: last, businessName: kind === 'Business' ? business.trim() : null, phone, email, street, city, state: office.state as UsState, zip, linesOfInterest: lines, currentCarrier: carrier || null, currentPremium: Number(premium) || null, xDateOffset: xdate ? fromIso(xdate) : null, source, sourceDetail: detail || null, notes: notes || null, officeId, assigneeId: assignee || null, photo },
           user.id,
         ),
       )
@@ -96,6 +98,7 @@ export function LeadSheet({ lead, prefill, onClose, onSaved }: { lead?: Lead; pr
     <Sheet open onOpenChange={(v) => !v && onClose()} title={lead ? `Edit ${lead.name}` : 'Add lead'} busy={busy} footer={<><SheetCancel disabled={busy} /><Button variant="primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : lead ? 'Save changes' : 'Add lead'}</Button></>}>
       <div className="flex flex-col gap-4">
         {failed && <Callout tone="danger">{failed}</Callout>}
+        <AvatarField name={`${first} ${last}`} photo={photo} onChange={setPhoto} />
         <Segmented size="sm" label="Type" className="self-start" value={kind} onChange={(k) => { setKind(k); setLines([]) }} options={[{ value: 'Household', label: 'Personal', disabled: !!lead }, { value: 'Business', label: 'Commercial', disabled: !!lead }]} />
         <div className="grid grid-cols-2 gap-3">
           <Field label="First name"><input value={first} onChange={(e) => setFirst(e.target.value)} className={inputCls} /></Field>

@@ -5,6 +5,7 @@ import { Link2, Star, X } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { useLookups, useMutate } from '@/app/hooks'
 import { useToast } from '@/components/ui/toast'
+import { AvatarField } from '@/components/AvatarField'
 import { archiveBlock } from '@/app/data'
 import { canSeeAccount, visibleAccounts } from '@/domain/access'
 import { findMatches } from '@/domain/rules'
@@ -285,6 +286,7 @@ export function ContactSheet({ contact, accountId, onClose }: { contact?: Contac
   const [dob, setDob] = useState(contact?.dobOffset != null ? isoOf(contact.dobOffset) : '')
   const [preferred, setPreferred] = useState(contact?.preferredContact ?? 'Phone')
   const [sms, setSms] = useState<SmsConsent>(contact?.smsConsent?.state ?? 'Unknown')
+  const [photo, setPhoto] = useState(contact?.photo)
   const [touched, setTouched] = useState(false)
   const { busy, failed, run } = useSaving()
   const household = acc ? acc.kind === 'Household' : contact ? data.accounts.find((a) => contact.accountIds.includes(a.id))?.kind === 'Household' : true
@@ -303,7 +305,7 @@ export function ContactSheet({ contact, accountId, onClose }: { contact?: Contac
     if (Object.values(errors).some(Boolean) || busy) return
     const ok = await run(() =>
       mutate(
-        (s) => s.saveContact(contact?.id ?? null, { firstName, lastName, suffix: suffix || null, phone, workPhone: workPhone || null, email, dobOffset: household && dob ? fromIso(dob) : null, preferredContact: preferred, smsConsent: sms }, contact ? null : { accountId: accountId!, relationship }, user.id),
+        (s) => s.saveContact(contact?.id ?? null, { firstName, lastName, suffix: suffix || null, phone, workPhone: workPhone || null, email, dobOffset: household && dob ? fromIso(dob) : null, preferredContact: preferred, smsConsent: sms, photo }, contact ? null : { accountId: accountId!, relationship }, user.id),
         contact ? 'Contact updated' : 'Contact added',
       ),
     )
@@ -317,6 +319,7 @@ export function ContactSheet({ contact, accountId, onClose }: { contact?: Contac
     <Sheet open onOpenChange={(v) => !v && onClose()} title={contact ? `Edit ${contact.name}` : 'New contact'} description={acc ? `On ${acc.name}` : undefined} busy={busy} footer={<><SheetCancel disabled={busy} /><Button variant="primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : contact ? 'Save changes' : 'Add contact'}</Button></>}>
       <div className="flex flex-col gap-4">
         {failed && <Callout tone="danger">{failed}</Callout>}
+        <AvatarField name={`${firstName} ${lastName}`} photo={photo} onChange={setPhoto} />
         <div className="grid grid-cols-[1fr_1fr_88px] gap-3">
           <Field label="First name" error={err('first')}><input value={firstName} onChange={(e) => setFirst(e.target.value)} className={inputCls} /></Field>
           <Field label="Last name" error={err('last')}><input value={lastName} onChange={(e) => setLast(e.target.value)} className={inputCls} /></Field>

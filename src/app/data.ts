@@ -222,7 +222,7 @@ export function createDataStore(seed: Dataset, today: Date = new Date()) {
     /** US-ACC-013: create (id null, linked to an Account) or edit a Contact everywhere it appears. */
     saveContact(
       id: string | null,
-      input: { firstName: string; lastName: string; phone: string; email: string; suffix?: string | null; workPhone?: string | null; dobOffset?: number | null; preferredContact?: Contact['preferredContact']; smsConsent?: SmsConsent; street?: string | null },
+      input: { firstName: string; lastName: string; phone: string; email: string; suffix?: string | null; workPhone?: string | null; dobOffset?: number | null; preferredContact?: Contact['preferredContact']; smsConsent?: SmsConsent; street?: string | null; /** Data URL; an explicit undefined removes the photo, an absent key keeps it. */ photo?: string },
       link: { accountId: string; relationship: string } | null,
       actorId: string,
     ) {
@@ -235,7 +235,7 @@ export function createDataStore(seed: Dataset, today: Date = new Date()) {
       const consent = { state: consentState, offset: consentState !== (prev?.smsConsent?.state ?? 'Unknown') ? 0 : (prev?.smsConsent?.offset ?? null) }
       if (!prev) {
         if (!link) throw new Error('A new contact needs an account.')
-        const c: Contact = { id: seq('con-', s.contacts), name, firstName: input.firstName.trim(), lastName: input.lastName.trim(), suffix: input.suffix ?? null, email: input.email.trim(), phone: input.phone.trim(), workPhone: input.workPhone ?? null, dobOffset: input.dobOffset ?? null, preferredContact: input.preferredContact ?? 'Phone', smsConsent: consent, street: input.street ?? null, accountIds: [link.accountId], relationships: { [link.accountId]: link.relationship } }
+        const c: Contact = { id: seq('con-', s.contacts), name, firstName: input.firstName.trim(), lastName: input.lastName.trim(), suffix: input.suffix ?? null, email: input.email.trim(), phone: input.phone.trim(), workPhone: input.workPhone ?? null, dobOffset: input.dobOffset ?? null, preferredContact: input.preferredContact ?? 'Phone', smsConsent: consent, street: input.street ?? null, photo: input.photo, accountIds: [link.accountId], relationships: { [link.accountId]: link.relationship } }
         commit({ ...s, contacts: [...s.contacts, c], activities: [...s.activities, activity(s, { accountId: link.accountId, type: 'system', subject: `${name} added as ${link.relationship} by ${userName(actorId)}`, body: null, createdById: actorId, linked: null })] })
         return c.id
       }
@@ -469,7 +469,7 @@ export function createDataStore(seed: Dataset, today: Date = new Date()) {
     },
     saveLead(
       id: string | null,
-      input: { kind: Lead['kind']; firstName: string; lastName: string; businessName: string | null; phone: string; email: string; street: string; city: string; state: Lead['state']; zip: string; linesOfInterest: Line[]; currentCarrier: string | null; currentPremium: number | null; xDateOffset: number | null; source: Lead['source']; sourceDetail: string | null; notes: string | null; officeId: string; assigneeId: string | null },
+      input: { kind: Lead['kind']; firstName: string; lastName: string; businessName: string | null; phone: string; email: string; street: string; city: string; state: Lead['state']; zip: string; linesOfInterest: Line[]; currentCarrier: string | null; currentPremium: number | null; xDateOffset: number | null; source: Lead['source']; sourceDetail: string | null; notes: string | null; officeId: string; assigneeId: string | null; /** Data URL; an explicit undefined removes the photo, an absent key keeps it. */ photo?: string },
       actorId: string,
     ) {
       const s = state

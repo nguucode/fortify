@@ -80,14 +80,14 @@ export function Badge({ children, icon: Icon, className, title }: { children: Re
   )
 }
 
-/** Avatar: the person's photo, else initials on a neutral fill (no per-person hues: they read as status or a second accent). sm 24px for list rows, md 28px for the top bar, lg 32px for two-line rows and record headers. `square` marks an organisation (Business) rather than a person. */
-export function Avatar({ name, photo, size = 'sm', className, labelled, square }: { name: string; photo?: string; size?: 'sm' | 'md' | 'lg'; square?: boolean; className?: string; /** Announce the name: set when no visible name sits beside the avatar. */ labelled?: boolean }) {
+/** Avatar: the person's photo, else initials on a neutral fill (no per-person hues: they read as status or a second accent). sm 24px for list rows, md 28px for the top bar, lg 32px for two-line rows and record headers, xl 48px for the photo picker. `square` marks an organisation (Business) rather than a person. */
+export function Avatar({ name, photo, size = 'sm', className, labelled, square }: { name: string; photo?: string; size?: 'sm' | 'md' | 'lg' | 'xl'; square?: boolean; className?: string; /** Announce the name: set when no visible name sits beside the avatar. */ labelled?: boolean }) {
   const initials = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
   return (
     <span
       {...(labelled ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}
       title={name}
-      className={cx('grid shrink-0 place-items-center overflow-hidden bg-fill text-xs font-medium text-label', square ? 'rounded-md' : 'rounded-full', size === 'sm' ? 'size-6' : size === 'md' ? 'size-7' : 'size-8 text-sm', className)}
+      className={cx('grid shrink-0 place-items-center overflow-hidden bg-fill text-xs font-medium text-label', square ? 'rounded-md' : 'rounded-full', size === 'sm' ? 'size-6' : size === 'md' ? 'size-7' : size === 'lg' ? 'size-8 text-sm' : 'size-12 text-base', className)}
     >
       {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initials}
     </span>
