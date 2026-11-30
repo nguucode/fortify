@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Download, Filter, SlidersHorizontal, X
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button, controlCls, calloutFrame, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Segmented, Select, Tip, ToneIcon } from './ui/primitives'
-import { TONE, TONE_DOT, TONE_TEXT } from './ui/status'
+import { hueDot, hueText, TONE, TONE_DOT, TONE_TEXT } from './ui/status'
 
 /**
  * Side sheet for create/edit forms (US-FND-014). 480px, focus-trapped, Esc closes unless busy.
@@ -390,7 +390,7 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
             <tr className="h-10 border-b border-fill">
               {bulkActions && (
                 <th className="sticky left-0 z-20 w-10 bg-surface pl-3">
-                  <input type="checkbox" aria-label="Select all on this page" checked={allOnPage} onChange={() => setSelected(allOnPage ? new Set() : new Set(pageIds))} className="size-4 accent-primary" />
+                  <input type="checkbox" aria-label="Select all on this page" checked={allOnPage} onChange={() => setSelected(allOnPage ? new Set() : new Set(pageIds))} className="block size-4 accent-primary" />
                 </th>
               )}
               {columns.map((c, i) => (
@@ -412,7 +412,7 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
               <tr key={r.id} onClick={(e) => onRowClick && !(e.target as HTMLElement).closest('a,button,input,label') && onRowClick(r)} className={cx(rowH, 'border-b border-fill last:border-b-0 text-base transition-colors duration-100', selected.has(r.id) ? 'bg-recessed' : 'bg-surface', onRowClick && 'cursor-pointer hover:bg-recessed')}>
                 {bulkActions && (
                   <td className="sticky left-0 z-10 bg-inherit pl-3">
-                    <input type="checkbox" aria-label={`Select row ${r.id}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-primary" />
+                    <input type="checkbox" aria-label={`Select row ${r.id}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="block size-4 accent-primary" />
                   </td>
                 )}
                 {columns.map((c, i) => (
@@ -734,8 +734,8 @@ export const BOARD_CAP = 50
 export function BoardColumn({ title, count, figure, hue, children, footer }: { title: string; count: number; figure?: ReactNode; /** An oklch hue that marks the column on its own (pipeline stages), in place of the status tone. */ hue?: number; children: ReactNode; footer?: ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col rounded-md bg-recessed p-2">
-      <h2 className={cx('flex items-center gap-2 px-3 pb-2 text-base font-semibold', hue == null && TONE_TEXT[TONE[title] ?? 'neutral'])} style={hue == null ? undefined : { color: `oklch(var(--hue-text-l, 45%) 0.15 ${hue})` }}>
-        <span aria-hidden className={cx('-mr-0.5 size-2 shrink-0 rounded-full', hue == null && TONE_DOT[TONE[title] ?? 'neutral'])} style={hue == null ? undefined : { background: `oklch(65% 0.17 ${hue})` }} />
+      <h2 className={cx('flex items-center gap-2 px-3 pb-2 text-base font-semibold', hue == null && TONE_TEXT[TONE[title] ?? 'neutral'])} style={hue == null ? undefined : { color: hueText(hue) }}>
+        <span aria-hidden className={cx('-mr-0.5 size-2 shrink-0 rounded-full', hue == null && TONE_DOT[TONE[title] ?? 'neutral'])} style={hue == null ? undefined : { background: hueDot(hue) }} />
         {title}
         <CountPill n={count} />
         {figure && <span className="tabular ml-auto text-sm font-normal text-label">{figure}</span>}

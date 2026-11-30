@@ -13,7 +13,7 @@ import type { Renewal, RenewalDecision, RenewalStatus, Term } from '@/domain/typ
 import { BulkPickDialog, Confirm, DataTable, Field, Gate, KeyValue, mini, PageTitle, Panel, RecordHeader, TabBar, ViewTabs, useTab, useView, AttentionCallout, type AttentionItem, type Column } from '@/components/patterns'
 import { Button, cx, Due, RateChange, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
-import { StatusCell } from '@/components/ui/status'
+import { StageCell, StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
 import { AccessDenied, NotFound } from './SystemPages'
@@ -227,7 +227,7 @@ export function RenewalPage() {
           <Panel title="Remarket">
             <Link to={`/pipeline/${remOpp.id}`} className="text-base font-medium text-link hover:underline">{remOpp.name ?? `${account.name} · ${remOpp.lines.join(', ')}`}</Link>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
-              <StatusCell status={remOpp.stage} reason={remOpp.lostReason ?? undefined} />
+              <StageCell stage={remOpp.stage} reason={remOpp.lostReason ?? undefined} />
               <span className="text-label">Producer {userName(remOpp.ownerId)}</span>
               <span className="text-label">{remQuotes.filter((q) => ['Quoted', 'Presented', 'Accepted'].includes(q.status)).length} quoted · {remQuotes.filter((q) => q.status === 'Declined').length} declined · {remQuotes.filter((q) => q.status === 'Requested').length} requested</span>
             </div>
@@ -254,8 +254,8 @@ export function RenewalPage() {
             {renTasks.length ? (
               <ul className="divide-y divide-fill">
                 {renTasks.map((t) => (
-                  <li key={t.id} className="flex items-center gap-3 py-2">
-                    <input type="checkbox" aria-label={`Complete ${t.title}`} onChange={() => complete(t)} className="size-4 accent-primary" />
+                  <li key={t.id} className="flex items-baseline gap-3 py-2">
+                    <input type="checkbox" aria-label={`Complete ${t.title}`} onChange={() => complete(t)} className="size-4 self-center accent-primary" />
                     <span className="min-w-0 flex-1 truncate text-base">{t.title}</span>
                     <Due tone={t.dueOffset < 0 ? 'overdue' : null} className={cx('text-sm', t.dueOffset >= 0 && 'text-muted')}>{dateOf(t.dueOffset)}</Due>
                   </li>

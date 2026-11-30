@@ -25,16 +25,27 @@ export const TONE_DOT: Record<string, string> = {
   neutral: 'bg-muted',
 }
 
-export function StatusCell({ status, reason, tone: toneOverride }: { status: string | null | undefined; reason?: string; /** For a scale whose meaning differs from the default map (INTEREST_TONE). */ tone?: Tone }) {
+// Open pipeline stages each carry their own hue so the stage reads at a glance; kept clear of the status hues
+// (red 25, orange 60-75, green 145). Won and Lost fall back to the status tones.
+export const STAGE_HUE: Record<string, number> = { New: 220, Contacted: 260, 'Gathering info': 295, Quoting: 330, Proposed: 190 }
+export const hueText = (h: number) => `oklch(var(--hue-text-l, 45%) 0.15 ${h})`
+export const hueDot = (h: number) => `oklch(65% 0.17 ${h})`
+
+export function StatusCell({ status, reason, tone: toneOverride, hue }: { status: string | null | undefined; reason?: string; /** For a scale whose meaning differs from the default map (INTEREST_TONE). */ tone?: Tone; /** An oklch hue in place of the tone (pipeline stages). */ hue?: number }) {
   if (!status) return <span className="text-muted">—</span>
   const tone = toneOverride ?? TONE[status]
   if (!tone && import.meta.env.DEV) console.warn(`Unknown status "${status}"`)
   const cell = (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap">
-      <span aria-hidden className={`size-2 shrink-0 rounded-full ${TONE_DOT[tone ?? 'neutral']}`} />
-      <span className={`font-medium ${TONE_TEXT[tone ?? 'neutral']}`}>{status}</span>
+      <span aria-hidden className={`size-2 shrink-0 rounded-full ${hue == null ? TONE_DOT[tone ?? 'neutral'] : ''}`} style={hue == null ? undefined : { background: hueDot(hue) }} />
+      <span className={`font-medium ${hue == null ? TONE_TEXT[tone ?? 'neutral'] : ''}`} style={hue == null ? undefined : { color: hueText(hue) }}>{status}</span>
       {reason && <span className="truncate text-muted">· {reason}</span>}
     </span>
   )
   return reason ? <Tip label={`${status}: ${reason}`}>{cell}</Tip> : cell
+}
+
+/** An Opportunity stage: open stages in their own hue (STAGE_HUE), Won/Lost in the status tones. */
+export function StageCell({ stage, reason }: { stage: string; reason?: string }) {
+  return <StatusCell status={stage} reason={reason} hue={STAGE_HUE[stage]} />
 }

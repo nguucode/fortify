@@ -47,7 +47,8 @@ export function ClaimsPage() {
     { key: 'id', label: 'Claim', render: (c) => <PrimaryCell mono={c.id} name={account(c.accountId)?.name ?? '—'} to={`/claims/${c.id}`} token={c.lossType} />, csv: (c) => c.id },
     { key: 'loss', label: 'Loss type', width: 170, render: (c) => <span>{c.lossType} <span className="text-sm text-muted">{FORM[c.lossType]}</span></span>, csv: (c) => c.lossType },
     { key: 'date', label: 'Date of loss', width: 110, sort: (a, b) => a.lossOffset - b.lossOffset, render: (c) => dateOf(c.lossOffset) },
-    { key: 'policy', label: 'Policy', width: 220, render: (c) => <span className="flex min-w-0 flex-col leading-tight"><span className="truncate font-mono text-sm">{pol(c)?.policyNumber ?? '—'}</span><span className="truncate text-sm text-muted">{pol(c) ? carrierName(pol(c)!.carrierId) : ''}</span></span>, csv: (c) => pol(c)?.policyNumber ?? '' },
+    { key: 'policy', label: 'Policy', width: 150, render: (c) => <span className="font-mono text-sm">{pol(c)?.policyNumber ?? '—'}</span>, csv: (c) => pol(c)?.policyNumber ?? '' },
+    { key: 'carrier', label: 'Carrier', width: 150, render: (c) => (pol(c) ? carrierName(pol(c)!.carrierId) : <span className="text-muted">—</span>), csv: (c) => (pol(c) ? carrierName(pol(c)!.carrierId) : '') },
     { key: 'num', label: 'Carrier claim #', width: 150, render: (c) => c.carrierClaimNumber ? <span className="font-mono text-sm">{c.carrierClaimNumber}</span> : <span className="text-muted">—</span>, csv: (c) => c.carrierClaimNumber ?? '' },
     { key: 'adj', label: 'Adjuster', width: 140, render: (c) => c.adjuster?.name ?? <span className="text-muted">—</span>, csv: (c) => c.adjuster?.name ?? '' },
     { key: 'status', label: 'Status', width: 170, render: (c) => <StatusCell status={c.status} reason={c.status === 'Closed' && c.outcome ? c.outcome : undefined} />, csv: statusText },
@@ -68,7 +69,7 @@ export function ClaimsPage() {
         meta={<>Showing {rows.length} claims · {open.filter((c) => !c.carrierClaimNumber).length} open without a carrier claim #</>}
         rows={rows}
         columns={cols}
-        minWidth={1300}
+        minWidth={1460}
         pageSize={50}
         listId="claims"
         exportName="claims"

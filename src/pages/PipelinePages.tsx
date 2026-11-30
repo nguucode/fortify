@@ -14,14 +14,12 @@ import { BOARD_CAP, BoardColumn, boardCard, Confirm, DataTable, Field, Gate, inp
 import { Button, Callout, controlCls, cx, Due, Segmented, Tip, Select } from '@/components/ui/primitives'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
-import { StatusCell } from '@/components/ui/status'
+import { hueDot, hueText, STAGE_HUE, StageCell, StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
 import { AccessDenied, NotFound } from './SystemPages'
 
 const OPEN_STAGES: OpportunityStage[] = ['New', 'Contacted', 'Gathering info', 'Quoting', 'Proposed']
-// Board column hues, one per stage; kept clear of the status hues (red 25, orange 60-75, green 145).
-const STAGE_HUE = [220, 260, 295, 330, 190]
 export const oppCode = (id: string) => `OPP-${2000 + Number(id.replace(/\D/g, ''))}`
 
 /** US-PIP-001: board by stage, scoped to the user's Accounts; moves go through checkStageMove. */
@@ -40,7 +38,7 @@ export function PipelinePage() {
   const nextOf = (oid: string) => data.tasks.some((t) => t.status === 'Open' && t.linked?.kind === 'opportunity' && t.linked.id === oid)
   const listCols: Column<Opportunity>[] = [
     { key: 'account', label: 'Account', render: (o) => <span className="font-medium text-strong">{account(o.accountId)?.name}</span> },
-    { key: 'stage', label: 'Stage', width: 150, render: (o) => <StatusCell status={o.stage} /> },
+    { key: 'stage', label: 'Stage', width: 150, render: (o) => <StageCell stage={o.stage} /> },
     { key: 'premium', label: 'Est. premium', width: 130, align: 'right', render: (o) => usd(o.estimatedPremium) },
   ]
   if (mobile)
@@ -66,23 +64,23 @@ export function PipelinePage() {
   if (asList)
     return (
       <div className="px-8 pt-6 pb-10 max-sm:px-4">
-        <PageTitle title="Pipeline" description={`${open.length} open Opportunities · ${usd(total)} estimated premium`} />
+        <PageTitle title="Pipeline" description={`${open.length} open Opportunities · ${usd(total)} estimated premium`} actions={toggle} />
         <div className="mt-4"><PipelineNudges opps={opps} /></div>
-        <PipelineList opps={opps} toggle={toggle} actions={create} />
+        <PipelineList opps={opps} actions={create} />
         {creating && <OpportunitySheet onClose={() => setCreating(false)} />}
       </div>
     )
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Pipeline" description={`${open.length} open Opportunities · ${usd(total)} estimated premium`} />
+      <PageTitle title="Pipeline" description={`${open.length} open Opportunities · ${usd(total)} estimated premium`} actions={toggle} />
       {creating && <OpportunitySheet onClose={() => setCreating(false)} />}
       <div className="mt-4"><PipelineNudges opps={opps} /></div>
-      <ListToolbar className="mt-4" end={create}>{toggle}</ListToolbar>
+      {create && <ListToolbar className="mt-4" end={create} />}
       <div className="mt-3 grid grid-cols-5 gap-3 overflow-x-auto max-lg:min-w-[1000px]">
-        {OPEN_STAGES.map((stage, i) => {
+        {OPEN_STAGES.map((stage) => {
           const col = open.filter((o) => o.stage === stage).sort((a, b) => a.targetCloseOffset - b.targetCloseOffset)
           return (
-            <BoardColumn key={stage} title={stage} hue={STAGE_HUE[i]} count={col.length} figure={usd(col.reduce((s, o) => s + o.estimatedPremium, 0))}>
+            <BoardColumn key={stage} title={stage} hue={STAGE_HUE[stage]} count={col.length} figure={usd(col.reduce((s, o) => s + o.estimatedPremium, 0))}>
                 {col.slice(0, BOARD_CAP).map((o) => (
                   <li key={o.id}>
                     <button onClick={() => navigate(`/pipeline/${o.id}`)} className={cx(boardCard, 'w-full')}>
@@ -143,7 +141,7 @@ export function OpportunityPage() {
         back={{ to: '/pipeline', label: 'Pipeline' }}
         icon={Briefcase}
         title={`${account.name} · ${o.lines.join(', ')}`}
-        status={<StatusCell status={o.stage} reason={o.lostReason ?? undefined} />}
+        status={<StageCell stage={o.stage} reason={o.lostReason ?? undefined} />}
         meta={
           <>
             <span className="font-mono text-sm">{oppCode(o.id)}</span>
@@ -160,7 +158,7 @@ export function OpportunityPage() {
                 {next ? (
                   <Due tone={next.dueOffset < 0 ? 'overdue' : null}>{`${next.title} · ${next.dueOffset < 0 ? `Overdue · due ${dateOf(next.dueOffset)}` : `due ${dateOf(next.dueOffset)}`}`}</Due>
                 ) : canEdit ? (
-                  <button onClick={() => setNextStep(true)} className="inline-flex items-center gap-1 text-link hover:underline"><Plus aria-hidden className="size-3.5" />Add next step</button>
+                  <button onClick={() => setNextStep(true)} className="text-link hover:underline"><Plus aria-hidden className="mr-0.5 inline size-3.5 align-[-2px]" />Add next step</button>
                 ) : (
                   'No next step'
                 )}
@@ -190,7 +188,7 @@ export function OpportunityPage() {
         }
       />
       <div className="flex flex-col gap-4 px-8 pt-5 max-sm:px-4">
-        {/* US-PIP-005 stage bar. One Blue Rule: reached stages are a neutral fill, the current stage is strong text with an underline. */}
+        {/* US-PIP-005 stage bar: reached stages are a neutral fill with their stage dot, the current stage is its hue with an underline; later stages a grey dot. */}
         <div className="flex items-stretch gap-1">
           {(() => {
             const cur = OPEN_STAGES.indexOf(o.stage as OpportunityStage)
@@ -228,7 +226,8 @@ export function OpportunityPage() {
                             )}
                           >
                             <span className="font-normal text-label min-[900px]:hidden">{`${cur + 1} of ${OPEN_STAGES.length} · `}</span>
-                            <span className={cx(current && 'underline decoration-strong decoration-2 underline-offset-[10px]')}>{st}</span>
+                            <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full align-[1px]" style={{ background: current || reached ? hueDot(STAGE_HUE[st]) : 'var(--color-fill)' }} />
+                            <span className={cx(current && 'underline decoration-2 underline-offset-[10px]')} style={current ? { color: hueText(STAGE_HUE[st]) } : undefined}>{st}</span>
                           </button>
                         </Tip>
                       </li>
@@ -612,7 +611,7 @@ export function LostDialog({ o, onClose }: { o: Opportunity; onClose: () => void
 
 const LIST_VIEWS = ['My open', 'Closing this month', 'Cross-sell', 'Remarket']
 /** US-PIP-002: list with saved views, filters in the URL, sort, 50 per page, and a row menu. */
-function PipelineList({ opps, toggle, actions }: { opps: Opportunity[]; toggle: ReactNode; actions: ReactNode }) {
+function PipelineList({ opps, actions }: { opps: Opportunity[]; actions: ReactNode }) {
   const { data, user } = useApp()
   const { account, userName, office } = useLookups()
   const navigate = useNavigate()
@@ -649,7 +648,7 @@ function PipelineList({ opps, toggle, actions }: { opps: Opportunity[]; toggle: 
   const cols: Column<Opportunity>[] = [
     { key: 'name', label: 'Opportunity', render: (o) => <PrimaryCell mono={oppCode(o.id)} name={o.name ?? `${account(o.accountId)?.name} · ${o.lines.join(', ')}`} to={`/pipeline/${o.id}`} />, csv: (o) => o.name ?? `${account(o.accountId)?.name} · ${o.lines.join(', ')}` },
     { key: 'type', label: 'Type', width: 110, sort: (a, b) => a.type.localeCompare(b.type), render: (o) => o.type },
-    { key: 'status', label: 'Stage', width: 140, sort: (a, b) => OPEN_STAGES.indexOf(a.stage) - OPEN_STAGES.indexOf(b.stage), render: (o) => <StatusCell status={o.stage} />, csv: (o) => o.stage },
+    { key: 'status', label: 'Stage', width: 140, sort: (a, b) => OPEN_STAGES.indexOf(a.stage) - OPEN_STAGES.indexOf(b.stage), render: (o) => <StageCell stage={o.stage} />, csv: (o) => o.stage },
     { key: 'lines', label: 'Lines', width: 130, render: (o) => o.lines.join(', ') },
     { key: 'premium', label: 'Premium', width: 120, align: 'right', sort: (a, b) => best(a).v - best(b).v, render: (o) => { const b = best(o); return <span>{usd(b.v)}{b.est && <span className="text-sm text-muted"> est.</span>}</span> }, csv: (o) => best(o).v },
     { key: 'close', label: 'Target close', width: 120, mobile: true, sort: (a, b) => a.targetCloseOffset - b.targetCloseOffset, render: (o) => <Due tone={isOpen(o) && o.targetCloseOffset < 0 ? 'overdue' : null}>{dateOf(o.targetCloseOffset)}</Due>, csv: (o) => dateOf(o.targetCloseOffset) },
@@ -697,7 +696,6 @@ function PipelineList({ opps, toggle, actions }: { opps: Opportunity[]; toggle: 
       <ViewTabs param="saved" views={LIST_VIEWS} counts={counts} />
       <DataTable
         className="mt-4"
-        toolbar={toggle}
         search={{ label: 'Search opportunities', placeholder: 'Search Account, ID, or line', match: (o, q) => `${account(o.accountId)?.name ?? ''} ${o.id} ${o.lines.join(' ')}`.toLowerCase().includes(q) }}
         filters={filters}
         actions={actions}

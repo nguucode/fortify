@@ -7,7 +7,7 @@ import { visibleAccounts } from '@/domain/access'
 import type { Opportunity, ServiceStatus } from '@/domain/types'
 import { Widget, AgencyPipeline, AmsSync, CertificateApprovals, CertificatesWaiting, GoalPacing, MyDay, RetentionWidget, UpcomingXDates, UsersAndLicenses } from './TodayWidgets'
 import { Avatar, Button, CountPill, cx, Due, RateChange, Segmented, SubHeading, Tip } from '@/components/ui/primitives'
-import { StatusCell } from '@/components/ui/status'
+import { StageCell, StatusCell } from '@/components/ui/status'
 import { changePct, isHighRisk } from './RenewalsPages'
 import { quoteWindow } from './XDatesPages'
 import { AttentionCallout, mini, PageTitle, type AttentionItem } from '@/components/patterns'
@@ -139,7 +139,7 @@ function Pipeline({ agency }: { agency?: boolean }) {
                         <span className="block text-sm text-muted">{o.type}</span>
                       </td>
                       <td className={cx(td, 'max-w-0 truncate text-label')}>{lines(o.lines)}</td>
-                      <td className={td}><StatusCell status={o.stage} /></td>
+                      <td className={td}><StageCell stage={o.stage} /></td>
                       <td className={cx(td, 'text-right')}>{usd(o.estimatedPremium)}</td>
                       <td className={td}>
                         <Due tone={o.targetCloseOffset < 0 ? 'overdue' : null}>{dateOf(o.targetCloseOffset)}</Due>
