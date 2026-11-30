@@ -108,7 +108,7 @@ function Pipeline({ agency }: { agency?: boolean }) {
                 <li key={st}>
                   <Link to={`/pipeline?stage=${encodeURIComponent(st)}`} className="block px-3 py-2.5 hover:bg-recessed max-sm:flex max-sm:items-baseline max-sm:gap-2">
                     <span className="block text-sm text-label">{st}</span>
-                    <span className="tabular block text-metric font-semibold text-strong max-sm:text-base">{list.length}</span>
+                    <span className={cx('tabular block text-metric font-semibold max-sm:text-base', list.length ? 'text-info-text' : 'text-strong')}>{list.length}</span>
                     <span className="tabular block text-sm text-muted">{short(sum(list))}</span>
                   </Link>
                 </li>

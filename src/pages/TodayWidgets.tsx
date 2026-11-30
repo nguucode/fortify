@@ -105,9 +105,9 @@ export function GoalPacing() {
         <p className="text-sm text-muted">Set by your Principal</p>
         <dl className="tabular mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-base">
           <dt className="text-label">Goal</dt><dd className="text-right">{usd(goal)}</dd>
-          <dt className="text-label">Currently at</dt><dd className="text-right">{usd(won.premium)} · {Math.round(pct * 100)}%</dd>
+          <dt className="text-label">Currently at</dt><dd className={cx('text-right font-medium', won.premium < should ? 'text-warning-text' : 'text-success-text')}>{usd(won.premium)} · {Math.round(pct * 100)}%</dd>
           <dt className="text-label">Should be at</dt><dd className="text-right">{usd(should)} <span className="text-sm text-muted">day {b.day} of {b.days}</span></dd>
-          <dt className="text-label">Still needed</dt><dd className="text-right">{usd(Math.max(0, goal - won.premium))}</dd>
+          <dt className="text-label">Still needed</dt><dd className={cx('text-right', goal > won.premium && 'font-medium text-warning-text')}>{usd(Math.max(0, goal - won.premium))}</dd>
         </dl>
         <div className="mt-3 h-2 rounded-full bg-fill"><div className="h-2 rounded-full bg-primary" style={{ width: `${Math.min(100, pct * 100)}%` }} /></div>
         <p className={cx('mt-2 text-sm font-medium', won.premium < should ? 'text-warning-text' : 'text-success-text')}>{won.premium < should ? `Behind pace by ${usd(should - won.premium)}` : `Ahead of pace by ${usd(won.premium - should)}`}</p>
@@ -242,18 +242,18 @@ export function AgencyPipeline() {
       return { p, won: won.premium, goal: p.goals ? won.premium / p.goals.monthlyPremium : 0, pipe: mine.filter((o) => o.stage !== 'Won' && o.stage !== 'Lost').reduce((n, o) => n + o.estimatedPremium, 0), ratio: closeRatio(mine, -90), comm: mine.filter((o) => o.stage === 'Won' && (o.closedOffset ?? -999) >= m.first).reduce((n, o) => n + commissionFor(o, data.quotes, data.carriers).producer, 0) }
     })
     .sort((a, b) => b.won - a.won)
-  const card = (label: string, value: string, sub?: ReactNode) => (
+  const card = (label: string, value: string, sub?: ReactNode, tone = 'text-strong') => (
     <div className="rounded-md bg-recessed p-3">
       <p className="text-sm text-label">{label}</p>
-      <p className="tabular text-metric font-semibold text-strong">{value}</p>
+      <p className={cx('tabular text-metric font-semibold', tone)}>{value}</p>
       {sub && <p className="text-sm">{sub}</p>}
     </div>
   )
   return (
     <Widget title="Agency pipeline" to="/reports">
       <div className="grid grid-cols-3 gap-3 px-4 pb-3 max-sm:grid-cols-1">
-        {card('Open pipeline', `${usd(open.reduce((n, o) => n + o.estimatedPremium, 0))}`, <span className="text-label">{open.length} open</span>)}
-        {card('Won this month', usd(thisMonth.premium), lastMonthSame.premium < 1000 ? <span className="text-label">vs {usd(lastMonthSame.premium)} same day last month</span> : <span className={delta >= 0 ? 'text-success-text' : 'text-danger-text'}>{delta >= 0 ? '+' : '−'}{Math.abs(delta * 100).toFixed(1)}% vs same day last month</span>)}
+        {card('Open pipeline', `${usd(open.reduce((n, o) => n + o.estimatedPremium, 0))}`, <span className="text-label">{open.length} open</span>, open.length ? 'text-info-text' : undefined)}
+        {card('Won this month', usd(thisMonth.premium), lastMonthSame.premium < 1000 ? <span className="text-label">vs {usd(lastMonthSame.premium)} same day last month</span> : <span className={delta >= 0 ? 'text-success-text' : 'text-danger-text'}>{delta >= 0 ? '+' : '−'}{Math.abs(delta * 100).toFixed(1)}% vs same day last month</span>, thisMonth.premium > 0 ? 'text-success-text' : undefined)}
         {card('Close ratio, last 90 days', `${(ratio * 100).toFixed(1)}%`)}
       </div>
       <div className="px-4 pb-3">
@@ -308,7 +308,7 @@ export function RetentionWidget() {
         <span className={cx('text-sm', diff >= 0 ? 'text-success-text' : 'text-danger-text')}>{diff >= 0 ? '+' : '−'}{Math.abs(diff).toFixed(1)} pts</span>
         <span className="tabular text-sm text-label">{now.retained.toLocaleString('en-US')} of {now.total.toLocaleString('en-US')} Terms retained · trailing 12 months</span>
       </div>
-      <p className="tabular px-4 pb-2 text-sm text-label">{usd(stake)} premium at stake across {atRisk.length} Renewals · {noRemarket} with no remarket started</p>
+      <p className="tabular px-4 pb-2 text-sm text-label"><span className={cx('font-medium', stake > 0 ? 'text-warning-text' : 'text-strong')}>{usd(stake)}</span> premium at stake across {atRisk.length} Renewals · {noRemarket} with no remarket started</p>
       {atRisk.length > 0 && (
         <div className="overflow-x-auto border-t border-fill">
           <table className={cx(mini.table, 'tabular min-w-[760px]')}>
