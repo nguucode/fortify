@@ -253,6 +253,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - Red (danger): a bad outcome, failure, high priority, or something unread that wants you. Lost, Declined, Canceled, Non-renewed, Failed, Error, High (priority and renewal risk), Opted out, P0, notification and unread counts.
 - Neutral: not started, inactive, or settled history. Upcoming, Draft, Disqualified, Not taken, Former client, Expired, Renewed, Rewritten, Replaced, Withdrawn, Closed, Inactive, Retired, Normal.
 - Levels (priority, renewal risk): High red, Medium orange, Low green, Normal neutral. A scale where high is good passes its own tone: interest level is High green, Medium orange, Low and Closed neutral (`INTEREST_TONE`).
+- Not a status: activity type (call, email, SMS, meeting, note) is a category, so its timeline icon sits in a fixed avatar-style tint (`avatar-tint`, hues in `ActivityTimeline.tsx`), never a status hue. System events stay grey.
 
 ### Named Rules
 **The One Blue Rule.** Action Blue is the only accent. It appears on the primary action, focus, links, selection, the active nav item, progress lines, unread dots, the first chart series, ribbon ticks and the logomark; nowhere else.

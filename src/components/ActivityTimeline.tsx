@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { canSeeAccount } from '@/domain/access'
 import { CalendarDays, Mail, MessageSquare, Phone, Sparkles, StickyNote, type LucideIcon } from 'lucide-react'
 import { useApp } from '@/app/store'
@@ -8,6 +8,8 @@ import { Avatar, Button, Tip } from './ui/primitives'
 import { Field, inputCls, Sheet, SheetCancel } from './patterns'
 
 const ICON: Record<ActivityType, LucideIcon> = { call: Phone, email: Mail, sms: MessageSquare, meeting: CalendarDays, note: StickyNote, system: Sparkles }
+// Channel is a category, not a state: a fixed avatar-style tint per type, never a status hue (One Meaning Per Hue). System events stay grey.
+const HUE: Record<Exclude<ActivityType, 'system'>, number> = { call: 300, email: 235, sms: 185, meeting: 340, note: 85 }
 
 /** US-WRK-011: "@Dana Whitfield" renders as a token for each stored mention. */
 function withMentions(text: string, mentions: string[] | undefined, name: (id: string) => string) {
@@ -165,7 +167,9 @@ function Entry({ a }: { a: Activity }) {
   const stamp = (iso: string) => new Date(iso).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' })
   return (
     <li id={a.id} className="flex scroll-mt-40 gap-3 border-b border-fill py-2.5 last:border-0">
-      <Icon aria-hidden className={`mt-0.5 size-4 shrink-0 ${a.type === 'system' ? 'text-muted' : 'text-label'}`} strokeWidth={1.75} />
+      <span aria-hidden style={a.type === 'system' ? undefined : { '--avatar-h': HUE[a.type] } as CSSProperties} className={`grid size-6 shrink-0 place-items-center rounded-full ${a.type === 'system' ? 'bg-fill text-muted' : 'avatar-tint'}`}>
+        <Icon className="size-3.5" strokeWidth={1.75} />
+      </span>
       <div className="min-w-0 flex-1">
         <p className={`text-base ${a.type === 'system' ? 'text-label' : 'text-ink'}`}>{withMentions(a.subject, a.mentions, userName)}</p>
         {editing ? (
