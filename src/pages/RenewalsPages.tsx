@@ -107,7 +107,7 @@ export function RenewalsPage() {
   ]
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Renewals" description="Terms inside their renewal window: 45 days personal, 120 FL residential property, 60 / 90 commercial." />
+      <PageTitle title="Renewals" />
       <div className="mt-4"><AttentionCallout items={nudgeItems} storageKey="fortify.renewals.nudges.collapsed" max={3} /></div>
       <ViewTabs views={VIEWS} counts={counts} />
       <DataTable

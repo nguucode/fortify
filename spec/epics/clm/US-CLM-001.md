@@ -34,7 +34,7 @@ As an Account Manager, I want an agency-wide list of Claims with their carrier c
 
 ## Design notes
 
-- Page header: H1 "Claims", muted description "Claims reported through the agency. The carrier's adjuster handles each claim; Fortify tracks it."
+- Page header: H1 "Claims", no description
 - Saved view tabs Open and Closed (US-FND-007) above the toolbar. Toolbar per Part B: search ("Search claims, carrier claim #, Accounts"), Filters, primary "+ Report a claim" at the far right.
 - Table per Part B: 40px rows; Claim ID and Carrier claim # in mono 13px; Status as icon + 13px label (Reported: circle outline; Submitted to carrier: arrow; Claim # assigned: hash; Open: half circle; Closed: check, with the outcome as text); Days open and dates in tabular-nums, right-aligned.
 

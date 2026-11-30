@@ -74,7 +74,7 @@ export function XDatesPage() {
   const counts = Object.fromEntries(VIEWS.map((v) => [v, all.filter(inView[v]).length]))
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="X-dates" description="When coverage written elsewhere renews. Quote 45 days ahead for personal lines, 90 for commercial." />
+      <PageTitle title="X-dates" />
       {dueCount > 0 && <Callout tone="warning" className="mt-4">{dueCount} X-date{dueCount === 1 ? ' is' : 's are'} inside the quote window with no Opportunity.</Callout>}
       <ViewTabs views={VIEWS} counts={counts} />
       <DataTable className="mt-4" pageSize={50} search={{ label: 'Search X-dates', placeholder: 'Search Account, carrier, or line', match: (x, q) => (account(x.accountId)?.name ?? '').toLowerCase().includes(q) || x.currentCarrier.toLowerCase().includes(q) || x.line.toLowerCase().includes(q) }} filters={filters} actions={user.role !== 'admin' && <Button variant="primary" onClick={() => setAdding(true)}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> Add X-date</Button>} meta={<>Showing {rows.length} X-dates</>} bulkMax={{ n: 50, message: "Select up to 50 at a time" }} bulkActions={view === 'Passed' && user.role !== 'admin' ? [{ label: 'Roll forward', run: async (ids) => { const r = await listMutate((s) => s.bulk(ids, (id) => { s.rollForwardXDate(id, user.id) })); listToast(r.skipped.length ? bulkSummary(r, 'rolled forward') : `${r.updated} X-dates rolled forward`, 'success') } }] : undefined} rows={rows} columns={cols} minWidth={1200} listId="xdates" exportName="x-dates" onRowClick={(x) => setOpen(x.id)} empty={<EmptyState icon={CalendarClock} title="No X-dates in this view" body="Add one when a client mentions coverage they buy elsewhere." />} />

@@ -34,7 +34,7 @@ As an Account Manager, I want one worklist of the Renewals in my Office, ordered
 
 ## Design notes
 
-- List page per Part B: H1 "Renewals", description "Terms expiring in the next 45 to 120 days, by segment.", toolbar with search ("Search renewals"), Filters, Display options, Export; no primary button, because Renewals are created by the timing rule.
+- List page per Part B: H1 "Renewals", toolbar with search ("Search renewals"), Filters, Display options, Export; no primary button, because Renewals are created by the timing rule.
 - Meta line: "Showing 48 of 152 renewals · $1.24M renewal premium".
 - Primary column: Account name with the policy number as the muted token below.
 - Status as dot + label: Upcoming neutral, In review blue, Remarketing purple, Presented teal, Decided green, Done neutral muted.

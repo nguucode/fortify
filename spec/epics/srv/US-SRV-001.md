@@ -35,7 +35,7 @@ As an Account Manager, I want my open Service Requests laid out as a board by st
 
 ## Design notes
 
-- Page header: H1 "Service" (30/600), muted description "Post-sale work for your Accounts: changes, certificates, claims, billing." Primary button top-right of the toolbar: "+ New request" (blue, 36px).
+- Page header: H1 "Service" (30/600), no description. Primary button top-right of the toolbar: "+ New request" (blue, 36px).
 - Toolbar row: search input (36px, placeholder "Search requests, Accounts, policy numbers"), then Filters (Type, Assignee, Office for Principal/Admin, "Assigned to me" toggle), then the Board / List segmented control, then the primary button.
 - Meta line under the toolbar, 13px muted: "42 open · 7 overdue · 5 waiting on carrier more than 5 business days" (overdue part from US-SRV-014).
 - Columns: canvas background, 280px wide, 12px gap, horizontal scroll on the board area only (not the page). Column header 14/600 with the count as a neutral pill.

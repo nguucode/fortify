@@ -34,7 +34,7 @@ As a Producer, I want a list of the lines my Accounts buy elsewhere, ordered by 
 
 ## Design notes
 
-- H1 "X-dates", description "When coverage your Accounts buy elsewhere ends, so you can quote ahead of them." Saved views as tabs under the header: Next 90 days, All.
+- H1 "X-dates", no description. Saved views as tabs under the header: Next 90 days, All.
 - Toolbar: search "Search X-dates" (Account, carrier, policy number), Filters (Line, Personal / Commercial, Interest, Account status Prospect / Client / Former client, Producer, Office, Has Opportunity, Source), Display options, Export, primary "+ Add X-date".
 - Meta line: "Showing 38 X-dates in the next 90 days · $96,420 premium written elsewhere".
 - Account cell: Account name with a muted status token ("Client" means a coverage gap on an existing Client; "Prospect" means a whole Account to win).

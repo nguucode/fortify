@@ -21,7 +21,7 @@ As a Principal, I want one list of every Certificate in my scope, with a Needs r
 - Given the Needs review view, when it loads, then rows are sorted oldest submitted first and a row older than 4 business hours shows its Age in warning text with a clock icon, and older than 1 business day in danger text, matching the Today widget (US-HOM-012).
 - Given the Needs review view has items and I am a Principal, when I click a row, then the Certificate opens with the review panel open (`?mode=review`, US-CRT-007), read-only when I prepared, submitted, or requested it.
 - Given filters, when I filter by Status, Office, Account Manager, Flag (AI, WVD, P&NC), or Issued date range, then the list and the meta line update ("Showing 14 of 80 certificates · 7 need review").
-- Given the list has no create button, when any role views it, then a muted note in the page description reads "Certificates start from a Certificate request in Service."
+- Given the list has no create button, when any role views it, then a muted note in the page description reads "Start from a Certificate request in Service."
 
 ## UI states
 
@@ -34,7 +34,7 @@ As a Principal, I want one list of every Certificate in my scope, with a Needs r
 
 ## Design notes
 
-- List page grammar from Part B: H1 "Certificates", one-line muted description, saved-view tabs with count pills (Needs review count uses the neutral pill, not red), toolbar with search ("Search holders or accounts"), Filters, Display options, Export.
+- List page grammar from Part B: H1 "Certificates", the muted description above, saved-view tabs with count pills (Needs review count uses the neutral pill, not red), toolbar with search ("Search holders or accounts"), Filters, Display options, Export.
 - Collapsible callout above the table for Principals when Needs review is not empty: "7 certificates need review · oldest 2d", items with a warning dot, Holder name bold, Account muted.
 - Same status and flag rendering as US-CRT-003.
 

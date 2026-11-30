@@ -126,7 +126,7 @@ export function TasksPage() {
 
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Tasks" description="Calls, emails, meetings, and follow-ups. Due dates drive Today and the calendar." />
+      <PageTitle title="Tasks" />
       {status === 'Open' && <ViewTabs views={VIEWS} counts={counts} />}
       <DataTable
         className="mt-4"

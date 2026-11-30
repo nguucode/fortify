@@ -84,7 +84,7 @@ export function CertificatesPage() {
   ]
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Certificates" description="Certificates start from a Certificate request in Service." />
+      <PageTitle title="Certificates" description="Start from a Certificate request in Service." />
       {due.length > 0 && (
         <Callout tone="warning" className="mt-4" action={<Button onClick={() => setReissue(due)}>Review re-issue</Button>}>
           {due.length} certificate{due.length === 1 ? '' : 's'} cite policies that renew soon.

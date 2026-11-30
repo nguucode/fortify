@@ -34,7 +34,7 @@ As a Producer or Account Manager, I want one list of every Account in my scope w
 
 ## Design notes
 
-- List page per Part B: H1 "Accounts", muted description "Households and Businesses the agency sells to and services.", toolbar with search (placeholder "Search accounts"), Filters, Display options, Export, and the blue primary "+ New account" at the far right.
+- List page per Part B: H1 "Accounts", toolbar with search (placeholder "Search accounts"), Filters, Display options, Export, and the blue primary "+ New account" at the far right.
 - Saved views as an underline tab row between the header and the toolbar, each with a neutral count pill.
 - Meta line under the toolbar, 13px muted: "Showing 50 of 600 accounts · $4.82M annual premium".
 - Status cell is a dot plus label: Prospect (blue), Client (green), Former client (neutral). Never a filled pill.

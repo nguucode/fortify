@@ -34,7 +34,7 @@ As an Admin, I want one Settings area with a section nav for every Settings page
 ## Design notes
 
 - Settings content area: a 220px section nav on the left of the content (not a second sidebar rail), 8px-radius rows, group labels in 12px text-label uppercase-free sentence case; the active row uses the recessed fill and text-strong.
-- Each Settings page follows the list-page header: H1 (for example "Users"), a one-line muted description, actions top-right.
+- Each Settings page follows the list-page header: H1 (for example "Users"), a muted description only where the data is managed outside Fortify (Carriers, Licenses, AMS data sync), actions top-right.
 - "Read only" badge: neutral pill next to the H1.
 
 ## FE notes

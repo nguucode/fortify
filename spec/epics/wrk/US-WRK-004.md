@@ -34,7 +34,7 @@ As an Account Manager, I want one list of the Tasks I own, with saved views for 
 
 ## Design notes
 
-- List page per Part B: H1 "Tasks", description "Everything you owe to accounts, by due date.", toolbar with search "Search tasks", Filters, and blue "+ New task"; saved views as an underline tab row between the header and the toolbar.
+- List page per Part B: H1 "Tasks", toolbar with search "Search tasks", Filters, and blue "+ New task"; saved views as an underline tab row between the header and the toolbar.
 - Meta line "Showing 23 open tasks · 4 overdue".
 - Due cell: "Overdue · 3 days" in danger text with an alert icon; "Today 2:00 PM" in default text; future dates MM/DD/YYYY. Priority High shows a small up-arrow icon and label; Normal shows "—".
 - Source is muted text with a small icon (calendar for X-date, refresh for Renewal, shield for Claim).
