@@ -91,7 +91,7 @@ export function ProductOverview() {
         {stats.map(([k, v, to]) => (
           <Link key={k} to={to} className="rounded-md bg-field p-3 shadow-ring hover:bg-field-hover">
             <span className="block text-sm text-label">{k}</span>
-            <span className="tabular mt-1 block text-metric font-semibold text-strong">{v}</span>
+            <span className={cx('tabular mt-1 block text-metric font-semibold', v !== '0' && k === 'P0' ? 'text-danger-text' : v !== '0' && k === 'Coverage gaps' ? 'text-warning-text' : 'text-strong')}>{v}</span>
           </Link>
         ))}
       </div>

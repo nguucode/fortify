@@ -150,11 +150,12 @@ export function ReportsPage() {
 }
 
 // ---------- shared pieces ----------
-function Card({ label, value, delta, better = 'up', full, hint }: { label: string; value: string; delta?: number | null; better?: 'up' | 'down'; full?: string; hint?: string }) {
+/** tone: the figure's meaning (Meaningful Figure Rule); pass it through `when` so a zero stays ink. */
+function Card({ label, value, delta, better = 'up', full, hint, tone }: { label: string; value: string; delta?: number | null; better?: 'up' | 'down'; full?: string; hint?: string; tone?: string }) {
   const show = delta != null && Number.isFinite(delta)
   const Icon = (delta ?? 0) >= 0 ? ArrowUpRight : ArrowDownRight
   const good = show && (better === 'up' ? delta! >= 0 : delta! <= 0)
-  const v = <p className="tabular text-metric font-semibold text-strong">{value}</p>
+  const v = <p className={cx('tabular text-metric font-semibold', tone ?? 'text-strong')}>{value}</p>
   return (
     <div className="rounded-md bg-surface p-4 shadow-ring">
       <p className="text-sm text-label">{label}</p>
@@ -163,6 +164,11 @@ function Card({ label, value, delta, better = 'up', full, hint }: { label: strin
     </div>
   )
 }
+const INFO = 'text-info-text'
+const GOOD = 'text-success-text'
+const WARN = 'text-warning-text'
+const BAD = 'text-danger-text'
+const when = (n: number, tone: string) => (n > 0 ? tone : undefined)
 const Cards = ({ children }: { children: ReactNode }) => <div className="mb-4 grid grid-cols-4 gap-3 max-xl:grid-cols-2 max-sm:grid-cols-1">{children}</div>
 const delta = (now: number | null, before: number | null, f: Filters) => (!f.compare || now == null || before == null || before === 0 ? null : (now - before) / Math.abs(before))
 const money = (n: number) => (Math.abs(n) >= 1e6 ? fmtUsd(n) : fmtUsdFull(n))
@@ -254,8 +260,8 @@ function PipelineReport({ data, user, f, accounts, inScope, lineOk, onTable }: C
   return (
     <>
       <Cards>
-        <Card label="Open Opportunities" value={String(open.length)} delta={delta(created(f.range), created(f.prev), f)} />
-        <Card label="Open pipeline premium" value={money(openPrem)} full={fmtUsdFull(openPrem)} />
+        <Card label="Open Opportunities" value={String(open.length)} tone={when(open.length, INFO)} delta={delta(created(f.range), created(f.prev), f)} />
+        <Card label="Open pipeline premium" value={money(openPrem)} tone={when(openPrem, INFO)} full={fmtUsdFull(openPrem)} />
         <Card label="Close ratio" value={ratio(f.range) == null ? '—' : pct(ratio(f.range), 0)} hint={ratio(f.range) == null ? 'No closed Opportunities in this range' : undefined} delta={delta(ratio(f.range), ratio(f.prev), f)} />
         <Card label="Avg days to close" value={days(f.range) == null ? '—' : `${Math.round(days(f.range)!)} days`} delta={delta(days(f.range), days(f.prev), f)} better="down" />
       </Cards>
@@ -298,8 +304,8 @@ function ProductionReport({ data, user, f, accounts, inScope, lineOk, onTable }:
   return (
     <>
       <Cards>
-        <Card label="Bound premium" value={money(sum(now, 'bound'))} full={fmtUsdFull(sum(now, 'bound'))} delta={delta(sum(now, 'bound'), sum(before, 'bound'), f)} />
-        <Card label="Terms bound" value={String(now.length)} delta={delta(now.length, before.length, f)} />
+        <Card label="Bound premium" value={money(sum(now, 'bound'))} tone={when(sum(now, 'bound'), GOOD)} full={fmtUsdFull(sum(now, 'bound'))} delta={delta(sum(now, 'bound'), sum(before, 'bound'), f)} />
+        <Card label="Terms bound" value={String(now.length)} tone={when(now.length, GOOD)} delta={delta(now.length, before.length, f)} />
         <Card label="Avg premium per Term" value={now.length ? fmtUsdFull(sum(now, 'bound') / now.length) : '—'} delta={delta(now.length ? sum(now, 'bound') / now.length : null, before.length ? sum(before, 'bound') / before.length : null, f)} />
         <Card label="Bound vs lowest quote" value={signedPct(variance(now))} hint="Bound premium compared with the lowest quote on the same lines" />
       </Cards>
@@ -330,8 +336,8 @@ function XDatesReport({ data, accounts, inScope, lineOk, f, onTable }: Ctx) {
   return (
     <>
       <Cards>
-        <Card label="X-dates in the next 90 days" value={String(next90.length)} />
-        <Card label="Premium in play" value={money(next90.reduce((n, x) => n + (x.premium ?? 0), 0))} />
+        <Card label="X-dates in the next 90 days" value={String(next90.length)} tone={when(next90.length, INFO)} />
+        <Card label="Premium in play" value={money(next90.reduce((n, x) => n + (x.premium ?? 0), 0))} tone={when(next90.reduce((n, x) => n + (x.premium ?? 0), 0), INFO)} />
         <Card label="X-date to Opportunity" value={pct(rate(f.range), 0)} delta={delta(rate(f.range), rate(f.prev), f)} />
         <Card label="X-date to Won" value={pct(rate(f.range, true), 0)} delta={delta(rate(f.range, true), rate(f.prev, true), f)} />
       </Cards>
@@ -362,9 +368,9 @@ function RenewalsReport({ data, user, f, accounts, inScope, lineOk, onTable }: C
   return (
     <>
       <Cards>
-        <Card label="Renewals due" value={String(now.length)} delta={delta(now.length, due(f.prev).length, f)} />
-        <Card label="Done" value={`${done} · ${pct(now.length ? done / now.length : null, 0)}`} />
-        <Card label="At risk" value={String(risky.length)} better="down" />
+        <Card label="Renewals due" value={String(now.length)} tone={when(now.length, INFO)} delta={delta(now.length, due(f.prev).length, f)} />
+        <Card label="Done" value={`${done} · ${pct(now.length ? done / now.length : null, 0)}`} tone={when(done, GOOD)} />
+        <Card label="At risk" value={String(risky.length)} better="down" tone={when(risky.length, WARN)} />
         <Card label="Avg premium change" value={signedPct(avg(now))} better="down" />
       </Cards>
       <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">
@@ -398,8 +404,8 @@ function RetentionReport({ data, user, f, accounts, inScope, lineOk, onTable }: 
       <Cards>
         <Card label="Policy retention" value={pct(rate(now))} delta={delta(rate(now), rate(ended(f.prev)), f)} />
         <Card label="Terms expiring" value={String(now.length)} />
-        <Card label="Terms lost" value={String(lost.length)} better="down" delta={delta(lost.length, ended(f.prev).filter((t) => LOST.includes(t.status)).length, f)} />
-        <Card label="Premium lost" value={money(prem(lost))} full={fmtUsdFull(prem(lost))} better="down" />
+        <Card label="Terms lost" value={String(lost.length)} better="down" tone={when(lost.length, BAD)} delta={delta(lost.length, ended(f.prev).filter((t) => LOST.includes(t.status)).length, f)} />
+        <Card label="Premium lost" value={money(prem(lost))} full={fmtUsdFull(prem(lost))} better="down" tone={when(prem(lost), BAD)} />
       </Cards>
       <div className="grid grid-cols-[3fr_2fr] gap-4 max-lg:grid-cols-1">
         <Panel title="Monthly policy retention"><LineChart data={trend} x="month" series={[{ key: 'retention', label: 'Retention %' }]} summary="Monthly policy retention, last 12 months" format={(n) => `${n}%`} fullFormat={(n) => `${n.toFixed(1)}%`} /></Panel>
@@ -430,8 +436,8 @@ function ServiceReport({ data, user, f, accounts, inScope, lineOk, onTable }: Ct
     <>
       <Cards>
         <Card label="Opened" value={String(opened(f.range).length)} delta={delta(opened(f.range).length, opened(f.prev).length, f)} better="down" />
-        <Card label="Done" value={String(doneIn(f.range).length)} delta={delta(doneIn(f.range).length, doneIn(f.prev).length, f)} />
-        <Card label="Open now" value={String(open.length)} />
+        <Card label="Done" value={String(doneIn(f.range).length)} tone={when(doneIn(f.range).length, GOOD)} delta={delta(doneIn(f.range).length, doneIn(f.prev).length, f)} />
+        <Card label="Open now" value={String(open.length)} tone={when(open.length, INFO)} />
         <Card label="Median days to Done" value={days(med(doneIn(f.range)))} better="down" delta={delta(med(doneIn(f.range)), med(doneIn(f.prev)), f)} />
       </Cards>
       <p className="tabular mb-4 text-base">Certificates issued: {certs.filter((c) => inR(c.issuedOffset, f.range)).length} · Needs review now: {certs.filter((c) => c.status === 'Needs review').length} · <Link to="/certificates" className="text-link underline">Open Certificates</Link></p>
@@ -473,10 +479,10 @@ function CommissionReport({ data, user, f, accounts, inScope, lineOk, onTable, s
     <>
       <p className="-mt-2 mb-4 text-sm text-muted">From AMS{syncLabel && ` · synced ${syncLabel}`}{own && ' · Your producer share only'}</p>
       <Cards>
-        <Card label="Commission" value={money(total(now))} full={fmtUsdFull(total(now))} delta={delta(total(now), total(recs(f.prev)), f)} />
-        <Card label="New business" value={money(total(now.filter((x) => x.isNew)))} />
-        <Card label="Renewal" value={money(total(now.filter((x) => !x.isNew)))} />
-        <Card label="Estimated on open pipeline" value={money(pipe)} />
+        <Card label="Commission" value={money(total(now))} tone={when(total(now), GOOD)} full={fmtUsdFull(total(now))} delta={delta(total(now), total(recs(f.prev)), f)} />
+        <Card label="New business" value={money(total(now.filter((x) => x.isNew)))} tone={when(total(now.filter((x) => x.isNew)), GOOD)} />
+        <Card label="Renewal" value={money(total(now.filter((x) => !x.isNew)))} tone={when(total(now.filter((x) => !x.isNew)), GOOD)} />
+        <Card label="Estimated on open pipeline" value={money(pipe)} tone={when(pipe, INFO)} />
       </Cards>
       <Panel title="Commission by month"><BarChart data={trend} x="month" series={[{ key: 'new', label: 'New business' }, { key: 'renewal', label: 'Renewal' }]} summary="Commission per month, new business and renewal" /></Panel>
       {own ? (
