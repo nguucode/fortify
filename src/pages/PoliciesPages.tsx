@@ -189,7 +189,7 @@ export function PolicyPage() {
               title="Claims"
               actions={
                 <Gate allowed={user.role !== 'admin'} reason="Admins can view Service Requests but not create them.">
-                  <Button size="sm" onClick={() => setClaim(true)}>Report a claim</Button>
+                  <Button onClick={() => setClaim(true)}>Report a claim</Button>
                 </Gate>
               }
             >

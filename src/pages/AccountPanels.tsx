@@ -33,7 +33,7 @@ export function DetailsPanel({ account, onEdit }: { account: Account; onEdit?: (
   const d = account.details
   const items = (data.insuredItems ?? []).filter((i) => i.accountId === account.id)
   const policyNo = (id: string) => data.policies.find((p) => p.id === id)?.policyNumber ?? ''
-  const edit = onEdit && <Button size="sm" onClick={onEdit}>Edit details</Button>
+  const edit = onEdit && <Button onClick={onEdit}>Edit details</Button>
   if (!d) return null
   const address = `${d.street}, ${account.city}, ${account.state} ${account.zip}`
   if (account.kind === 'Household') {
@@ -159,7 +159,7 @@ export function ActivityTab({ account, onTask }: { account: Account; onTask: (t:
   const readOnly = user.role === 'admin' || account.lifecycle !== 'active'
   return (
     <div className="flex flex-col gap-4">
-      <Panel title="Open tasks" actions={!readOnly && <Button size="sm" onClick={() => onTask('new')}>New task</Button>}>
+      <Panel title="Open tasks" actions={!readOnly && <Button onClick={() => onTask('new')}>New task</Button>}>
         {tasks.length ? (
           <ul className="flex flex-col divide-y divide-fill">
             {tasks.slice(0, 5).map((t) => (
@@ -179,7 +179,7 @@ export function ActivityTab({ account, onTask }: { account: Account; onTask: (t:
         title="Activity"
         actions={
           <span className="flex items-center gap-2">
-            <Select size="sm" value={linked} onChange={(e) => setLinked(e.target.value)} aria-label="Linked to">
+            <Select value={linked} onChange={(e) => setLinked(e.target.value)} aria-label="Linked to">
               <option value="">All records</option>
               {options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </Select>
@@ -222,14 +222,14 @@ export function DocumentsTab({ account }: { account: Account }) {
     { key: 'size', label: 'Size', width: 90, align: 'right', render: (d) => kb(d.size) },
   ]
   return (
-    <Panel title="Documents" actions={!readOnly && <Button size="sm" onClick={() => input.current?.click()}><Upload aria-hidden className="size-4" strokeWidth={1.75} /> Upload</Button>}>
+    <Panel title="Documents" actions={!readOnly && <Button onClick={() => input.current?.click()}><Upload aria-hidden className="size-4" strokeWidth={1.75} /> Upload</Button>}>
       <input ref={input} type="file" multiple hidden onChange={(e) => { const fs = [...(e.target.files ?? [])]; if (fs.length) setPending(fs); e.target.value = '' }} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Select size="sm" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type">
+        <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type">
           <option value="">All types</option>
           {[...new Set(docs.map((d) => d.type))].map((t) => <option key={t}>{t}</option>)}
         </Select>
-        <Select size="sm" value={linkFilter} onChange={(e) => setLinkFilter(e.target.value)} aria-label="Linked to">
+        <Select value={linkFilter} onChange={(e) => setLinkFilter(e.target.value)} aria-label="Linked to">
           <option value="">All records</option>
           {links.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </Select>
@@ -295,7 +295,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
   const canCreate = user.role !== 'admin' && account.lifecycle === 'active'
   return (
     <div className="flex flex-col gap-4">
-      <Panel title="Opportunities" actions={canCreate && <Button size="sm" onClick={onNewOpp}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> {user.role === 'account-manager' ? 'Cross-sell opportunity' : 'Add opportunity'}</Button>}>
+      <Panel title="Opportunities" actions={canCreate && <Button onClick={onNewOpp}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> {user.role === 'account-manager' ? 'Cross-sell opportunity' : 'Add opportunity'}</Button>}>
         <div className="overflow-x-auto">
           <table className={cx(mini.table, 'tabular min-w-[760px]')}>
             <thead><tr className={mini.head}><th className={th}>Name</th><th className={th}>Type</th><th className={th}>Stage</th><th className={th}>Lines</th><th className={cx(th, 'text-right')}>Premium</th><th className={th}>Target close</th><th className={th}>Producer</th></tr></thead>
@@ -336,7 +336,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
       <Panel
         title="Quotes"
         actions={
-          <Segmented size="sm" label="Quote status" value={quoteFilter} onChange={setQuoteFilter} options={[{ value: 'Open', label: 'Open' }, { value: 'All', label: 'All' }]} />
+          <Segmented label="Quote status" value={quoteFilter} onChange={setQuoteFilter} options={[{ value: 'Open', label: 'Open' }, { value: 'All', label: 'All' }]} />
         }
       >
         {quotes.length ? (
@@ -365,7 +365,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
           <p className="text-base text-muted">{quoteFilter === 'Open' ? 'No open quotes.' : 'No quotes yet.'}</p>
         )}
       </Panel>
-      <Panel title="X-dates" actions={canCreate && <Button size="sm" onClick={() => setXd('new')}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> Add X-date</Button>}>
+      <Panel title="X-dates" actions={canCreate && <Button onClick={() => setXd('new')}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> Add X-date</Button>}>
         <p className="-mt-2 mb-2 text-sm text-muted">{account.status === 'Client' ? 'Coverage this Account buys elsewhere' : 'Current coverage to quote ahead of'}</p>
         {(() => {
           const upcoming = xdates.filter((x) => x.xDateOffset >= 0 && x.interestLevel !== 'Closed')

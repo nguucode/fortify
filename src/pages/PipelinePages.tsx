@@ -246,9 +246,9 @@ export function OpportunityPage() {
               <Gate allowed={canEdit} reason={editReason}>
                 <span className="flex gap-2">
                   <Gate allowed={quotes.some((q) => q.status === 'Quoted')} reason="Record a carrier response first.">
-                    <Button size="sm" onClick={() => mutate((s) => s.markPresented(quotes.filter((q) => q.status === 'Quoted').map((q) => q.id), user.id), 'Quotes marked Presented')}>Mark presented</Button>
+                    <Button onClick={() => mutate((s) => s.markPresented(quotes.filter((q) => q.status === 'Quoted').map((q) => q.id), user.id), 'Quotes marked Presented')}>Mark presented</Button>
                   </Gate>
-                  <Button size="sm" onClick={() => setAddQuote(true)}>
+                  <Button onClick={() => setAddQuote(true)}>
                     <Plus aria-hidden className="size-4" strokeWidth={1.75} /> Add quote
                   </Button>
                 </span>
@@ -380,7 +380,7 @@ function QuoteMatrix({ o, quotes, canEdit, onRespond, incumbent, commission }: {
               })}
               <td className={cx(mini.td, 'text-right')}>
                 {canEdit && (q.status === 'Requested' || q.status === 'Referred') && (
-                  <Button size="sm" onClick={() => onRespond(q)}>Record response</Button>
+                  <Button onClick={() => onRespond(q)}>Record response</Button>
                 )}
               </td>
             </tr>
@@ -599,7 +599,7 @@ export function LostDialog({ o, onClose }: { o: Opportunity; onClose: () => void
             <label key={line} className="flex flex-wrap items-center gap-2 text-sm text-ink">
               <input type="checkbox" checked={picked[line].on} onChange={(e) => setPicked({ ...picked, [line]: { ...picked[line], on: e.target.checked } })} className="size-4 accent-primary" />
               Create X-date: {line}{d?.currentCarrier ? `, current carrier ${d.currentCarrier}` : ''}{d?.currentPremium ? `, ${usd(d.currentPremium)}` : ''}
-              <input type="date" aria-label={`${line} X-date`} value={picked[line].date} onChange={(e) => setPicked({ ...picked, [line]: { on: true, date: e.target.value } })} className={controlCls('sm')} />
+              <input type="date" aria-label={`${line} X-date`} value={picked[line].date} onChange={(e) => setPicked({ ...picked, [line]: { on: true, date: e.target.value } })} className={controlCls()} />
             </label>
           ))}
         </fieldset>

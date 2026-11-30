@@ -250,7 +250,7 @@ export function RenewalPage() {
         )}
         {r.status === 'Decided' && <p className="rounded-md bg-recessed px-4 py-3 text-base text-ink">Decided: {r.decision}. Done follows when the AMS confirms the outcome (Demo controls → Sync renewal outcome).</p>}
         <div className="grid grid-cols-[1fr_380px] gap-4 max-lg:grid-cols-1">
-          <Panel title="Open tasks" actions={user.role !== 'admin' && <Button size="sm" onClick={() => setTaskOpen(true)}>Add task</Button>}>
+          <Panel title="Open tasks" actions={user.role !== 'admin' && <Button onClick={() => setTaskOpen(true)}>Add task</Button>}>
             {renTasks.length ? (
               <ul className="divide-y divide-fill">
                 {renTasks.map((t) => (

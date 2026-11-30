@@ -11,7 +11,7 @@ import { smsSegments } from '@/domain/templates'
 import { outsideTextingWindow } from '@/domain/sms'
 import type { CallOutcome, Channel, Conversation, Dataset, Message, User } from '@/domain/types'
 import { Confirm, Field, inputCls, Sheet, SheetCancel } from '@/components/patterns'
-import { Avatar, Button, Callout, CountPill, cx, SearchField, Select, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, Callout, CountPill, cx, pillItem, pillTrack, SearchField, Select, Tip } from '@/components/ui/primitives'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
@@ -123,16 +123,18 @@ export function InboxPage() {
     <div className="flex h-full min-h-0 max-md:flex-col">
       <h1 className="sr-only">Inbox</h1>
       <section aria-label="Conversations" className={cx('flex w-[400px] shrink-0 flex-col border-r border-line max-md:w-full', selectedId && 'max-md:hidden')}>
-        <div role="tablist" aria-label="Channel" className="flex h-12 shrink-0 gap-1 overflow-x-auto overflow-y-hidden px-0.5 shadow-[inset_0_-1px_0_var(--color-line)]">
+        <div className="flex h-12 shrink-0 items-center border-b border-line px-3">
+        <div role="tablist" aria-label="Channel" className={pillTrack}>
           {TABS.map(([k, l]) => {
             const n = k === 'mentions' ? mentionUnread : unread(k)
             return (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setP({ tab: k === 'all' ? null : k, c: null })} className={cx('flex h-full items-center gap-2 border-b-2 px-2.5 text-base whitespace-nowrap', tab === k ? 'border-primary font-medium text-link' : 'border-transparent text-label hover:text-strong')}>
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setP({ tab: k === 'all' ? null : k, c: null })} className={pillItem(tab === k)}>
                 {l}
                 {n > 0 && <CountPill n={n} max={99} alert />}
               </button>
             )
           })}
+        </div>
         </div>
         {tab === 'mentions' ? (
           <MentionsList />
@@ -162,14 +164,14 @@ export function InboxPage() {
                   ) : scope === 'unmatched' ? (
                     'Every conversation is linked to an Account.'
                   ) : tab === 'call' ? (
-                    <span className="flex flex-col items-start gap-2">No calls logged yet.<Button size="sm" onClick={() => setLogCall(true)}>Log a call</Button></span>
+                    <span className="flex flex-col items-start gap-2">No calls logged yet.<Button onClick={() => setLogCall(true)}>Log a call</Button></span>
                   ) : (
                     <>No {status === 'Open' ? 'open ' : 'done '}conversations {scope === 'me' ? 'assigned to you' : 'here'}.{status === 'Open' && <> <button className="text-link underline" onClick={() => setP({ status: 'Done' })}>Show Done</button></>}</>
                   )}
                 </li>
               )}
               {rows.length > limit && (
-                <li className="p-3"><Button size="sm" className="w-full justify-center" onClick={() => setLimit((l) => l + PAGE)}>Load 50 more</Button></li>
+                <li className="p-3"><Button className="w-full justify-center" onClick={() => setLimit((l) => l + PAGE)}>Load 50 more</Button></li>
               )}
             </ul>
           </>
@@ -178,7 +180,7 @@ export function InboxPage() {
       <section aria-label="Reading pane" className={cx('flex min-w-0 flex-1 flex-col', !selectedId && 'max-md:hidden')}>
         <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
           {selectedId ? <button className="text-sm text-link md:hidden" onClick={() => setP({ c: null }, false)}>← Conversations</button> : <span />}
-          <Button variant="primary" size="sm" className="ml-auto" onClick={() => setNewEmail(true)}><Plus aria-hidden className="size-4" strokeWidth={1.75} />New email</Button>
+          <Button variant="primary" className="ml-auto" onClick={() => setNewEmail(true)}><Plus aria-hidden className="size-4" strokeWidth={1.75} />New email</Button>
         </div>
         {!selectedId ? (
           <EmptyState icon={Inbox} title="Select a conversation." body="J and K move through the list." />
@@ -268,12 +270,12 @@ function BulkBar({ ids, onClear, onDone }: { ids: string[]; onClear: () => void;
     <div className="flex h-[88px] flex-col justify-center gap-1 border-b border-line bg-recessed px-3">
       <div className="flex items-center gap-2">
         <span className="tabular text-base font-medium text-strong">{ids.length} selected</span>
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={onClear}>Clear</Button>
+        <Button variant="ghost" className="ml-auto" onClick={onClear}>Clear</Button>
       </div>
       <div className="flex items-center gap-2">
         <AssignMenu ids={ids} disabled={tooMany} />
-        <Button size="sm" disabled={tooMany} onClick={onDone}>Mark done</Button>
-        <Button size="sm" disabled={tooMany} onClick={() => mutate((s) => s.markConversationsUnread(ids, user.id), 'Marked unread').then(onClear)}>Mark unread</Button>
+        <Button disabled={tooMany} onClick={onDone}>Mark done</Button>
+        <Button disabled={tooMany} onClick={() => mutate((s) => s.markConversationsUnread(ids, user.id), 'Marked unread').then(onClear)}>Mark unread</Button>
         {tooMany && <span className="text-sm text-warning-text">Select up to 50 at a time</span>}
       </div>
     </div>
@@ -296,7 +298,7 @@ function AssignMenu({ ids, disabled, align = 'start' }: { ids: string[]; disable
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <Button size="sm" disabled={disabled}>Assign<ChevronDown aria-hidden className="size-3.5" /></Button>
+        <Button disabled={disabled}>Assign<ChevronDown aria-hidden className="size-3.5" /></Button>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align={align} sideOffset={4} className={cx(menuContent, 'max-h-80 overflow-y-auto')}>
@@ -359,11 +361,11 @@ function ReadingPane({ c, onDone, onLogCall }: { c: Conversation; onDone: () => 
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            {c.channel === 'email' && <Button size="sm" variant="primary" onClick={() => setReplying(true)}>Reply</Button>}
-            {c.status === 'Open' ? <Button size="sm" onClick={onDone}>Mark done</Button> : <Button size="sm" onClick={() => mutate((s) => s.setConversationStatus([c.id], 'Open'), 'Reopened')}>Reopen</Button>}
+            {c.channel === 'email' && <Button variant="primary" onClick={() => setReplying(true)}>Reply</Button>}
+            {c.status === 'Open' ? <Button onClick={onDone}>Mark done</Button> : <Button onClick={() => mutate((s) => s.setConversationStatus([c.id], 'Open'), 'Reopened')}>Reopen</Button>}
             <AssignMenu ids={[c.id]} align="end" />
             <Menu.Root>
-              <Menu.Trigger asChild><Button size="sm">More<ChevronDown aria-hidden className="size-3.5" /></Button></Menu.Trigger>
+              <Menu.Trigger asChild><Button>More<ChevronDown aria-hidden className="size-3.5" /></Button></Menu.Trigger>
               <Menu.Portal>
                 <Menu.Content align="end" sideOffset={4} className={menuContent}>
                   <Menu.Item className={menuItem} onSelect={() => mutate((s) => s.markConversationsUnread([c.id], user.id), 'Marked unread')}>Mark unread</Menu.Item>
@@ -419,7 +421,7 @@ function UnmatchedBanner({ c, onLead }: { c: Conversation; onLead: () => void })
         <div className="mt-2 flex flex-wrap gap-2">
           {contact.accountIds.map((id) => {
             const a = data.accounts.find((x) => x.id === id)
-            return a && <Button key={id} size="sm" onClick={() => mutate((s) => s.linkConversation(c.id, { accountId: id, contactId: contact.id, saveAddress: false }, user.id), `Linked to ${a.name}`)}>{a.name}</Button>
+            return a && <Button key={id} onClick={() => mutate((s) => s.linkConversation(c.id, { accountId: id, contactId: contact.id, saveAddress: false }, user.id), `Linked to ${a.name}`)}>{a.name}</Button>
           })}
         </div>
       </Callout>
@@ -429,8 +431,8 @@ function UnmatchedBanner({ c, onLead }: { c: Conversation; onLead: () => void })
       <p>Unmatched: {lead ? <>matches Lead {lead.name}, not an Account</> : <>no Contact has {c.address}</>}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <LinkPicker c={c} primary />
-        {!lead && <Button size="sm" onClick={onLead}>Create Lead</Button>}
-        <Button size="sm" onClick={() => mutate((s) => s.setConversationStatus([c.id], 'Done', 'Not about an Account'), 'Marked done: not about an Account')}>Not about an Account</Button>
+        {!lead && <Button onClick={onLead}>Create Lead</Button>}
+        <Button onClick={() => mutate((s) => s.setConversationStatus([c.id], 'Done', 'Not about an Account'), 'Marked done: not about an Account')}>Not about an Account</Button>
       </div>
     </Callout>
   )
@@ -462,7 +464,7 @@ function LinkPicker({ c, primary, label = 'Link to Account' }: { c: Conversation
       .catch((e) => setErr(`Couldn't link the conversation. ${(e as Error).message}`))
   return (
     <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset() }}>
-      <Popover.Trigger asChild><Button size="sm" variant={primary ? 'primary' : 'secondary'}>{label}</Button></Popover.Trigger>
+      <Popover.Trigger asChild><Button variant={primary ? 'primary' : 'secondary'}>{label}</Button></Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="start" sideOffset={6} className="z-50 w-[480px] max-w-[calc(100vw-32px)] rounded-md bg-surface p-3 shadow-pop">
           {!a ? (
@@ -498,7 +500,7 @@ function LinkPicker({ c, primary, label = 'Link to Account' }: { c: Conversation
                 <label className="flex items-center gap-2 text-base"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />Save {c.address} to this Contact</label>
               )}
               {err && <p role="alert" className="text-sm text-danger-text">{err}</p>}
-              <div className="flex justify-end gap-2"><Button size="sm" onClick={() => setOpen(false)}>Cancel</Button><Button size="sm" variant="primary" onClick={confirm}>Confirm</Button></div>
+              <div className="flex justify-end gap-2"><Button onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary" onClick={confirm}>Confirm</Button></div>
             </div>
           )}
         </Popover.Content>
@@ -519,7 +521,7 @@ function RelatedPicker({ c }: { c: Conversation }) {
   ].filter(([, id]) => !c.related.some((r) => r.id === id))
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <Select size="sm" aria-label="Add a related record" value="" onChange={(e) => { const o = opts.find(([, id]) => id === e.target.value); if (o) mutate((s) => s.addConversationRelated(c.id, { kind: o[0], id: o[1] }, `${o[2]} linked by ${user.name}`)) }} className="max-w-72">
+      <Select aria-label="Add a related record" value="" onChange={(e) => { const o = opts.find(([, id]) => id === e.target.value); if (o) mutate((s) => s.addConversationRelated(c.id, { kind: o[0], id: o[1] }, `${o[2]} linked by ${user.name}`)) }} className="max-w-72">
         <option value="">Related record…</option>
         {opts.map(([, id, l]) => <option key={id} value={id}>{l}</option>)}
       </Select>
@@ -655,12 +657,12 @@ function CallEntry({ msgs, c }: { msgs: Message[]; c: Conversation }) {
       </dl>
       <div className="mt-4 max-w-[72ch]">
         <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-strong">Notes</h3>
-          {!edit && (canEdit ? <Button size="sm" variant="ghost" onClick={() => setEdit(true)}>Edit</Button> : <Tip label="Only the author can edit notes, for 24 hours."><span tabIndex={0} className="text-xs text-muted">Read only</span></Tip>)}
+          {!edit && (canEdit ? <Button variant="ghost" onClick={() => setEdit(true)}>Edit</Button> : <Tip label="Only the author can edit notes, for 24 hours."><span tabIndex={0} className="text-xs text-muted">Read only</span></Tip>)}
         </div>
         {edit ? (
           <div className="mt-1 flex flex-col gap-2">
             <textarea aria-label="Notes" className={cx(inputCls, 'h-28 py-2')} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />
-            <div className="flex gap-2"><Button size="sm" variant="primary" onClick={() => mutate((s) => s.editCallNotes(m.id, notes, user.id), 'Notes saved').then(() => setEdit(false))}>Save</Button><Button size="sm" onClick={() => { setNotes(m.body); setEdit(false) }}>Cancel</Button></div>
+            <div className="flex gap-2"><Button variant="primary" onClick={() => mutate((s) => s.editCallNotes(m.id, notes, user.id), 'Notes saved').then(() => setEdit(false))}>Save</Button><Button onClick={() => { setNotes(m.body); setEdit(false) }}>Cancel</Button></div>
           </div>
         ) : (
           <p className="mt-1 text-base whitespace-pre-wrap">{m.body || <span className="text-muted">No notes</span>}</p>
@@ -729,16 +731,16 @@ function EmailComposer({ c, initial, onClose, onSent, accountId: acctOverride, c
       <p className="px-3 pt-2 text-sm text-muted">Demo: emails are saved to Activity, not sent.</p>
       {err && <p role="alert" className="px-3 pt-1 text-sm text-danger-text">{err}</p>}
       <div className="flex flex-wrap items-center gap-2 p-3">
-        <Select size="sm" aria-label="Template" value="" disabled={busy} onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (!t) return; const v = mergeValues(data, accountId, contactId, user); set({ subject: fillTemplate(t.subject ?? d.subject, v), body: `${fillTemplate(t.body, v)}${d.body.trim() && d.body.trim() !== initial.body.trim() ? `\n\n${d.body.trim()}` : ''}` }) }} className="max-w-52">
+        <Select aria-label="Template" value="" disabled={busy} onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (!t) return; const v = mergeValues(data, accountId, contactId, user); set({ subject: fillTemplate(t.subject ?? d.subject, v), body: `${fillTemplate(t.body, v)}${d.body.trim() && d.body.trim() !== initial.body.trim() ? `\n\n${d.body.trim()}` : ''}` }) }} className="max-w-52">
           <option value="">{templates.length ? 'Template…' : 'No templates yet. Admins add them in Settings.'}</option>
           {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </Select>
-        <Select size="sm" aria-label="Attach from Documents" value="" disabled={busy || !docs.length} onChange={(e) => e.target.value && set({ attachments: [...new Set([...d.attachments, e.target.value])] })} className="max-w-52">
+        <Select aria-label="Attach from Documents" value="" disabled={busy || !docs.length} onChange={(e) => e.target.value && set({ attachments: [...new Set([...d.attachments, e.target.value])] })} className="max-w-52">
           <option value="">{docs.length ? 'Attach from Documents…' : 'No Documents on this Account'}</option>
           {docs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </Select>
-        <Button size="sm" className="ml-auto" disabled={busy} onClick={() => (dirty ? setDiscard(true) : (drafts.delete(key), onClose()))}>Discard</Button>
-        <Button size="sm" variant="primary" disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Send'}</Button>
+        <Button className="ml-auto" disabled={busy} onClick={() => (dirty ? setDiscard(true) : (drafts.delete(key), onClose()))}>Discard</Button>
+        <Button variant="primary" disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Send'}</Button>
       </div>
       <Confirm open={discard} onOpenChange={setDiscard} title="Discard this draft?" body="The text you wrote will be lost." confirmLabel="Discard" danger onConfirm={() => { drafts.delete(key); onClose() }} />
     </div>
@@ -834,13 +836,13 @@ function SmsComposer({ c }: { c: Conversation }) {
       <textarea aria-label={`Text ${who}`} placeholder={`Text ${who}`} rows={Math.min(6, Math.max(2, text.split('\n').length))} maxLength={918} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} className={cx(inputCls, 'h-auto resize-none py-2')} />
       {failed && <p role="alert" className="mt-1 text-sm text-danger-text">Not sent. <button className="underline" onClick={() => send(true, true)}>Retry</button></p>}
       <div className="mt-2 flex items-center gap-2">
-        <Select size="sm" aria-label="SMS template" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) setText(fillTemplate(t.body, mergeValues(data, c.accountId, c.contactId, user)).slice(0, 918)) }} className="max-w-52">
+        <Select aria-label="SMS template" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) setText(fillTemplate(t.body, mergeValues(data, c.accountId, c.contactId, user)).slice(0, 918)) }} className="max-w-52">
           <option value="">{templates.length ? 'Template…' : 'No templates yet'}</option>
           {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </Select>
         <span className={cx('tabular text-sm', text.length >= 800 ? 'font-medium text-warning-text' : 'text-muted')}>{text.length} / {cap} · {segs} segment{segs === 1 ? '' : 's'}</span>
         <span className="text-sm text-muted max-lg:hidden">Demo: texts are saved to Activity, not sent.</span>
-        <Button variant="primary" size="sm" className="ml-auto" disabled={busy || !text.trim()} onClick={() => send()}>{busy ? 'Sending…' : 'Send'}</Button>
+        <Button variant="primary" className="ml-auto" disabled={busy || !text.trim()} onClick={() => send()}>{busy ? 'Sending…' : 'Send'}</Button>
       </div>
       <Confirm open={askConsent} onOpenChange={setAskConsent} title="Record SMS consent" body={`${who} agreed to receive texts.`} confirmLabel="Record and send" onConfirm={async () => { await mutate((s) => s.recordSmsConsent(contact!.id, 'Opted in', source, user.id)); setAskConsent(false); await send(true) }}>
         <Field label="Source"><select className={inputCls} value={source} onChange={(e) => setSource(e.target.value)}><option>Verbal</option><option>Written</option><option>Web form</option></select></Field>
@@ -964,7 +966,7 @@ function MentionsList() {
     <>
       <div className="flex items-center gap-3 border-b border-line px-3 py-2.5">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} />Unread only</label>
-        <Button size="sm" className="ml-auto" disabled={!unread.length} onClick={() => (unread.length > 10 ? setConfirmAll(true) : markAll())}>Mark all as read</Button>
+        <Button className="ml-auto" disabled={!unread.length} onClick={() => (unread.length > 10 ? setConfirmAll(true) : markAll())}>Mark all as read</Button>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {rows.map((a) => {

@@ -369,7 +369,7 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
         )}
         <div>
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => { setFiles([...files, ...[...(e.target.files ?? [])].map((f) => ({ name: f.name, size: f.size }))]); e.target.value = '' }} />
-          <Button size="sm" onClick={() => fileInput.current?.click()}><Paperclip aria-hidden className="size-4" strokeWidth={1.75} /> Attach files</Button>
+          <Button onClick={() => fileInput.current?.click()}><Paperclip aria-hidden className="size-4" strokeWidth={1.75} /> Attach files</Button>
           {files.length > 0 && <ul className="mt-2 text-sm text-label">{files.map((f, i) => <li key={i} className="flex justify-between"><span className="truncate">{f.name}</span><button onClick={() => setFiles(files.filter((_, j) => j !== i))} className="text-link hover:underline">Remove</button></li>)}</ul>}
         </div>
       </div>

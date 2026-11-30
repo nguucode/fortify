@@ -390,13 +390,13 @@ export function ManageContactsSheet({ account, onClose }: { account: Account; on
                 )}
               </div>
               <div className="flex shrink-0 gap-1">
-                {!primary && <Button size="sm" onClick={() => mutate((s) => s.makePrimary(account.id, c.id, user.id), `${c.name} is now primary`)}>Make primary</Button>}
+                {!primary && <Button onClick={() => mutate((s) => s.makePrimary(account.id, c.id, user.id), `${c.name} is now primary`)}>Make primary</Button>}
                 {solo ? (
                   <Tip label={`${c.name} is on no other account. Every contact must belong to at least one account.`}>
-                    <span tabIndex={0}><Button size="sm" disabled>Remove</Button></span>
+                    <span tabIndex={0}><Button disabled>Remove</Button></span>
                   </Tip>
                 ) : (
-                  <Button size="sm" onClick={() => setRemoving(c)}>Remove</Button>
+                  <Button onClick={() => setRemoving(c)}>Remove</Button>
                 )}
               </div>
             </li>
@@ -414,7 +414,7 @@ export function ManageContactsSheet({ account, onClose }: { account: Account; on
             {results.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2 px-2.5 py-2 text-base">
                 <span className="min-w-0 truncate">{c.name} <span className="text-sm text-muted">· {accName(c.accountIds[0])}</span></span>
-                <Button size="sm" onClick={() => mutate((s) => s.linkContact(c.id, account.id, linkRel, user.id), `${c.name} linked`).then(() => setQ(''))}>Link</Button>
+                <Button onClick={() => mutate((s) => s.linkContact(c.id, account.id, linkRel, user.id), `${c.name} linked`).then(() => setQ(''))}>Link</Button>
               </li>
             ))}
           </ul>

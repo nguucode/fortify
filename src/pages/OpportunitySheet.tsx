@@ -169,9 +169,9 @@ export function OpportunitySheet({ onClose, accountId: lockedAccount, opportunit
                 {lines.map((l) => (
                   <tr key={l} className={mini.tr}>
                     <td className={cx(mini.td, 'font-medium text-strong')}>{l}</td>
-                    <td className={mini.td}><input aria-label={`${l} current carrier`} value={details[l]?.currentCarrier ?? ''} onChange={(e) => setDetail(l, { currentCarrier: e.target.value || undefined })} className={cx(controlCls('sm'), 'w-full')} /></td>
-                    <td className={mini.td}><input aria-label={`${l} current premium`} inputMode="numeric" value={details[l]?.currentPremium ?? ''} onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, '')); setDetail(l, { currentPremium: e.target.value ? Math.min(n, 9_999_999) : undefined }) }} className={cx(controlCls('sm'), 'tabular w-full')} /></td>
-                    <td className={mini.td}><input aria-label={`${l} X-date`} type="date" value={details[l]?.xDateOffset != null ? iso(details[l]!.xDateOffset!) : ''} onChange={(e) => setDetail(l, { xDateOffset: e.target.value ? fromIso(e.target.value) : undefined })} className={cx(controlCls('sm'), 'w-full')} /></td>
+                    <td className={mini.td}><input aria-label={`${l} current carrier`} value={details[l]?.currentCarrier ?? ''} onChange={(e) => setDetail(l, { currentCarrier: e.target.value || undefined })} className={cx(controlCls(), 'w-full')} /></td>
+                    <td className={mini.td}><input aria-label={`${l} current premium`} inputMode="numeric" value={details[l]?.currentPremium ?? ''} onChange={(e) => { const n = Number(e.target.value.replace(/\D/g, '')); setDetail(l, { currentPremium: e.target.value ? Math.min(n, 9_999_999) : undefined }) }} className={cx(controlCls(), 'tabular w-full')} /></td>
+                    <td className={mini.td}><input aria-label={`${l} X-date`} type="date" value={details[l]?.xDateOffset != null ? iso(details[l]!.xDateOffset!) : ''} onChange={(e) => setDetail(l, { xDateOffset: e.target.value ? fromIso(e.target.value) : undefined })} className={cx(controlCls(), 'w-full')} /></td>
                     <td className={mini.td}>
                       <button aria-label={`Remove ${l}`} onClick={() => setLines(lines.filter((x) => x !== l))} className="grid size-8 place-items-center rounded-md text-muted hover:bg-recessed hover:text-strong"><X className="size-4" strokeWidth={1.75} /></button>
                     </td>

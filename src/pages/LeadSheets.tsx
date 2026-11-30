@@ -99,7 +99,7 @@ export function LeadSheet({ lead, prefill, onClose, onSaved }: { lead?: Lead; pr
       <div className="flex flex-col gap-4">
         {failed && <Callout tone="danger">{failed}</Callout>}
         <AvatarField name={`${first} ${last}`} photo={photo} onChange={setPhoto} />
-        <Segmented size="sm" label="Type" className="self-start" value={kind} onChange={(k) => { setKind(k); setLines([]) }} options={[{ value: 'Household', label: 'Personal', disabled: !!lead }, { value: 'Business', label: 'Commercial', disabled: !!lead }]} />
+        <Segmented label="Type" className="self-start" value={kind} onChange={(k) => { setKind(k); setLines([]) }} options={[{ value: 'Household', label: 'Personal', disabled: !!lead }, { value: 'Business', label: 'Commercial', disabled: !!lead }]} />
         <div className="grid grid-cols-2 gap-3">
           <Field label="First name"><input value={first} onChange={(e) => setFirst(e.target.value)} className={inputCls} /></Field>
           <Field label={kind === 'Household' ? 'Last name' : 'Last name (optional)'} error={kind === 'Household' ? err('name') : undefined}><input value={last} onChange={(e) => setLast(e.target.value)} className={inputCls} /></Field>
@@ -234,7 +234,7 @@ export function LogAttemptDialog({ lead, onClose, onWrongNumber }: { lead: Lead;
       }}
     >
       <Segmented
-        size="sm"
+       
         label="Channel"
         className="self-start"
         value={channel}
@@ -407,7 +407,7 @@ export function ImportLeadsDialog({ onClose, onDone }: { onClose: () => void; on
             {grid[0].map((h, i) => (
               <li key={i} className="grid grid-cols-2 items-center gap-3">
                 <span className="truncate text-base font-medium" title={h}>{h}</span>
-                <Select size="sm" aria-label={`Map ${h}`} className="w-full" value={map[i] ?? ''} onChange={(e) => setMap(map.map((m, j) => (j === i ? ((e.target.value || null) as ImportField | null) : m)))}>
+                <Select aria-label={`Map ${h}`} className="w-full" value={map[i] ?? ''} onChange={(e) => setMap(map.map((m, j) => (j === i ? ((e.target.value || null) as ImportField | null) : m)))}>
                   <option value="">Ignore</option>
                   {IMPORT_FIELDS.map((f) => <option key={f} value={f}>{f}</option>)}
                 </Select>

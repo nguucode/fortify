@@ -133,8 +133,8 @@ export function CalendarPage() {
           {t.linked && <p className="text-label">Linked to {t.linked.kind} {t.linked.id}</p>}
           {contacts.length > 0 && <p className="text-label">With {contacts.map((c) => c.name).join(', ')}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
-            {t.status === 'Open' && user.role !== 'admin' && <Button size="sm" onClick={onComplete}>Complete</Button>}
-            <Button size="sm" onClick={onEdit}>Edit</Button>
+            {t.status === 'Open' && user.role !== 'admin' && <Button onClick={onComplete}>Complete</Button>}
+            <Button onClick={onEdit}>Edit</Button>
             <Link to={`/accounts/${t.accountId}`} className="inline-flex h-8 items-center px-1 text-sm text-link hover:underline">Open account</Link>
           </div>
         </Popover.Content>

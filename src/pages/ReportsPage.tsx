@@ -122,7 +122,7 @@ export function ReportsPage() {
               }
             />
             <ListToolbar className="mb-3">
-              <Select size="md" aria-label="Date range" value={preset} onChange={(e) => setP({ range: e.target.value === '12m' ? null : e.target.value })}>{PRESETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
+              <Select aria-label="Date range" value={preset} onChange={(e) => setP({ range: e.target.value === '12m' ? null : e.target.value })}>{PRESETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
               {preset === 'custom' && (
                 <>
                   <input type="date" aria-label="From" value={cFrom} onChange={(e) => setP({ from: e.target.value || null })} className={controlCls()} />

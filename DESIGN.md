@@ -103,7 +103,7 @@ components:
     backgroundColor: "{colors.primary-hover}"
   button-secondary:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.link}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: "0 12px"
@@ -113,7 +113,7 @@ components:
   button-ghost:
     textColor: "{colors.label}"
     rounded: "{rounded.md}"
-    height: "32px"
+    height: "36px"
   input-search:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -230,9 +230,9 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Console Grey** (canvas): page background, top bar and sidebar.
 - **Paper White** (surface): tables, controls, popovers, toasts. Named `surface`, not `base`, because Tailwind v4's `text-base` size utility collides with a `base` color.
 - **Well Grey** (recessed): row hover, button hover, ghost hover, skeleton bars.
-- **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, avatar, the ribbon baseline, scrollbar thumb.
+- **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
-- **Control Line** (line-control): form control edges only (inputs, selects, toggles at rest). 3.16:1 on white, which passes WCAG 1.4.11.
+- **Control Line** (line-control): form control and secondary button edges (inputs, selects, toggles at rest, secondary buttons). 3.16:1 on white, which passes WCAG 1.4.11.
 - **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker and the calendar's now line.
 - **Ink** (ink): default body and cell text.
 - **Label** (label): secondary UI text, inactive nav, ghost buttons, filter labels.
@@ -255,7 +255,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - Levels (priority, renewal risk): High red, Medium orange, Low green, Normal neutral. A scale where high is good passes its own tone: interest level is High green, Medium orange, Low and Closed neutral (`INTEREST_TONE`).
 
 ### Named Rules
-**The One Blue Rule.** Action Blue is the only accent. It appears on the primary action, focus, links, selection, the active nav item and active tab (as Link Blue text; the tab underline is Action Blue), progress lines, unread dots, the first chart series, ribbon ticks and the logomark; nowhere else.
+**The One Blue Rule.** Action Blue is the only accent. It appears on the primary action, focus, links, selection, the active nav item, progress lines, unread dots, the first chart series, ribbon ticks and the logomark; nowhere else.
 
 **The State-Only Color Rule.** Status hues appear only where they encode state (pipeline stage, policy status, renewal risk, urgency) and always beside a text label or icon.
 
@@ -301,26 +301,26 @@ Responsive: the global search entry collapses to an icon button below 1024px; th
 Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px ring; real shadows appear only on floating layers.
 
 ### Shadow Vocabulary
-- **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, secondary buttons, filter chips, global search entry.
-- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls (search input, selects, toggle off-state) and hover on the global search entry and avatar.
+- **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, filter chips, global search entry.
+- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls and secondary buttons (search input, selects, toggle off-state) and hover on the global search entry and avatar.
 - **Pop** (`box-shadow: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): popovers, menus, toasts, the command palette, the hover-expanded sidebar.
 
 ### Named Rules
-**The Ring Not Border Rule.** Surfaces get edges from a ring shadow, never a CSS border. 1px `line` borders are reserved for structural shell dividers (top bar bottom, sidebar edge, tab strip, sidebar footer), and `fill` borders for table row dividers.
+**The Ring Not Border Rule.** Surfaces get edges from a ring shadow, never a CSS border. 1px `line` borders are reserved for structural shell dividers (top bar bottom, sidebar edge, Inbox channel header, sidebar footer), and `fill` borders for table row dividers.
 
-**The Two-Edge Rule.** Cards and tables keep the 0.1 hairline; only form controls get the 0.45 control line.
+**The Two-Edge Rule.** Cards and tables keep the 0.1 hairline; form controls and secondary buttons get the 0.45 control line.
 
 ## Shapes
 
-Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px is the base: buttons, inputs (the global search entry included), panels, cards, callouts, table containers, nav items, popovers and toasts (the logomark uses its own squircle); 12px only for the content area, the command palette, dialogs and chat bubbles; 4px for menu items, segmented items, kbd hints, dismiss buttons, highlights and skeleton bars; full round for count pills, badges, status dots, toggles and avatars. No other radius values. The table container rounds only its top corners; the pagination footer closes the bottom.
+Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px is the base: buttons, inputs (the global search entry included), panels, cards, callouts, table containers, nav items, popovers and toasts (the logomark uses its own squircle); 12px only for the content area, the command palette, dialogs and chat bubbles; 4px for menu items, segmented items, kbd hints, dismiss buttons, highlights and skeleton bars; full round for count pills, badges, status dots, toggles and person avatars (Business avatars take 8px). No other radius values. The table container rounds only its top corners; the pagination footer closes the bottom.
 
 ## Components
 
 ### Buttons
 Compact and quiet; only one per toolbar is blue.
-- **Shape:** 8px radius, 36px tall (32px small variant), 12px horizontal padding, 6px icon gap, 14px/500 label.
+- **Shape:** 8px radius, 36px tall (one size: buttons, inputs, selects and segmented controls share the height so a mixed row lines up), 12px horizontal padding, 6px icon gap, 14px/500 label.
 - **Primary:** Action Blue fill, white label, leading "+" icon for create actions. Hover shifts to Pressed Blue.
-- **Secondary:** white with a ring, ink label, leading icon (Filters, Export). Hover fills Well Grey.
+- **Secondary:** white with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Well Grey. The colored label and 0.45 edge make it read as a button; the edge matches inputs and selects.
 - **Ghost:** no fill, label color; hover fills Well Grey and text goes strong. Used for icon buttons in the top bar.
 - **Toggle:** a secondary button with `aria-pressed` (Assigned to me, Mine, P0/P1/P2, renewal bands). Pressed fills Well Grey with strong text and the control ring; an optional count pill follows the label. Several mutually exclusive options are a Segmented control instead.
 - **Danger:** Danger fill, white label, Danger Text on hover. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
@@ -333,7 +333,7 @@ Compact and quiet; only one per toolbar is blue.
 - **Applied filter chip** (`FilterChip`, `FilterChips`): 28px, white with ring, 8px radius, 13px text, a 20px remove button; followed by a "Clear all" link.
 
 ### Segmented control
-`Segmented`: a recessed 8px track with 2px padding and 4px-radius items; the selected item is white with a ring, 13px/500 strong. 36px in toolbars and page headers, 32px inside panels, sheets and popovers. Radiogroup semantics. Used for view switchers (Board/List, Month/Week/Day), short scopes (Open/All, Month/Year to date) and small pickers.
+`Segmented`: a recessed 8px track with 2px padding and 4px-radius items; the selected item is white with a ring, 13px/500 strong. 36px everywhere. Radiogroup semantics. Used for view switchers (Board/List, Month/Week/Day), short scopes (Open/All, Month/Year to date) and small pickers. It is the only tab style: `TabBar`, `ViewTabs` and the Inbox channel tabs share its `pillTrack`/`pillItem` classes but keep navigation semantics (`aria-current` or tablist) instead of radiogroup.
 
 ### Callouts
 `Callout`: an inline message with a status tint, a ring, 8px radius, 8px/12px padding, a 16px tone icon (warning triangle, danger circle, success check, info) and 14px ink text, with at most one trailing action. Tones: warning (needs attention, may duplicate), danger (errors that block a save; role alert), success (done), info (neutral notes). The `bleed` variant is a full-width banner under a record header (archived Account, pending certificate) with a bottom divider instead of a ring. `AttentionCallout` is the collapsible list form of the warning tone.
@@ -348,7 +348,7 @@ Compact and quiet; only one per toolbar is blue.
 `ProgressLine`: the one progress indicator, a solid 2px Action Blue line (table refetch, AMS sync, palette search). No pulsing bars.
 
 ### Avatar
-`Avatar`: initials on a fill circle, 12px/500 label text; 24px in rows and timelines, 28px for the top-bar account menu.
+`Avatar`: photo, else initials on a light tint (93% L, 0.045 C) of a hue hashed from the name, text the same hue at 42% L; a Business account is a rounded square with a building icon instead of initials. 12px/500; 24px in rows and timelines, 28px for the top-bar account menu.
 
 ### Status Cell
 An 8px colored dot plus a 13px/500 label in the hue's AA text color (info-text, success-text, warning-text, danger-text; neutral is label grey), optional muted "· reason" with a tooltip. Never a filled colored pill. Unknown statuses fall back to the neutral dot. Empty status shows a muted "—".
@@ -360,7 +360,7 @@ White container, ring, 8px radius (top corners only when the pagination footer c
 
 **Search and pagination** are part of `DataTable`: every list has a search box in its toolbar (bound to `?q`), and long lists page through the shared footer (`TablePagination`: range, rows per page 25/50/100, Previous/Next; `?page`, `?size`). Lists never silently cut off at a fixed count.
 
-**Saved views** are always `ViewTabs` (bound to `?view`, or `?saved` where `?view` is the Board/List switch); section tabs inside a page are `TabBar`. Both are 14px with a 2px strong underline and count pills.
+**Saved views** are always `ViewTabs` (bound to `?view`, or `?saved` where `?view` is the Board/List switch); section tabs inside a page are `TabBar`. Both use the Segmented pill style (shared `pillTrack`/`pillItem`) with count pills; there are no underline tabs.
 
 **Premium change** (`RateChange`): a signed percent with one decimal in tabular figures (+12.4%); +10% or more is Danger Text, −5% or less is Success Text (rules.md), anything between is ink. No arrows.
 
@@ -382,7 +382,7 @@ White container, ring, 8px radius (top corners only when the pagination footer c
 ### Navigation
 - **Icons:** Lucide at 1.75 stroke for 16px and larger; 12–14px inline icons keep 2. Create actions use the Plus icon, never a typed "+".
 - **Sidebar:** 32px items, 8px radius, 14/500. Icons 16px at 1.75 stroke, 60% opacity until hover or active. Items sit on a wash of the strong ink, so they darken a light rail and lighten a dark one on any sidebar or app background: hover 4% with strong text, active 7% with Link Blue text and icon (dark mode 6% and 11%). On a picked app background (Color or Gradient) with a transparent sidebar, the active item takes the solved strong ink and a 10% wash instead, since blue can't be guaranteed to read on an arbitrary hue. Tokens: `--nav-hover-a`, `--nav-active-a`, `--nav-active-ink`; utilities `nav-hover`, `nav-active`. Collapsed rail shows tooltips to the right and swaps group labels for 1px dividers.
-- **Saved-view tabs:** 14px text with count pills; the active tab gets a 2px strong underline and 500 weight, never blue.
+- **Saved-view tabs:** pill tabs (Segmented style) with count pills; the active tab is white with a ring and 500 weight, never blue text.
 - **Top bar:** logomark (24px Layered F app icon, `/logo.svg`) and neutral wordmark, office control, Sample data badge, global search entry with a ⌘K hint; on the right, notifications, then View as and Demo controls grouped behind a 1px divider under a muted "Demo" caption, then the avatar.
 - **Menus and popovers:** white, Pop shadow, 8px radius, 32px items with 4px radius; the selected option carries a blue check.
 - **Command palette:** 560px, 12px radius, Pop shadow, 48px input at 16px, over a strong/20 scrim.

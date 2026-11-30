@@ -265,9 +265,9 @@ export function LeadPage() {
         <div role="alertdialog" aria-label="Wrong number" className="fixed right-4 bottom-20 z-50 w-96 rounded-md bg-surface p-4 shadow-pop">
           <p className="text-base text-ink">Update the phone number or disqualify as Bad contact data.</p>
           <div className="mt-3 flex justify-end gap-2">
-            <Button size="sm" onClick={() => setDialog(null)}>Later</Button>
-            <Button size="sm" onClick={() => setDialog('edit')}>Update phone</Button>
-            <Button size="sm" onClick={() => setDialog('bad')}>Disqualify</Button>
+            <Button onClick={() => setDialog(null)}>Later</Button>
+            <Button onClick={() => setDialog('edit')}>Update phone</Button>
+            <Button onClick={() => setDialog('bad')}>Disqualify</Button>
           </div>
         </div>
       )}
