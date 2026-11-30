@@ -140,9 +140,10 @@ export function AccountPage() {
                   {tasks.length ? (
                     <ul className="flex flex-col divide-y divide-fill">
                       {[...tasks].sort((x, y) => x.dueOffset - y.dueOffset).slice(0, 6).map((t) => (
-                        <li key={t.id} className="flex items-center justify-between gap-3 py-2">
+                        <li key={t.id} className="grid grid-cols-[minmax(0,1fr)_112px_96px] items-center gap-x-6 py-2">
                           <button onClick={() => setTaskSheet(t)} className="min-w-0 truncate text-left text-base text-strong hover:text-link hover:underline">{t.title}</button>
-                          <span className="tabular shrink-0 text-sm text-muted">{userName(t.assigneeId)} · <Due tone={t.dueOffset < 0 ? 'overdue' : null}>{dateOf(t.dueOffset)}</Due></span>
+                          <span className="truncate text-sm text-muted">{userName(t.assigneeId)}</span>
+                          <Due tone={t.dueOffset < 0 ? 'overdue' : null} className="tabular justify-end text-right text-sm">{dateOf(t.dueOffset)}</Due>
                         </li>
                       ))}
                     </ul>

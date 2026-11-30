@@ -516,7 +516,7 @@ export function AccountCertificates({ account, sub }: { account: Account; sub: '
           {[...visible].sort((a, b) => lastIssued(b.id) - lastIssued(a.id)).map((h) => {
             const issued = issuedFor(h.id)
             return (
-              <li key={h.id} className="grid grid-cols-[1fr_140px_120px_100px_110px_80px_auto] items-center gap-3 py-2 text-base max-lg:grid-cols-[1fr_auto]">
+              <li key={h.id} className="grid grid-cols-[minmax(0,1fr)_136px_120px_88px_96px_80px_56px] items-center gap-x-6 py-2 text-base max-lg:grid-cols-[1fr_auto]">
                 <span className="min-w-0"><span className="block truncate font-medium text-strong">{h.name}</span><span className="block truncate text-sm text-muted">{h.city}, {h.state}</span></span>
                 <span className="text-sm max-lg:hidden">{h.type ?? 'Holder-only'}</span>
                 <span className="truncate text-sm text-label max-lg:hidden">{h.project ?? '—'}</span>
@@ -546,7 +546,7 @@ export function AccountCertificates({ account, sub }: { account: Account; sub: '
           const expiring = (c.status === 'Issued' || c.status === 'Re-issued') && c.policyIds.map((pid) => currentTerm(data.terms, pid)).find((t) => t && t.expirationOffset <= 30)
           return (
             <li key={c.id}>
-              <button onClick={() => navigate(`/certificates/${c.id}`)} className="grid w-full grid-cols-[110px_1fr_150px_120px_130px_100px] items-center gap-3 py-2 text-left text-base hover:bg-recessed max-lg:grid-cols-[1fr_auto]">
+              <button onClick={() => navigate(`/certificates/${c.id}`)} className="grid w-full grid-cols-[96px_minmax(0,1fr)_140px_120px_120px_96px] items-center gap-x-6 py-2 text-left text-base hover:bg-recessed max-lg:grid-cols-[1fr_auto]">
                 <span className="font-mono text-sm text-link max-lg:hidden">{c.id}</span>
                 <span className="truncate">{holders.find((h) => h.id === c.holderId)?.name}</span>
                 <span className="text-sm max-lg:hidden">{c.policyIds.map((p) => ABBR[data.policies.find((x) => x.id === p)?.line ?? ''] ?? '').join(' · ')}{expiring && <span className="block text-sm text-muted">Term expires {dateOf(expiring.expirationOffset)}</span>}</span>
