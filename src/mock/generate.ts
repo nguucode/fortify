@@ -557,6 +557,14 @@ export function generateDataset(seed = 20261115): Dataset {
   for (const r of serviceRequests) if (r.status === 'Done') r.doneOffset = Math.min(0, r.createdOffset + 1 + (Number(r.id.replace(/\D/g, '')) % 5))
   const inbox = enrichInbox(seed, { accounts, contacts, users, policies, terms, serviceRequests, activities, leads })
   activities.push(...inbox.activities)
+  // Avatars (no RNG so nothing else shifts): a Social media lead always brings its profile picture; others only when enrichment found one.
+  const PLATFORMS = ['Facebook', 'Instagram', 'LinkedIn']
+  for (const l of leads) {
+    if (Number(l.id.replace(/\D/g, '')) % 6 === 0) { l.source = 'Social media'; l.sourceDetail = null }
+    if (l.source === 'Social media') { l.sourceDetail ??= PLATFORMS[(Number(l.id.replace(/\D/g, '')) / 6) % 3]; l.photo = avatarPhoto(l.name, true) }
+    else l.photo = avatarPhoto(l.name)
+  }
+  for (const c of contacts) c.photo = avatarPhoto(c.name)
   // US-PIP-013: a commission schedule per carrier and line (deterministic, no RNG so nothing else shifts).
   const BASE_RATE: Partial<Record<Line, number>> = { Auto: 0.1, Home: 0.15, Umbrella: 0.15, Renters: 0.15, Condo: 0.15, Flood: 0.15, Boat: 0.12, BOP: 0.15, GL: 0.12, WC: 0.08, 'Commercial auto': 0.1, 'Commercial umbrella': 0.12 }
   const carriers = CARRIERS.map((c, i) => ({ ...c, commission: Object.fromEntries(c.lines.map((l) => [l, Math.round(((BASE_RATE[l] ?? 0.12) + ((i % 3) - 1) * 0.01) * 1000) / 1000])) }))
@@ -886,12 +894,12 @@ const PRESET_PHOTO: Record<string, string> = {
 const FEMALE = new Set(en.person!.first_name!.female)
 const MALE = new Set(en.person!.first_name!.male)
 /** Seeded coin flip per name: a portrait matching the first name, or none (colored initials).
- *  Names faker lists as both or neither (Jordan, Priya) always get initials. */
-export function avatarPhoto(name: string): string | undefined {
+ *  Names faker lists as both or neither (Jordan, Priya) always get initials. `always` skips the coin flip. */
+export function avatarPhoto(name: string, always = false): string | undefined {
   if (PRESET_PHOTO[name]) return `https://images.unsplash.com/photo-${PRESET_PHOTO[name]}?w=64&h=64&fit=crop&crop=faces`
   let h = 0
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  if (h % 2) return undefined
+  if (h % 2 && !always) return undefined
   const first = name.split(' ').find((w) => FEMALE.has(w) || MALE.has(w)) ?? ''
   const sex = FEMALE.has(first) && !MALE.has(first) ? 'women' : MALE.has(first) && !FEMALE.has(first) ? 'men' : null
   return sex ? `https://randomuser.me/api/portraits/${sex}/${(h >>> 1) % 100}.jpg` : undefined

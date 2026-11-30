@@ -16,6 +16,8 @@ export interface AccountRow {
   accountManagerName: string
   state: UsState
   contactName: string | null
+  /** Primary Contact's portrait: a Household's avatar. */
+  contactPhoto?: string
   /** Lower-cased Contact name, email, and phone for search. */
   searchText: string
   activePolicyCount: number
@@ -148,6 +150,7 @@ export function buildAccountRows(d: Dataset, today: Date = new Date()): AccountR
       accountManagerName: users.get(a.accountManagerId) ?? '',
       state: a.state,
       contactName: a.primaryContactId ? (contacts.get(a.primaryContactId)?.name ?? null) : null,
+      contactPhoto: a.primaryContactId ? contacts.get(a.primaryContactId)?.photo : undefined,
       searchText: (contactsByAccount.get(a.id) ?? []).join(' ').toLowerCase(),
       activePolicyCount: live.length,
       annualPremium: live.reduce((s, l) => s + l.premium, 0),

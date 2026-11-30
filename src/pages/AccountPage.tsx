@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import { Archive, Building2, Home, MoreHorizontal } from 'lucide-react'
+import { Archive, MoreHorizontal } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { dateOf, inDays, usd, useLookups, useMutate } from '@/app/hooks'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
@@ -11,7 +11,7 @@ import { ActivityTab, DetailsPanel, DocumentsTab, RenewalsTab, SalesTab } from '
 import { AccountCertificates } from './CertificatesPages'
 import { canSeeAccount } from '@/domain/access'
 import { KeyValue, mini, Panel, RecordHeader, TabBar, useTab } from '@/components/patterns'
-import { Button, Callout, cx, Due } from '@/components/ui/primitives'
+import { Avatar, Button, Callout, cx, Due } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
 import { AmsBadge, currentTerm } from './PoliciesPages'
@@ -77,7 +77,7 @@ export function AccountPage() {
     <div className="pb-10">
       <RecordHeader
         back={{ to: '/accounts', label: 'Accounts' }}
-        icon={a.kind === 'Household' ? Home : Building2}
+        avatar={<Avatar name={a.name} photo={a.kind === 'Household' ? data.contacts.find((c) => c.id === a.primaryContactId)?.photo : undefined} square={a.kind === 'Business'} size="lg" />}
         title={a.name}
         status={<StatusCell status={a.status} />}
         meta={
@@ -161,7 +161,9 @@ export function AccountPage() {
                   {contacts.length ? (
                     <ul className="flex flex-col gap-2 text-base">
                       {contacts.map((c) => (
-                        <li key={c.id}>
+                        <li key={c.id} className="flex gap-3">
+                          <Avatar name={c.name} photo={c.photo} size="lg" />
+                          <div className="min-w-0">
                           <Link to={`/contacts/${c.id}`} className="font-medium text-strong hover:text-link hover:underline">{c.name}</Link>
                           <span className="ml-1.5 text-sm text-muted">{c.id === a.primaryContactId ? 'Primary' : (c.relationships?.[a.id] ?? '')}</span>
                           <span className="block text-sm text-label">{c.phone} · {c.email}</span>
@@ -169,6 +171,7 @@ export function AccountPage() {
                             const o = data.accounts.find((y) => y.id === x)
                             return o && canSeeAccount(user, o) ? <Link key={x} to={`/accounts/${x}`} className="block text-sm text-muted underline hover:text-link">Also on {o.name}</Link> : null
                           })}
+                          </div>
                         </li>
                       ))}
                     </ul>

@@ -170,6 +170,8 @@ export interface Contact {
   preferredContact?: PreferredContact
   smsConsent?: { state: SmsConsent; offset: number | null; source?: string; byId?: string | null }
   street?: string | null
+  /** Portrait URL from enrichment or the social profile the Lead came from; absent shows initials. */
+  photo?: string
 }
 
 /** US-ACC-005/006: AMS-synced items insured on a Policy (read-only in Fortify). */
@@ -254,7 +256,7 @@ export interface XDate {
 // ---- Selling, retention, service, and work (P0 demo loop). Dates are day offsets from today. ----
 
 export type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Disqualified'
-export type LeadSource = 'Web form' | 'Phone' | 'Referral' | 'Trusted Choice' | 'Purchased list'
+export type LeadSource = 'Web form' | 'Phone' | 'Referral' | 'Trusted Choice' | 'Purchased list' | 'Social media'
 
 export interface Lead {
   id: string
@@ -291,6 +293,8 @@ export interface Lead {
   mergedIntoId?: string | null
   disqualifiedById?: string
   disqualifyNote?: string | null
+  /** Portrait URL, e.g. the profile picture of a Social media lead. */
+  photo?: string
 }
 
 export type OpportunityType = 'New business' | 'Cross-sell' | 'Remarket'

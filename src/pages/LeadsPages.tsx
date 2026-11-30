@@ -3,14 +3,14 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import * as Dialog from '@radix-ui/react-dialog'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
-import { Building2, MoreHorizontal, Home, Plus, UserPlus } from 'lucide-react'
+import { MoreHorizontal, Plus, UserPlus } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { ago, dateOf, inDays, useLookups, useMutate } from '@/app/hooks'
 import { canSeeAccount, canWorkLead, scopeOf } from '@/domain/access'
 import { findMatches, type Match } from '@/domain/rules'
 import type { Lead, User } from '@/domain/types'
 import { AttentionCallout, Confirm, DataTable, Gate, KeyValue, PageTitle, Panel, PrimaryCell, RecordHeader, ViewTabs, useView, type Column } from '@/components/patterns'
-import { Button, Callout, cx, Due, SearchField, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, Callout, cx, Due, SearchField, Tip } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
 import { StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
@@ -52,7 +52,7 @@ export function LeadsPage() {
   const unassigned = scoped.filter(inView.Unassigned)
 
   const cols: Column<Lead>[] = [
-    { key: 'name', label: 'Name', sort: (a, b) => a.name.localeCompare(b.name), render: (l) => <PrimaryCell icon={l.kind === 'Household' ? Home : Building2} iconLabel={l.kind === 'Household' ? 'Personal' : 'Commercial'} name={l.name} to={`/leads/${l.id}`} token={l.businessName} /> },
+    { key: 'name', label: 'Name', sort: (a, b) => a.name.localeCompare(b.name), render: (l) => <PrimaryCell avatar={<Avatar name={l.name} photo={l.photo} />} name={l.name} to={`/leads/${l.id}`} token={l.businessName} /> },
     { key: 'status', label: 'Status', width: 120, render: (l) => <StatusCell status={l.status} reason={l.disqualifyReason ?? undefined} /> },
     { key: 'source', label: 'Source', width: 120, render: (l) => l.source },
     { key: 'lines', label: 'Lines of interest', width: 140, render: (l) => l.linesOfInterest.join(', ') },
@@ -159,13 +159,13 @@ export function LeadPage() {
     <div className="pb-10">
       <RecordHeader
         back={{ to: '/leads', label: 'Leads' }}
-        icon={lead.kind === 'Household' ? Home : Building2}
+        avatar={<Avatar name={lead.name} photo={lead.photo} size="lg" />}
         title={lead.name}
         status={<StatusCell status={lead.status} />}
         meta={
           <>
             <span className="font-mono text-sm">{leadCode(lead.id)}</span>
-            <span>{lead.source}</span>
+            <span>{lead.sourceDetail && lead.source === 'Social media' ? `${lead.source} · ${lead.sourceDetail}` : lead.source}</span>
             <span>Received {dateOf(lead.createdOffset)} ({ago(lead.createdOffset)})</span>
             <span>Assigned to {userName(lead.assigneeId)}</span>
           </>
