@@ -20,6 +20,8 @@ import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeli
 import { AccessDenied, NotFound } from './SystemPages'
 
 const OPEN_STAGES: OpportunityStage[] = ['New', 'Contacted', 'Gathering info', 'Quoting', 'Proposed']
+// Board column hues, one per stage; kept clear of the status hues (red 25, orange 60-75, green 145).
+const STAGE_HUE = [220, 260, 295, 330, 190]
 export const oppCode = (id: string) => `OPP-${2000 + Number(id.replace(/\D/g, ''))}`
 
 /** US-PIP-001: board by stage, scoped to the user's Accounts; moves go through checkStageMove. */
@@ -77,10 +79,10 @@ export function PipelinePage() {
       <div className="mt-4"><PipelineNudges opps={opps} /></div>
       <ListToolbar className="mt-4" end={create}>{toggle}</ListToolbar>
       <div className="mt-3 grid grid-cols-5 gap-3 overflow-x-auto max-lg:min-w-[1000px]">
-        {OPEN_STAGES.map((stage) => {
+        {OPEN_STAGES.map((stage, i) => {
           const col = open.filter((o) => o.stage === stage).sort((a, b) => a.targetCloseOffset - b.targetCloseOffset)
           return (
-            <BoardColumn key={stage} title={stage} count={col.length} figure={usd(col.reduce((s, o) => s + o.estimatedPremium, 0))}>
+            <BoardColumn key={stage} title={stage} hue={STAGE_HUE[i]} count={col.length} figure={usd(col.reduce((s, o) => s + o.estimatedPremium, 0))}>
                 {col.slice(0, BOARD_CAP).map((o) => (
                   <li key={o.id}>
                     <button onClick={() => navigate(`/pipeline/${o.id}`)} className={cx(boardCard, 'w-full')}>
