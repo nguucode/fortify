@@ -372,7 +372,7 @@ export function ManageContactsSheet({ account, onClose }: { account: Account; on
           const primary = account.primaryContactId === c.id
           const solo = others.length === 0
           return (
-            <li key={c.id} className="flex items-start gap-3 py-2.5">
+            <li key={c.id} className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-base font-medium text-strong">
                   {c.name}

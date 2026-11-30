@@ -81,9 +81,9 @@ export function NotificationsButton() {
                             setOpen(false)
                             navigate(n.to)
                           }}
-                          className="flex w-full gap-3 border-b border-fill px-3 py-2.5 text-left hover:bg-recessed"
+                          className="flex w-full items-center gap-3 border-b border-fill px-3 py-2.5 text-left hover:bg-recessed"
                         >
-                          <Icon aria-hidden className={cx('mt-0.5 size-4 shrink-0', n.kind === 'task-overdue' || n.kind === 'renewal-at-risk' ? 'text-warning-text' : 'text-muted')} strokeWidth={1.75} />
+                          <Icon aria-hidden className={cx('size-4 shrink-0', n.kind === 'task-overdue' || n.kind === 'renewal-at-risk' ? 'text-warning-text' : 'text-muted')} strokeWidth={1.75} />
                           <span className="min-w-0 flex-1">
                             <span className={cx('block truncate text-base', isRead ? 'text-ink' : 'font-semibold text-strong')}>{n.title}</span>
                             <span className="block truncate text-sm text-muted">{n.body}</span>
