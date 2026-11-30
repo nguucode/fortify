@@ -18,7 +18,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
           size === 'md' ? 'h-9 px-3 text-base' : 'h-8 px-2.5 text-sm',
           variant === 'primary' && 'solid [--solid:var(--color-primary)]',
           // Pressed toggles (aria-pressed) and triggers whose menu/popover is open (Radix data-state=open) read as recessed with strong text.
-          variant === 'secondary' && 'bg-surface text-ink shadow-ring hover:bg-recessed aria-pressed:bg-recessed aria-pressed:text-strong aria-pressed:shadow-control data-[state=open]:bg-recessed data-[state=open]:text-strong data-[state=open]:shadow-control',
+          variant === 'secondary' && 'bg-field text-ink shadow-ring hover:bg-field-hover aria-pressed:bg-field-hover aria-pressed:text-strong aria-pressed:shadow-control data-[state=open]:bg-field-hover data-[state=open]:text-strong data-[state=open]:shadow-control',
           variant === 'ghost' && 'text-label hover:bg-recessed hover:text-strong data-[state=open]:bg-recessed data-[state=open]:text-strong',
           variant === 'danger' && 'solid [--solid:var(--color-danger)]',
           className,

@@ -89,7 +89,7 @@ export function ProductOverview() {
       <Title title="Product" description="Information architecture and user-story backlog, rendered from spec/." />
       <div className="grid grid-cols-6 gap-3 max-lg:grid-cols-3">
         {stats.map(([k, v, to]) => (
-          <Link key={k} to={to} className="rounded-md bg-surface p-3 shadow-ring hover:bg-recessed">
+          <Link key={k} to={to} className="rounded-md bg-field p-3 shadow-ring hover:bg-field-hover">
             <span className="block text-sm text-label">{k}</span>
             <span className="tabular mt-1 block text-metric font-semibold text-strong">{v}</span>
           </Link>
@@ -123,7 +123,7 @@ export function ProductOverview() {
       </div>
       <div className="mt-6 grid grid-cols-4 gap-3 max-lg:grid-cols-2">
         {[['Sitemap', 'Routes, navigation, and story coverage', '/product/sitemap'], ['Object model', 'Objects, lifecycles, timing, business rules', '/product/object-model'], ['Roles & permissions', 'Scopes and the permission matrix', '/product/roles'], ['Glossary', 'The canonical vocabulary', '/product/glossary']].map(([t, d, to]) => (
-          <Link key={to} to={to} className="rounded-md bg-surface p-4 shadow-ring hover:bg-recessed">
+          <Link key={to} to={to} className="rounded-md bg-field p-4 shadow-ring hover:bg-field-hover">
             <p className="text-base font-medium text-strong">{t}</p>
             <p className="mt-0.5 text-sm text-muted">{d}</p>
           </Link>
@@ -482,7 +482,7 @@ export function ProductStoryMap() {
                   <div key={c} className="min-h-16 rounded-md bg-recessed p-1.5">
                     {cell.length > 0 ? <p className="tabular px-1 pb-1 text-xs text-label">{cell.length} · {sessions(cell)} sessions</p> : <p className="px-1 text-sm text-muted">—</p>}
                     {cell.map((s) => (
-                      <Link key={s.id} to={`/product/stories/${s.id}`} className="mb-1 block rounded-md bg-surface px-2 py-1.5 text-sm shadow-ring hover:bg-recessed">
+                      <Link key={s.id} to={`/product/stories/${s.id}`} className="mb-1 block rounded-md bg-field px-2 py-1.5 text-sm shadow-ring hover:bg-field-hover">
                         <span className="flex items-center justify-between gap-1">
                           <span className="font-mono text-xs text-label">{s.id.slice(3)}</span>
                           <StatusCell status={s.status} />
