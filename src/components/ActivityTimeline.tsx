@@ -176,7 +176,7 @@ function Entry({ a }: { a: Activity }) {
   const why = a.createdById !== user.id ? 'Only the author can edit a note.' : !fresh ? 'Notes can be edited for 24 hours after they’re logged.' : null
   const stamp = (iso: string) => new Date(iso).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' })
   return (
-    <li id={a.id} className="flex scroll-mt-40 gap-3 border-b border-fill py-2.5 last:border-0">
+    <li id={a.id} className={`flex scroll-mt-40 gap-3 border-b border-fill py-2.5 last:border-0 ${editing ? 'items-start' : 'items-center'}`}>
       <TypeIcon type={a.type} />
       <div className="min-w-0 flex-1">
         <p className={`text-base ${a.type === 'system' ? 'text-label' : 'text-ink'}`}>{withMentions(a.subject, a.mentions, userName)}</p>

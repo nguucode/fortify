@@ -274,8 +274,9 @@ export function Callout({ tone, children, action, icon, bleed, role, className }
 /** A date or deadline coloured by `dueTone`: soon is warning, overdue is danger; both add a clock. */
 export function Due({ tone, children, icon = true, className }: { tone: DueTone; children: ReactNode; icon?: boolean; className?: string }) {
   return (
-    <span className={cx('tabular inline-flex items-center gap-1 whitespace-nowrap', tone === 'overdue' && 'font-medium text-danger-text', tone === 'soon' && 'font-medium text-warning-text', className)}>
-      {tone && icon && <Clock aria-hidden className="size-3.5 shrink-0" />}
+    <span className={cx('tabular whitespace-nowrap', tone === 'overdue' && 'font-medium text-danger-text', tone === 'soon' && 'font-medium text-warning-text', className)}>
+      {/* Inline, not flex: a flex box takes its baseline from the icon and lifts the label off the line. */}
+      {tone && icon && <Clock aria-hidden className="mr-1 inline size-3.5 align-[-2px]" />}
       {children}
     </span>
   )

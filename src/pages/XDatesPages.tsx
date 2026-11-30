@@ -10,7 +10,7 @@ import type { Account, InterestLevel, Line, XDate } from '@/domain/types'
 import { Confirm, DataTable, Field, Gate, inputCls, KeyValue, PageTitle, Sheet, SheetCancel, ViewTabs, useView, type Column, type FilterDef } from '@/components/patterns'
 import { Button, Callout, cx, Due, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
-import { INTEREST_TONE, StatusCell } from '@/components/ui/status'
+import { INTEREST_TONE, StageCell, StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 
 const PL: Line[] = ['Auto', 'Home', 'Umbrella', 'Renters', 'Condo', 'Flood', 'Boat']
@@ -69,7 +69,7 @@ export function XDatesPage() {
     },
     { key: 'status', label: 'Interest', width: 100, render: (x) => <StatusCell status={x.interestLevel} tone={INTEREST_TONE[x.interestLevel]} />, csv: (x) => x.interestLevel },
     { key: 'producer', label: 'Producer', width: 150, render: (x) => userName(scoped.get(x.accountId)!.producerId) },
-    { key: 'opp', label: 'Opportunity', width: 140, render: (x) => { const o = opp(x); return o ? <Link to={`/pipeline/${o.id}`} className="text-link hover:underline"><StatusCell status={o.stage} /></Link> : <span className="text-muted">—</span> }, csv: (x) => opp(x)?.stage ?? '' },
+    { key: 'opp', label: 'Opportunity', width: 140, render: (x) => { const o = opp(x); return o ? <Link to={`/pipeline/${o.id}`} className="text-link hover:underline"><StageCell stage={o.stage} /></Link> : <span className="text-muted">—</span> }, csv: (x) => opp(x)?.stage ?? '' },
   ]
   const counts = Object.fromEntries(VIEWS.map((v) => [v, all.filter(inView[v]).length]))
   return (

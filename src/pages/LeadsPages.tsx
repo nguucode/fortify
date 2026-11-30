@@ -73,16 +73,17 @@ export function LeadsPage() {
       width: 170,
       render: (l) => {
         const a = [...l.attempts].sort((x, y) => y.offset - x.offset)[0]
-        return (
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate">{a ? `${a.channel} · ${a.outcome}` : <span className="text-muted">—</span>}</span>
-            {l.followUpOffset != null && (l.status === 'New' || l.status === 'Contacted') && (
-              <Due tone={dueTone(l.followUpOffset, 0)} className={cx('text-sm', dueTone(l.followUpOffset, 0) === null && 'text-muted')}>Follow up {dateOf(l.followUpOffset).slice(0, 5)}</Due>
-            )}
-          </span>
-        )
+        return a ? `${a.channel} · ${a.outcome}` : <span className="text-muted">—</span>
       },
       csv: (l) => { const a = [...l.attempts].sort((x, y) => y.offset - x.offset)[0]; return a ? `${a.channel} · ${a.outcome}` : '' },
+    },
+    {
+      key: 'followup',
+      label: 'Follow up',
+      width: 110,
+      sort: (a, b) => (a.followUpOffset ?? Infinity) - (b.followUpOffset ?? Infinity),
+      render: (l) => (l.followUpOffset != null && (l.status === 'New' || l.status === 'Contacted') ? <Due tone={dueTone(l.followUpOffset, 0)}>{dateOf(l.followUpOffset)}</Due> : <span className="text-muted">—</span>),
+      csv: (l) => (l.followUpOffset != null ? dateOf(l.followUpOffset) : ''),
     },
   ]
 
@@ -119,7 +120,7 @@ export function LeadsPage() {
         meta={<>Showing {rows.length} {view.toLowerCase()} leads</>}
         rows={rows}
         columns={cols}
-        minWidth={1100}
+        minWidth={1320}
         pageSize={50}
         listId="leads"
         exportName="leads"

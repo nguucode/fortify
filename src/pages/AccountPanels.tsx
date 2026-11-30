@@ -4,7 +4,7 @@ import { AlertTriangle, FileText, Plus, Upload } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { dateOf, usd, useLookups, useMutate } from '@/app/hooks'
 import type { Account, AccountDocument, Activity, DocumentType, InsuredItem, Opportunity, Task, XDate } from '@/domain/types'
-import { StatusCell } from '@/components/ui/status'
+import { StageCell, StatusCell } from '@/components/ui/status'
 import { XDateDrawer } from './XDatesPages'
 import { useRisk } from './RenewalsPages'
 import { renewalWindowDays } from '@/domain/rules'
@@ -163,8 +163,8 @@ export function ActivityTab({ account, onTask }: { account: Account; onTask: (t:
         {tasks.length ? (
           <ul className="flex flex-col divide-y divide-fill">
             {tasks.slice(0, 5).map((t) => (
-              <li key={t.id} className="flex items-center gap-3 py-2">
-                <input type="checkbox" aria-label={`Complete ${t.title}`} disabled={readOnly} onChange={() => complete(t)} className="size-4 accent-primary" />
+              <li key={t.id} className="flex items-baseline gap-3 py-2">
+                <input type="checkbox" aria-label={`Complete ${t.title}`} disabled={readOnly} onChange={() => complete(t)} className="size-4 self-center accent-primary" />
                 <button onClick={() => onTask(t)} className="min-w-0 flex-1 truncate text-left text-base text-strong hover:text-link hover:underline">{t.title}</button>
                 <span className="tabular shrink-0 text-sm text-muted">{userName(t.assigneeId)} · <Due tone={t.dueOffset < 0 ? 'overdue' : null}>{t.dueOffset < 0 ? `Overdue ${-t.dueOffset}d` : dateOf(t.dueOffset)}</Due></span>
               </li>
@@ -304,7 +304,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
                 <tr key={o.id} className="border-b border-fill">
                   <td className={cx(td, 'max-w-0 truncate')}><Link to={`/pipeline/${o.id}`} className="font-medium text-strong hover:text-link hover:underline">{oppName(o)}</Link></td>
                   <td className={td}>{o.type}</td>
-                  <td className={td}><StatusCell status={o.stage} /></td>
+                  <td className={td}><StageCell stage={o.stage} /></td>
                   <td className={td}>{o.lines.join(', ')}</td>
                   <td className={cx(td, 'text-right')}>{usd(o.estimatedPremium)}</td>
                   <td className={td}><Due tone={o.targetCloseOffset < 0 ? 'overdue' : null}>{dateOf(o.targetCloseOffset)}</Due></td>
@@ -323,7 +323,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
                 {closed.map((o) => (
                   <li key={o.id} className="flex items-center gap-3 py-2 text-base">
                     <Link to={`/pipeline/${o.id}`} className="min-w-0 flex-1 truncate text-strong hover:text-link hover:underline">{oppName(o)}</Link>
-                    <StatusCell status={o.stage} reason={o.lostReason ?? undefined} />
+                    <StageCell stage={o.stage} reason={o.lostReason ?? undefined} />
                     <span className="tabular w-24 text-right text-sm text-label">{o.closedOffset != null ? dateOf(o.closedOffset) : ''}</span>
                     <span className="tabular w-24 text-right text-sm">{o.stage === 'Won' ? usd(bound(o)) : ''}</span>
                   </li>
