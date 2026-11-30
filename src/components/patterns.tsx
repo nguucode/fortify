@@ -262,7 +262,7 @@ export function DisplayMenu({ columns, prefs, onChange }: { columns: { key: stri
  * US-FND-019: with `listId` it gets Display options (column visibility, Compact rows; saved per list) and Export;
  * with `bulkActions` rows get checkboxes, a selection bar, and "Select all N".
  */
-export function DataTable<T extends { id: string }>({ rows, columns: allColumns, onRowClick, empty, minWidth, listId, exportName, bulkActions, bulkMax, toolbar, filters, extraChips, onClearFilters, actions, meta, className, search, pageSize }: { rows: T[]; columns: Column<T>[]; onRowClick?: (r: T) => void; empty?: ReactNode; minWidth?: number; listId?: string; exportName?: string; bulkActions?: BulkAction[]; bulkMax?: { n: number; message: string }; /** Left side of the list toolbar: search and view controls. */ toolbar?: ReactNode; /** URL-bound filters: a Filters menu in the toolbar and applied chips under it. */ filters?: FilterDef[]; /** Applied filters that are not in the Filters menu (a nudge from a callout), shown as chips; removing one clears its URL param. */ extraChips?: { k: string; label: string }[]; /** Also reset these params on Clear all (mutate `next`). */ onClearFilters?: (next: URLSearchParams) => void; /** Right side of the toolbar: secondary actions, then the one primary action. */ actions?: ReactNode; /** The meta line under the toolbar ("Showing 23 of 23 …"). */ meta?: ReactNode; className?: string; /** A search box in the toolbar bound to ?q, for lists whose page does no searching of its own. */ search?: { label: string; placeholder: string; match: (row: T, q: string) => boolean }; /** Paginate with the shared footer (?page, ?size). */ pageSize?: number }) {
+export function DataTable<T extends { id: string }>({ rows, columns: allColumns, onRowClick, empty, minWidth, listId, exportName, bulkActions, bulkMax, toolbar, filters, extraChips, onClearFilters, actions, meta, metaEnd, className, search, pageSize }: { rows: T[]; columns: Column<T>[]; onRowClick?: (r: T) => void; empty?: ReactNode; minWidth?: number; listId?: string; exportName?: string; bulkActions?: BulkAction[]; bulkMax?: { n: number; message: string }; /** Left side of the list toolbar: search and view controls. */ toolbar?: ReactNode; /** URL-bound filters: a Filters menu in the toolbar and applied chips under it. */ filters?: FilterDef[]; /** Applied filters that are not in the Filters menu (a nudge from a callout), shown as chips; removing one clears its URL param. */ extraChips?: { k: string; label: string }[]; /** Also reset these params on Clear all (mutate `next`). */ onClearFilters?: (next: URLSearchParams) => void; /** Right side of the toolbar: secondary actions, then the one primary action. */ actions?: ReactNode; /** The meta line under the toolbar ("Showing 23 of 23 …"). */ meta?: ReactNode; /** Right end of the meta line: list-level status such as sync freshness, never actions. */ metaEnd?: ReactNode; className?: string; /** A search box in the toolbar bound to ?q, for lists whose page does no searching of its own. */ search?: { label: string; placeholder: string; match: (row: T, q: string) => boolean }; /** Paginate with the shared footer (?page, ?size). */ pageSize?: number }) {
   const [params, setParams] = useSearchParams()
   const [prefs, savePrefs] = useTablePrefs(listId)
   const q = search ? (params.get('q') ?? '').trim().toLowerCase() : ''
@@ -307,6 +307,13 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
     downloadCsv(exportName ?? listId ?? 'export', columns.map((c) => c.label), sorted.map((r) => columns.map((c) => value(c, r))))
   }
   const rowH = prefs.compact ? 'h-8' : 'h-10'
+  const hasMeta = meta != null || metaEnd != null
+  const metaLine = hasMeta && (
+    <div className="mt-3 flex items-center justify-between gap-4 text-sm text-muted">
+      <p className="tabular" aria-live="polite">{meta}</p>
+      {metaEnd}
+    </div>
+  )
   if (mobile) {
     // US-FND-011: below 768px rows stack: primary column, status, and one key value; 56px, still open on tap.
     const [primary, ...rest] = columns
@@ -316,8 +323,8 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
       <div className={className}>
         {(toolbar || search || !!filters?.length) && <ListToolbar>{searchBox}{toolbar}{!!filters?.length && <FilterMenu filters={filters} />}</ListToolbar>}
         {(filters || extraChips) && <FilterChips filters={filters ?? []} extra={extraChips} onClearAll={onClearFilters} className="mt-3" />}
-        {meta != null && <p className="tabular mt-3 text-sm text-muted" aria-live="polite">{meta}</p>}
-        <ul className={cx('divide-y divide-fill overflow-hidden rounded-md bg-surface shadow-ring', (!!toolbar || !!search || !!filters?.length || meta != null) && 'mt-2')}>
+        {metaLine}
+        <ul className={cx('divide-y divide-fill overflow-hidden rounded-md bg-surface shadow-ring', (!!toolbar || !!search || !!filters?.length || hasMeta) && 'mt-2')}>
           {shown.map((r) => (
             <li key={r.id}>
               <div
@@ -369,8 +376,8 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
           {bulkMax && sel.length > bulkMax.n && <span className="text-sm text-warning-text">{bulkMax.message}</span>}
         </SelectionBar>
       )}
-      {meta != null && <p className="tabular mt-3 text-sm text-muted" aria-live="polite">{meta}</p>}
-      <div className={cx('overflow-x-auto bg-surface shadow-ring', footer ? 'rounded-t-md' : 'rounded-md', meta != null ? 'mt-2' : hasToolbar && 'mt-3')}>
+      {metaLine}
+      <div className={cx('overflow-x-auto bg-surface shadow-ring', footer ? 'rounded-t-md' : 'rounded-md', hasMeta ? 'mt-2' : hasToolbar && 'mt-3')}>
         <table className="w-full table-fixed border-collapse text-left" style={{ minWidth: tableMin }}>
           <colgroup>
             {bulkActions && <col style={{ width: 40 }} />}
