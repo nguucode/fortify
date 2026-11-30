@@ -130,18 +130,18 @@ export const inputCls = cx(controlCls(), 'w-full')
 /** Record page header (US-FND-013): back link, title, meta, status, actions. Sticky under the top bar. */
 export function RecordHeader({ back, icon: Icon, avatar, title, meta, status, actions }: { back: { to: string; label: string }; icon?: LucideIcon; /** Replaces the icon for people and organisations (an <Avatar size="lg">). */ avatar?: ReactNode; title: ReactNode; meta?: ReactNode; status?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-(--chrome-content-solid) px-8 pt-4 pb-4 max-sm:px-4">
+    <header className="sticky top-0 z-20 border-b border-line bg-(--chrome-content-solid) px-8 pt-6 pb-6 max-sm:px-4">
       <Link to={back.to} className="text-sm text-label hover:text-link hover:underline">
         ← {back.label}
       </Link>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="flex items-start gap-2 text-title font-semibold text-strong">
             {avatar ?? (Icon && <Icon aria-hidden className="mt-[3px] size-6 shrink-0 text-muted" strokeWidth={1.75} />)}
             <span className="min-w-0 sm:truncate">{title}</span>
           </h1>
           {(meta || status) && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-label">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-label">
               {status}
               {meta}
             </div>
