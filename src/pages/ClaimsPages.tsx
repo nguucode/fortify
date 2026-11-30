@@ -324,14 +324,14 @@ function ClaimFollowUps({ claims }: { claims: Claim[] }) {
   const hits = claims.map((c) => ({ c, fu: followUps(c, data, new Date()) })).filter((x) => x.fu.length)
   const canTask = user.role !== 'admin'
   return (
-    <AttentionCallout title={`${hits.length} claim${hits.length === 1 ? ' needs' : 's need'} follow-up`} badge={false} storageKey="fortify.claims.followup.collapsed" max={0} items={hits.map(({ c }) => ({ key: c.id, title: '' }))}>
+    <AttentionCallout title={`${hits.length} claim${hits.length === 1 ? ' needs' : 's need'} follow-up`} storageKey="fortify.claims.followup.collapsed" max={0} items={hits.map(({ c }) => ({ key: c.id, title: '' }))}>
       {hits.slice(0, 8).map(({ c, fu }) => (
-        <li key={c.id} className="flex flex-wrap items-center gap-2 text-sm">
-          <Link to={`/claims/${c.id}`} className="font-medium text-link underline">{c.id}</Link><span>· {fu[0].text}</span>
-          {canTask && !data.tasks.some((t) => t.status === 'Open' && t.linked?.kind === 'claim' && t.linked.id === c.id) && <button onClick={() => create(c)} className="text-link underline">Create follow-up task</button>}
+        <li key={c.id} className="text-ink">
+          <Link to={`/claims/${c.id}`} className="font-medium text-link underline">{c.id}</Link> · {fu[0].text}
+          {canTask && !data.tasks.some((t) => t.status === 'Open' && t.linked?.kind === 'claim' && t.linked.id === c.id) && <button onClick={() => create(c)} className="ml-2 text-link underline">Create follow-up task</button>}
         </li>
       ))}
-      {hits.length > 8 && <li className="text-sm text-label">and {hits.length - 8} more</li>}
+      {hits.length > 8 && <li className="list-none text-sm text-label">and {hits.length - 8} more</li>}
     </AttentionCallout>
   )
 }

@@ -91,7 +91,7 @@ export function LeadsPage() {
       <PageTitle title="Leads" description="Inbound inquiries waiting to be contacted and qualified." />
       {user.role !== 'producer' && unassigned.length > 0 && (
         <div className="mt-4">
-          <AttentionCallout storageKey="fortify.leads.unassigned" badge={false} max={3} title={`${unassigned.length} new leads are unassigned`} items={unassigned.map((l) => ({ key: l.id, title: l.name, detail: `${l.source} · ${ago(l.createdOffset)}`, to: `/leads/${l.id}` }))} />
+          <AttentionCallout storageKey="fortify.leads.unassigned" max={3} title={`${unassigned.length} new leads are unassigned`} items={unassigned.map((l) => ({ key: l.id, title: l.name, detail: `${l.source} · ${ago(l.createdOffset)}`, to: `/leads/${l.id}` }))} />
         </div>
       )}
       <ViewTabs views={VIEWS} counts={counts} />
