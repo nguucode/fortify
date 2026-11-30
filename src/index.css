@@ -123,6 +123,7 @@
   /* Dark mode (ThemeMenu): same token names, inverted neutral ramp. */
   html[data-theme='dark'] {
     color-scheme: dark;
+    --hue-text-l: 78%;
     --link-l: 76%;
     --sel-l: 36%;
     --sel-c: 0.08;

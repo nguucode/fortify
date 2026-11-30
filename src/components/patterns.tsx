@@ -730,12 +730,12 @@ export function PrimaryCell({ icon: Icon, iconLabel, avatar, name, to, token, mo
 
 /** Boards (Pipeline, Service) show at most this many cards per column. */
 export const BOARD_CAP = 50
-/** A board column: recessed well, status dot + 14/600 title in its tone (TONE) with a count pill and optional muted figure, then cards. */
-export function BoardColumn({ title, count, figure, children, footer }: { title: string; count: number; figure?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+/** A board column: recessed well, status dot + 14/600 title in its tone (TONE) or its own hue with a count pill and optional muted figure, then cards. */
+export function BoardColumn({ title, count, figure, hue, children, footer }: { title: string; count: number; figure?: ReactNode; /** An oklch hue that marks the column on its own (pipeline stages), in place of the status tone. */ hue?: number; children: ReactNode; footer?: ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col rounded-md bg-recessed p-2">
-      <h2 className={cx('flex items-center gap-2 px-3 pb-2 text-base font-semibold', TONE_TEXT[TONE[title] ?? 'neutral'])}>
-        <span aria-hidden className={cx('-mr-0.5 size-2 shrink-0 rounded-full', TONE_DOT[TONE[title] ?? 'neutral'])} />
+      <h2 className={cx('flex items-center gap-2 px-3 pb-2 text-base font-semibold', hue == null && TONE_TEXT[TONE[title] ?? 'neutral'])} style={hue == null ? undefined : { color: `oklch(var(--hue-text-l, 45%) 0.15 ${hue})` }}>
+        <span aria-hidden className={cx('-mr-0.5 size-2 shrink-0 rounded-full', hue == null && TONE_DOT[TONE[title] ?? 'neutral'])} style={hue == null ? undefined : { background: `oklch(65% 0.17 ${hue})` }} />
         {title}
         <CountPill n={count} />
         {figure && <span className="tabular ml-auto text-sm font-normal text-label">{figure}</span>}
