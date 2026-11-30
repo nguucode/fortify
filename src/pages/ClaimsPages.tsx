@@ -10,7 +10,7 @@ import type { Claim, ClaimStatus } from '@/domain/types'
 import { Confirm, DataTable, Field, inputCls, KeyValue, PageTitle, Panel, RecordHeader, PrimaryCell, ViewTabs, useView, AttentionCallout, type Column, type FilterDef } from '@/components/patterns'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
-import { Button, cx, Due, Tip } from '@/components/ui/primitives'
+import { Button, cx, Due, Tip, Select } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
@@ -222,7 +222,7 @@ function SubmitDialog({ claim: c, carrier, onClose }: { claim: Claim; carrier: s
       <pre tabIndex={0} className="max-h-56 overflow-auto rounded-md bg-recessed p-3 font-sans text-sm whitespace-pre-wrap text-ink">{summary}</pre>
       <Button onClick={() => navigator.clipboard?.writeText(summary).then(() => toast('Copied.', 'success'))}>Copy details</Button>
       <Field label="Submitted via">
-        <select className={inputCls} value={via} onChange={(e) => setVia(e.target.value as typeof via)}><option>Carrier portal</option><option>Email to carrier claims</option><option>Phone</option></select>
+        <Select className="w-full" value={via} onChange={(e) => setVia(e.target.value as typeof via)}><option>Carrier portal</option><option>Email to carrier claims</option><option>Phone</option></Select>
       </Field>
     </Confirm>
   )
@@ -255,7 +255,7 @@ function NumberDialog({ claim: c, onClose, onDone }: { claim: Claim; onClose: ()
       {dup && <p className="text-sm font-medium text-warning-text">{num} is already on {dup.id}. Check the number.</p>}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Adjuster name"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Type"><select className={inputCls} value={type} onChange={(e) => setType(e.target.value as typeof type)}><option>Carrier staff</option><option>Independent</option></select></Field>
+        <Field label="Type"><Select className="w-full" value={type} onChange={(e) => setType(e.target.value as typeof type)}><option>Carrier staff</option><option>Independent</option></Select></Field>
         <Field label="Phone"><input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
         <Field label="Email"><input className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
       </div>
@@ -286,7 +286,7 @@ function CloseDialog({ claim: c, onClose, onDone }: { claim: Claim; onClose: () 
       }}
     >
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Outcome"><select className={inputCls} value={outcome} onChange={(e) => setOutcome(e.target.value as typeof outcome)}><option>Paid</option><option>Denied</option><option>Withdrawn</option></select></Field>
+        <Field label="Outcome"><Select className="w-full" value={outcome} onChange={(e) => setOutcome(e.target.value as typeof outcome)}><option>Paid</option><option>Denied</option><option>Withdrawn</option></Select></Field>
         <Field label="Closed on"><input type="date" className={inputCls} value={closed} onChange={(e) => setClosed(e.target.value)} /></Field>
       </div>
       {outcome === 'Paid' && <Field label="Amount paid (as reported by the carrier)"><input inputMode="decimal" className={inputCls} value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></Field>}

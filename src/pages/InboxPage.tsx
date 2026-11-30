@@ -485,10 +485,10 @@ function LinkPicker({ c, primary, label = 'Link to Account' }: { c: Conversation
             <div className="flex flex-col gap-3">
               <p className="text-base">Link to <span className="font-medium">{a.name}</span> <button className="ml-1 text-sm text-link underline" onClick={() => setAccountId(null)}>Change</button></p>
               <Field label="Contact">
-                <select className={inputCls} value={contactId} onChange={(e) => setContactId(e.target.value)}>
+                <Select className="w-full" value={contactId} onChange={(e) => setContactId(e.target.value)}>
                   {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   <option value="new">Add as new Contact</option>
-                </select>
+                </Select>
               </Field>
               {contactId === 'new' ? (
                 <div className="grid grid-cols-2 gap-2">
@@ -785,10 +785,10 @@ function NewEmailSheet({ onClose, onSent }: { onClose: () => void; onSent: (id: 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()} title="New email" footer={<SheetCancel />}>
       <Field label="About Contact (optional)" hint="Fills merge fields and logs the email to their Account.">
-        <select className={inputCls} value={contactId} onChange={(e) => setContactId(e.target.value)}>
+        <Select className="w-full" value={contactId} onChange={(e) => setContactId(e.target.value)}>
           <option value="">No Contact</option>
           {mine.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        </Select>
       </Field>
       <div className="mt-3">
         <EmailComposer key={contactId} accountId={accountId} contactId={contactId || null} initial={{ to: contact?.email ? [contact.email] : [], cc: [], subject: '', body: `\n\n${user.name}\nFortify Insurance`, attachments: [] }} onClose={onClose} onSent={onSent} />
@@ -844,7 +844,7 @@ function SmsComposer({ c }: { c: Conversation }) {
         <Button variant="primary" className="ml-auto" disabled={busy || !text.trim()} onClick={() => send()}>{busy ? 'Sending…' : 'Send'}</Button>
       </div>
       <Confirm open={askConsent} onOpenChange={setAskConsent} title="Record SMS consent" body={`${who} agreed to receive texts.`} confirmLabel="Record and send" onConfirm={async () => { await mutate((s) => s.recordSmsConsent(contact!.id, 'Opted in', source, user.id)); setAskConsent(false); await send(true) }}>
-        <Field label="Source"><select className={inputCls} value={source} onChange={(e) => setSource(e.target.value)}><option>Verbal</option><option>Written</option><option>Web form</option></select></Field>
+        <Field label="Source"><Select className="w-full" value={source} onChange={(e) => setSource(e.target.value)}><option>Verbal</option><option>Written</option><option>Web form</option></Select></Field>
       </Confirm>
       <Confirm open={!!late} onOpenChange={(o) => !o && setLate(null)} title="Outside texting hours" body={`It's ${late} for ${who}. Send anyway?`} confirmLabel="Send anyway" onConfirm={async () => { setLate(null); await send(true, true) }} />
     </div>
@@ -931,14 +931,14 @@ function LogCallSheet({ onClose, preset }: { onClose: () => void; preset?: { acc
         )}
         {accounts.length === 1 && <Field label="Account"><input readOnly className={cx(inputCls, 'bg-recessed')} value={accounts[0].name} /></Field>}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Direction"><select className={inputCls} value={direction} onChange={(e) => setDirection(e.target.value as 'Inbound')}><option>Outbound</option><option>Inbound</option></select></Field>
-          <Field label="Outcome"><select className={inputCls} value={outcome} onChange={(e) => setOutcome(e.target.value as CallOutcome)}>{['Connected', 'Left voicemail', 'No answer', 'Wrong number'].map((o) => <option key={o}>{o}</option>)}</select></Field>
+          <Field label="Direction"><Select className="w-full" value={direction} onChange={(e) => setDirection(e.target.value as 'Inbound')}><option>Outbound</option><option>Inbound</option></Select></Field>
+          <Field label="Outcome"><Select className="w-full" value={outcome} onChange={(e) => setOutcome(e.target.value as CallOutcome)}>{['Connected', 'Left voicemail', 'No answer', 'Wrong number'].map((o) => <option key={o}>{o}</option>)}</Select></Field>
           <Field label="Date and time"><input type="datetime-local" className={inputCls} value={when} max={localNow()} onChange={(e) => setWhen(e.target.value)} /></Field>
           <Field label="Duration (mm:ss)"><input className={inputCls} inputMode="numeric" placeholder="4:12" value={duration} onChange={(e) => setDuration(e.target.value.replace(/[^\d:]/g, ''))} /></Field>
         </div>
         <Field label={outcome === 'Connected' ? 'Notes' : 'Notes (optional)'} hint={`${notes.length} / 2,000`}><textarea className={cx(inputCls, 'h-28 py-2')} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
         <Field label="Related record (optional)">
-          <select className={inputCls} value={related} disabled={!accountId} onChange={(e) => setRelated(e.target.value)}><option value="">None</option>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          <Select className="w-full" value={related} disabled={!accountId} onChange={(e) => setRelated(e.target.value)}><option value="">None</option>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         </Field>
         <label className="flex items-center gap-2 text-base"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />Create follow-up Task</label>
         {follow && <Field label="Follow-up due (5:00 PM)"><input type="date" className={inputCls} value={followDate} onChange={(e) => setFollowDate(e.target.value)} /></Field>}

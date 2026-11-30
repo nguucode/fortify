@@ -10,8 +10,8 @@ import { dateOf, inDays, usd, useLookups, useMutate } from '@/app/hooks'
 import { canEditRenewal, canSeeAccount, visibleAccounts } from '@/domain/access'
 import { nextRenewalStatuses, renewalWindowDays } from '@/domain/rules'
 import type { Renewal, RenewalDecision, RenewalStatus, Term } from '@/domain/types'
-import { BulkPickDialog, Confirm, DataTable, Field, Gate, inputCls, KeyValue, mini, PageTitle, Panel, RecordHeader, TabBar, ViewTabs, useTab, useView, AttentionCallout, type AttentionItem, type Column } from '@/components/patterns'
-import { Button, cx, Due, RateChange, Tip } from '@/components/ui/primitives'
+import { BulkPickDialog, Confirm, DataTable, Field, Gate, KeyValue, mini, PageTitle, Panel, RecordHeader, TabBar, ViewTabs, useTab, useView, AttentionCallout, type AttentionItem, type Column } from '@/components/patterns'
+import { Button, cx, Due, RateChange, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
 import { StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
@@ -277,16 +277,16 @@ export function RenewalPage() {
       <Confirm open={present} onOpenChange={setPresent} title="Mark presented?" body={`Logs that the renewal options were presented to ${account.name} today.`} confirmLabel="Mark presented" onConfirm={() => mutate((s) => s.setRenewalStatus(r.id, 'Presented', user.id, 'presented to the client'), 'Marked presented')} />
       <Confirm open={decide} onOpenChange={setDecide} title="Record the client’s decision" body="The expiring Term updates when the AMS confirms it." confirmLabel="Record decision" onConfirm={() => mutate((s) => s.decideRenewal(r.id, decision, user.id, decision === 'Rewrite' ? decisionCarrier || null : null), `Decision recorded: ${decision}`)}>
         <Field label="Decision">
-          <select className={inputCls} value={decision} onChange={(e) => setDecision(e.target.value as RenewalDecision)}>
+          <Select className="w-full" value={decision} onChange={(e) => setDecision(e.target.value as RenewalDecision)}>
             {(['Renew as is', 'Rewrite', 'Non-renewed'] as const).map((d) => <option key={d}>{d}</option>)}
-          </select>
+          </Select>
         </Field>
         {decision === 'Rewrite' && (
           <Field label="New carrier">
-            <select className={inputCls} value={decisionCarrier} onChange={(e) => setDecisionCarrier(e.target.value)}>
+            <Select className="w-full" value={decisionCarrier} onChange={(e) => setDecisionCarrier(e.target.value)}>
               <option value="">Choose…</option>
               {data.carriers.filter((c) => c.lines.includes(p.line)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </Field>
         )}
       </Confirm>

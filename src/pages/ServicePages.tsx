@@ -14,7 +14,7 @@ import type { ServiceRequest, ServiceStatus } from '@/domain/types'
 import { AttentionCallout, BOARD_CAP, BoardColumn, boardCard, BulkPickDialog, Confirm, DataTable, Field, Gate, inputCls, KeyValue, ListToolbar, PageTitle, Panel, PrimaryCell, RecordHeader, useView, ViewTabs, type Column, type FilterDef } from '@/components/patterns'
 import { bulkSummary } from '@/app/bulk'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
-import { Avatar, Button, Callout, cx, Due, SearchField, Segmented, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, Callout, cx, Due, SearchField, Segmented, Tip, Select } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
@@ -379,17 +379,17 @@ export function ServiceRequestPage() {
         {r.type === 'Policy change' && (
           <>
             <Field label="Outcome">
-              <select className={inputCls} value={outcome} onChange={(e) => setOutcome(e.target.value as typeof outcome)}>
+              <Select className="w-full" value={outcome} onChange={(e) => setOutcome(e.target.value as typeof outcome)}>
                 <option>Endorsement issued</option>
                 <option>Carrier declined</option>
                 <option>Withdrawn by Account</option>
-              </select>
+              </Select>
             </Field>
             {outcome === 'Endorsement issued' && (
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Endorsement effective date"><input type="date" className={inputCls} value={effective || String(r.details.effectiveDate ?? '')} onChange={(e) => setEffective(e.target.value)} /></Field>
                 <Field label="Premium change">
-                  <select className={inputCls} value={premKind} onChange={(e) => setPremKind(e.target.value as typeof premKind)}><option>No change</option><option>Additional premium</option><option>Return premium</option></select>
+                  <Select className="w-full" value={premKind} onChange={(e) => setPremKind(e.target.value as typeof premKind)}><option>No change</option><option>Additional premium</option><option>Return premium</option></Select>
                 </Field>
                 {premKind !== 'No change' && <Field label="Amount"><input inputMode="decimal" className={inputCls} value={premAmt} onChange={(e) => setPremAmt(e.target.value.replace(/[^\d.]/g, ''))} placeholder="214.00" /></Field>}
               </div>

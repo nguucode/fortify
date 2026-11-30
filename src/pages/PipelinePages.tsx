@@ -11,7 +11,7 @@ import { canEditOpportunity, canSeeCommission, canSeeAccount, visibleAccounts } 
 import { addMonths, checkStageMove } from '@/domain/rules'
 import type { Dataset, Line, Opportunity, OpportunityStage, Quote } from '@/domain/types'
 import { BOARD_CAP, BoardColumn, boardCard, Confirm, DataTable, Field, Gate, inputCls, KeyValue, ListToolbar, mini, PageTitle, Panel, PrimaryCell, RecordHeader, Sheet, SheetCancel, AttentionCallout, useView, ViewTabs, type AttentionItem, type Column, type FilterDef } from '@/components/patterns'
-import { Button, Callout, controlCls, cx, Due, Segmented, Tip } from '@/components/ui/primitives'
+import { Button, Callout, controlCls, cx, Due, Segmented, Tip, Select } from '@/components/ui/primitives'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
 import { StatusCell } from '@/components/ui/status'
@@ -435,11 +435,11 @@ function AddQuoteSheet({ o, onClose }: { o: Opportunity; onClose: () => void }) 
     >
       <div className="flex flex-col gap-4">
         <Field label="Carrier" error={used.has(carrierId) ? 'This carrier is already quoted on this Opportunity.' : undefined}>
-          <select className={inputCls} value={carrierId} onChange={(e) => setCarrierId(e.target.value)}>
+          <Select className="w-full" value={carrierId} onChange={(e) => setCarrierId(e.target.value)}>
             {writers.map((c) => (
               <option key={c.id} value={c.id}>{c.name}{c.note ? ` (${c.note})` : ''}</option>
             ))}
-          </select>
+          </Select>
         </Field>
         <p className="text-base text-label">Lines quoted: {carrier ? o.lines.filter((l) => carrier.lines.includes(l)).join(', ') : '—'}</p>
         {warnings.map((w) => (
@@ -478,9 +478,9 @@ function RespondSheet({ quote, onClose }: { quote: Quote; onClose: () => void })
     <Sheet open onOpenChange={(v) => !v && onClose()} title="Record carrier response" description={carrierName(quote.carrierId)} busy={busy} footer={<><SheetCancel /><Button variant="primary" disabled={busy || !valid} onClick={save}>{busy ? 'Saving…' : 'Save response'}</Button></>}>
       <div className="flex flex-col gap-4">
         <Field label="Response">
-          <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+          <Select className="w-full" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
             {(quote.status === 'Referred' ? ['Quoted', 'Declined'] : ['Quoted', 'Declined', 'Referred']).map((s) => <option key={s}>{s}</option>)}
-          </select>
+          </Select>
         </Field>
         {status === 'Quoted' &&
           quote.lines.map((l) => (
@@ -544,10 +544,10 @@ function WonSheet({ o, accepted, onClose }: { o: Opportunity; accepted: { q: Quo
                   <input type="date" className={inputCls} value={f.effective} min={iso(new Date())} onChange={(e) => set({ effective: e.target.value })} />
                 </Field>
                 <Field label="Term">
-                  <select className={inputCls} value={f.termMonths} onChange={(e) => set({ termMonths: Number(e.target.value) })}>
+                  <Select className="w-full" value={f.termMonths} onChange={(e) => set({ termMonths: Number(e.target.value) })}>
                     <option value={6}>6 months</option>
                     <option value={12}>12 months</option>
-                  </select>
+                  </Select>
                 </Field>
               </div>
               <Field label="Binder number" hint="Required: the AMS sync matches Won Terms by binder number." error={f.binderNumber && f.binderNumber.trim().length < 3 ? 'At least 3 characters.' : undefined}>
@@ -587,9 +587,9 @@ export function LostDialog({ o, onClose }: { o: Opportunity; onClose: () => void
       }}
     >
       <Field label="Reason">
-        <select className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)}>
+        <Select className="w-full" value={reason} onChange={(e) => setReason(e.target.value)}>
           {reasons.map((r) => <option key={r}>{r}</option>)}
-        </select>
+        </Select>
       </Field>
       <Field label={reason === 'Other' ? 'Note (required)' : 'Note (optional)'}><input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       {reason !== 'Duplicate' && (

@@ -8,7 +8,7 @@ import { dateOf, offsetOfDate, usd, useLookups, useMutate } from '@/app/hooks'
 import { canEditOpportunity, visibleAccounts } from '@/domain/access'
 import type { Account, InterestLevel, Line, XDate } from '@/domain/types'
 import { Confirm, DataTable, Field, Gate, inputCls, KeyValue, PageTitle, Sheet, SheetCancel, ViewTabs, useView, type Column, type FilterDef } from '@/components/patterns'
-import { Button, Callout, cx, Due, Tip } from '@/components/ui/primitives'
+import { Button, Callout, cx, Due, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
 import { INTEREST_TONE, StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
@@ -161,14 +161,14 @@ export function XDateDrawer({ xdate, accountId: lockedAccount, onClose }: { xdat
           </Field>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Line"><select className={inputCls} value={line} onChange={(e) => setLine(e.target.value as Line)}>{(account?.kind === 'Business' ? CL : PL).map((l) => <option key={l}>{l}</option>)}</select></Field>
+          <Field label="Line"><Select className="w-full" value={line} onChange={(e) => setLine(e.target.value as Line)}>{(account?.kind === 'Business' ? CL : PL).map((l) => <option key={l}>{l}</option>)}</Select></Field>
           <Field label="Current carrier"><input className={inputCls} value={carrier} onChange={(e) => setCarrier(e.target.value)} /></Field>
           <Field label="Current agency"><input className={inputCls} value={agency} onChange={(e) => setAgency(e.target.value)} /></Field>
           <Field label="Policy number"><input className={inputCls} value={policyNo} onChange={(e) => setPolicyNo(e.target.value)} /></Field>
           <Field label="X-date"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-          <Field label="Term length"><select className={inputCls} value={term} onChange={(e) => setTerm(Number(e.target.value) as 6 | 12)}><option value={12}>12 months</option><option value={6}>6 months</option></select></Field>
+          <Field label="Term length"><Select className="w-full" value={term} onChange={(e) => setTerm(Number(e.target.value) as 6 | 12)}><option value={12}>12 months</option><option value={6}>6 months</option></Select></Field>
           <Field label="Premium"><input inputMode="numeric" className={cx(inputCls, 'tabular')} value={premium} onChange={(e) => setPremium(e.target.value.replace(/\D/g, ''))} /></Field>
-          <Field label="Interest"><select className={inputCls} value={interest} onChange={(e) => setInterest(e.target.value as InterestLevel)}>{(['High', 'Medium', 'Low', 'Closed'] as const).map((l) => <option key={l}>{l}</option>)}</select></Field>
+          <Field label="Interest"><Select className="w-full" value={interest} onChange={(e) => setInterest(e.target.value as InterestLevel)}>{(['High', 'Medium', 'Low', 'Closed'] as const).map((l) => <option key={l}>{l}</option>)}</Select></Field>
         </div>
         {dup && <Callout tone="warning">{account?.name} already has {line} with the agency ({carrierName(dup.carrierId)}, renews {dupTerm ? dateOf(dupTerm.expirationOffset) : '—'}). Record an X-date only for coverage written elsewhere.</Callout>}
         {interest === 'Closed' && task?.status === 'Open' && <p className="text-sm text-label">Saving as Closed cancels the open follow-up task.</p>}

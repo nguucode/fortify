@@ -8,7 +8,7 @@ import { resolveOffset } from '@/mock/dates'
 import { canSeeAccount, visibleAccounts } from '@/domain/access'
 import type { Task, TaskType } from '@/domain/types'
 import { Confirm, Field, inputCls, Sheet, SheetCancel } from '@/components/patterns'
-import { Button, Callout, cx, Tip } from '@/components/ui/primitives'
+import { Button, Callout, cx, Tip, Select } from '@/components/ui/primitives'
 
 const TYPES: TaskType[] = ['General', 'Call', 'Email', 'Meeting']
 const iso = (offset: number) => {
@@ -181,15 +181,15 @@ export function TaskSheet({ onClose, accountId: lockedAccount, task, prefill, li
         )}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Type">
-            <select value={type} onChange={(e) => setType(e.target.value as TaskType)} className={inputCls}>
+            <Select value={type} onChange={(e) => setType(e.target.value as TaskType)} className="w-full">
               {TYPES.map((t) => <option key={t}>{t}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Priority">
-            <select value={priority} onChange={(e) => setPriority(e.target.value as Task['priority'])} className={inputCls}>
+            <Select value={priority} onChange={(e) => setPriority(e.target.value as Task['priority'])} className="w-full">
               <option>Normal</option>
               <option>High</option>
-            </select>
+            </Select>
           </Field>
           <Field label="Due date" error={err('due')} hint={due && dueOffset < 0 ? 'This due date is in the past. The task will show as overdue.' : undefined}>
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputCls} />
@@ -204,17 +204,17 @@ export function TaskSheet({ onClose, accountId: lockedAccount, task, prefill, li
           </Field>
           {type === 'Meeting' && (
             <Field label="Duration">
-              <select value={duration} onChange={(e) => setDuration(e.target.value)} className={inputCls}>
+              <Select value={duration} onChange={(e) => setDuration(e.target.value)} className="w-full">
                 {['15', '30', '45', '60', '90'].map((m) => <option key={m} value={m}>{m} min</option>)}
-              </select>
+              </Select>
             </Field>
           )}
           <div className={type === 'Meeting' ? '' : 'col-span-2'}>
             <Field label="Assignee">
-              <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} disabled={!acc} className={inputCls}>
+              <Select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} disabled={!acc} className="w-full">
                 {!assignees.some((u) => u.id === assigneeId) && <option value={assigneeId}>{userName(assigneeId)}</option>}
                 {assignees.map((u) => <option key={u.id} value={u.id}>{u.name}{u.id === user.id ? ' (me)' : ''}</option>)}
-              </select>
+              </Select>
             </Field>
           </div>
         </div>
@@ -257,11 +257,11 @@ export function TaskSheet({ onClose, accountId: lockedAccount, task, prefill, li
           >
             {task.type === 'Call' && (
               <Field label="Outcome">
-                <select value={outcome} onChange={(e) => setOutcome(e.target.value)} className={inputCls}>
+                <Select value={outcome} onChange={(e) => setOutcome(e.target.value)} className="w-full">
                   <option>Connected</option>
                   <option>Left voicemail</option>
                   <option>No answer</option>
-                </select>
+                </Select>
               </Field>
             )}
             {task.type !== 'General' && <Field label="Outcome note (optional)"><textarea value={note} onChange={(e) => setNote(e.target.value)} className={cx(inputCls, 'h-20 py-2')} /></Field>}
@@ -279,9 +279,9 @@ export function TaskSheet({ onClose, accountId: lockedAccount, task, prefill, li
             }}
           >
             <Field label="Reason">
-              <select value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} className={inputCls}>
+              <Select value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} className="w-full">
                 {['No longer needed', 'Duplicate', 'Handled elsewhere', 'Other'].map((r) => <option key={r}>{r}</option>)}
-              </select>
+              </Select>
             </Field>
             {cancelReason === 'Other' && <Field label="Describe the reason"><input value={cancelOther} onChange={(e) => setCancelOther(e.target.value)} className={inputCls} /></Field>}
           </Confirm>

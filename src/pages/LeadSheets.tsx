@@ -134,25 +134,25 @@ export function LeadSheet({ lead, prefill, onClose, onSaved }: { lead?: Lead; pr
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Source">
-            <select value={source} onChange={(e) => { setSource(e.target.value as LeadSource); setDetail('') }} className={inputCls}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select>
+            <Select value={source} onChange={(e) => { setSource(e.target.value as LeadSource); setDetail('') }} className="w-full">{SOURCES.map((x) => <option key={x}>{x}</option>)}</Select>
           </Field>
           <Field label={d.label}>
             {d.options ? (
-              <select value={detail} onChange={(e) => setDetail(e.target.value)} className={inputCls}><option value="">Choose…</option>{d.options.map((o) => <option key={o}>{o}</option>)}</select>
+              <Select value={detail} onChange={(e) => setDetail(e.target.value)} className="w-full"><option value="">Choose…</option>{d.options.map((o) => <option key={o}>{o}</option>)}</Select>
             ) : (
               <input value={detail} onChange={(e) => setDetail(e.target.value)} placeholder={d.placeholder} className={inputCls} />
             )}
           </Field>
           <Field label="Office">
-            <select value={officeId} disabled={user.role === 'producer' || user.role === 'account-manager' || !!lead} onChange={(e) => setOfficeId(e.target.value)} className={inputCls}>
+            <Select value={officeId} disabled={user.role === 'producer' || user.role === 'account-manager' || !!lead} onChange={(e) => setOfficeId(e.target.value)} className="w-full">
               {data.offices.map((o) => <option key={o.id} value={o.id}>{o.name} {o.state}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Assigned to" hint={user.role === 'producer' ? 'Leads you add are yours.' : undefined}>
-            <select value={assignee} disabled={user.role === 'producer' || !!lead} onChange={(e) => setAssignee(e.target.value)} className={inputCls}>
+            <Select value={assignee} disabled={user.role === 'producer' || !!lead} onChange={(e) => setAssignee(e.target.value)} className="w-full">
               <option value="">Unassigned</option>
               {producers.filter((u) => user.role !== 'producer' || u.id === user.id).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
+            </Select>
           </Field>
         </div>
         <Field label="Notes"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} className={cx(inputCls, 'h-20 py-2')} /></Field>
@@ -194,9 +194,9 @@ export function AssignLeadsDialog({ leadIds, handOff, onClose }: { leadIds: stri
       }}
     >
       <Field label="Producer">
-        <select value={pid} onChange={(e) => { setPid(e.target.value); setAnyway(false) }} className={inputCls}>
+        <Select value={pid} onChange={(e) => { setPid(e.target.value); setAnyway(false) }} className="w-full">
           {producers.map((u) => <option key={u.id} value={u.id}>{u.name} · {office(u.officeId)?.name} · {openCount(u.id)} open leads · {(u.licenses ?? []).join(', ') || 'no'} licensed</option>)}
-        </select>
+        </Select>
       </Field>
       {missing.length > 0 && (
         <Callout tone="warning">
@@ -245,7 +245,7 @@ export function LogAttemptDialog({ lead, onClose, onWrongNumber }: { lead: Lead;
         })}
       />
       {!lead.smsConsent && <p className="-mt-1 text-sm text-label">No SMS consent recorded for this lead.</p>}
-      <Field label="Outcome"><select value={outcome} onChange={(e) => setOutcome(e.target.value)} className={inputCls}>{outcomes.map((o) => <option key={o}>{o}</option>)}</select></Field>
+      <Field label="Outcome"><Select value={outcome} onChange={(e) => setOutcome(e.target.value)} className="w-full">{outcomes.map((o) => <option key={o}>{o}</option>)}</Select></Field>
       <Field label="Note (optional)"><input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} /></Field>
       <Field label="Next follow-up (optional)"><input type="date" value={follow} onChange={(e) => setFollow(e.target.value)} className={inputCls} /></Field>
     </Confirm>
@@ -290,14 +290,14 @@ export function DisqualifyDialog({ leadIds, onClose, presetReason }: { leadIds: 
       }}
     >
       <Field label="Reason">
-        <select value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls}>
+        <Select value={reason} onChange={(e) => setReason(e.target.value)} className="w-full">
           {REASONS.filter((r) => one || r !== 'Duplicate lead').map((r) => <option key={r}>{r}</option>)}
-        </select>
+        </Select>
       </Field>
       {reason === 'Duplicate lead' && (
         <Field label="Keep this lead">
           {survivors.length ? (
-            <select value={survivor} onChange={(e) => setSurvivor(e.target.value)} className={inputCls}>{survivors.map((l) => <option key={l.id} value={l.id}>{code(l.id)} {l.name}</option>)}</select>
+            <Select value={survivor} onChange={(e) => setSurvivor(e.target.value)} className="w-full">{survivors.map((l) => <option key={l.id} value={l.id}>{code(l.id)} {l.name}</option>)}</Select>
           ) : (
             <p className="text-sm text-danger-text">No open lead shares this phone or email.</p>
           )}
@@ -308,7 +308,7 @@ export function DisqualifyDialog({ leadIds, onClose, presetReason }: { leadIds: 
           <label className="flex items-center gap-2 text-base"><input type="checkbox" checked={saveX} onChange={(e) => setSaveX(e.target.checked)} className="size-4 accent-primary" /> Save as X-date</label>
           {saveX && (
             <div className="mt-2 grid grid-cols-3 gap-2">
-              <Field label="Line"><select value={xline} onChange={(e) => setXline(e.target.value as Line)} className={inputCls}>{one.linesOfInterest.map((l) => <option key={l}>{l}</option>)}</select></Field>
+              <Field label="Line"><Select value={xline} onChange={(e) => setXline(e.target.value as Line)} className="w-full">{one.linesOfInterest.map((l) => <option key={l}>{l}</option>)}</Select></Field>
               <Field label="Carrier"><input value={xcarrier} onChange={(e) => setXcarrier(e.target.value)} className={inputCls} /></Field>
               <Field label="X-date"><input type="date" value={xdate} onChange={(e) => setXdate(e.target.value)} className={inputCls} /></Field>
             </div>
@@ -393,7 +393,7 @@ export function ImportLeadsDialog({ onClose, onDone }: { onClose: () => void; on
         <div className="flex flex-col gap-3">
           <Field label="List name"><input className={inputCls} placeholder="Q4 Homeowners TX" value={listName} onChange={(e) => setListName(e.target.value)} /></Field>
           <Field label="Vendor"><input className={inputCls} placeholder="Acme Data Co." value={vendor} onChange={(e) => setVendor(e.target.value)} /></Field>
-          <Field label="Office the Leads belong to"><select className={inputCls} value={officeId} onChange={(e) => setOfficeId(e.target.value)}>{data.offices.map((o) => <option key={o.id} value={o.id}>{o.name} {o.state}</option>)}</select></Field>
+          <Field label="Office the Leads belong to"><Select className="w-full" value={officeId} onChange={(e) => setOfficeId(e.target.value)}>{data.offices.map((o) => <option key={o.id} value={o.id}>{o.name} {o.state}</option>)}</Select></Field>
           <Field label="CSV file (up to 2,000 rows)" hint="Required columns: first_name, last_name, phone or email, zip, line.">
             <input type="file" accept=".csv,text/csv" className="text-base" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; if (!/\.csv$/i.test(f.name)) return setErr('Use a .csv file with up to 2,000 rows.'); load(await f.text()) }} />
           </Field>

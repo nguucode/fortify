@@ -7,7 +7,7 @@ import { resolveOffset } from '@/mock/dates'
 import { visibleAccounts } from '@/domain/access'
 import type { Line, Opportunity, OpportunityType } from '@/domain/types'
 import { Field, inputCls, mini, Sheet, SheetCancel } from '@/components/patterns'
-import { Button, Callout, controlCls, cx, SubHeading, Tip } from '@/components/ui/primitives'
+import { Button, Callout, controlCls, cx, SubHeading, Tip, Select } from '@/components/ui/primitives'
 
 const PL: Line[] = ['Auto', 'Home', 'Umbrella', 'Renters', 'Condo', 'Flood', 'Boat']
 const CL: Line[] = ['BOP', 'GL', 'WC', 'Commercial auto']
@@ -143,9 +143,9 @@ export function OpportunitySheet({ onClose, accountId: lockedAccount, opportunit
             </Field>
           )}
           <Field label="Type" hint={typeLocked ? (isAM ? 'Account Managers create Cross-sell Opportunities.' : 'Remarket Opportunities come from a Renewal.') : undefined}>
-            <select value={effType} disabled={typeLocked} onChange={(e) => setType(e.target.value as OpportunityType)} className={inputCls}>
+            <Select value={effType} disabled={typeLocked} onChange={(e) => setType(e.target.value as OpportunityType)} className="w-full">
               {(opportunity?.type === 'Remarket' ? ['Remarket'] : ['New business', 'Cross-sell']).map((t) => <option key={t}>{t}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Name" hint={`Leave blank for “${acc?.name ?? 'Account'} · ${lines.join(', ') || 'lines'}”.`}>
             <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} maxLength={120} />
@@ -186,10 +186,10 @@ export function OpportunitySheet({ onClose, accountId: lockedAccount, opportunit
             ) : (
               <label className="flex items-center gap-2 text-sm text-link">
                 <Plus aria-hidden className="size-3.5" />
-                <select aria-label="Add line" value="" onChange={(e) => e.target.value && setLines([...lines, e.target.value as Line])} className="h-8 cursor-pointer rounded-md bg-transparent text-sm font-medium text-link outline-none focus-visible:outline-2 focus-visible:outline-primary">
+                <Select aria-label="Add line" value="" onChange={(e) => e.target.value && setLines([...lines, e.target.value as Line])} className="h-8 cursor-pointer rounded-md bg-transparent text-sm font-medium text-link outline-none focus-visible:outline-2 focus-visible:outline-primary">
                   <option value="">Add line</option>
                   {options.filter((l) => !lines.includes(l)).map((l) => <option key={l}>{l}</option>)}
-                </select>
+                </Select>
               </label>
             )
           ) : (
@@ -215,16 +215,16 @@ export function OpportunitySheet({ onClose, accountId: lockedAccount, opportunit
             <input inputMode="numeric" value={probability} onChange={(e) => setProbability(e.target.value.replace(/\D/g, ''))} className={cx(inputCls, 'tabular')} />
           </Field>
           <Field label="Source">
-            <select value={source} onChange={(e) => setSource(e.target.value)} className={inputCls}>
+            <Select value={source} onChange={(e) => setSource(e.target.value)} className="w-full">
               {[...new Set([source, ...SOURCES])].map((s) => <option key={s}>{s}</option>)}
-            </select>
+            </Select>
           </Field>
           <div className="col-span-2">
             <Field label="Producer" hint={canChangeProducer ? undefined : 'Only a Principal can change the Producer.'}>
-              <select value={producerId} disabled={!canChangeProducer} onChange={(e) => setOwnerId(e.target.value)} className={inputCls}>
+              <Select value={producerId} disabled={!canChangeProducer} onChange={(e) => setOwnerId(e.target.value)} className="w-full">
                 {!producers.some((p) => p.id === producerId) && producerId && <option value={producerId}>{userName(producerId)}</option>}
                 {producers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
+              </Select>
             </Field>
           </div>
         </section>

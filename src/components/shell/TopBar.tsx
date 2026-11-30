@@ -6,14 +6,13 @@ import * as Popover from '@radix-ui/react-popover'
 import { Building2, Check, ChevronDown, Palette, Search, SlidersHorizontal, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { dataStore, officeName, resetData, useApp, useDemoControls, viewAsUsers } from '@/app/store'
-import { Avatar, cx, Kbd, Tip } from '@/components/ui/primitives'
+import { Avatar, cx, Kbd, menuContent, menuItem, Tip } from '@/components/ui/primitives'
 import { useToast } from '@/components/ui/toast'
 import { useLocation } from 'react-router'
 import type { Role } from '@/domain/types'
 
 export const ROLE_LABEL: Record<Role, string> = { producer: 'Producer', 'account-manager': 'Account Manager', principal: 'Principal', admin: 'Admin' }
-export const menuContent = 'z-50 min-w-56 rounded-md bg-surface p-1 text-base shadow-pop'
-export const menuItem = 'flex h-8 cursor-default items-center gap-2 rounded-sm px-2 outline-none data-[highlighted]:bg-recessed'
+export { menuContent, menuItem } from '@/components/ui/primitives'
 
 // Appearance presets: the only Topbar / Sidebar / Content combinations offered, each checked against WCAG 2.2
 // (research: vault 00-inbox/research/2026-11-30-app-shell-color-combos.md). Brand colours come from the primary

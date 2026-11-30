@@ -11,7 +11,7 @@ import { canSeeAccount, visibleAccounts } from '@/domain/access'
 import { findMatches } from '@/domain/rules'
 import type { Account, AccountDetails, Contact, EntityType, SmsConsent, UsState, WcStatus } from '@/domain/types'
 import { Confirm, Field, inputCls, mini, Sheet, SheetCancel } from '@/components/patterns'
-import { Badge, Button, Callout, cx, SubHeading, Tip } from '@/components/ui/primitives'
+import { Badge, Button, Callout, cx, SubHeading, Tip, Select } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
 
 export const HH_REL = ['Primary', 'Spouse or partner', 'Child', 'Other relative', 'Other']
@@ -184,7 +184,7 @@ export function AccountFormSheet({ account, onClose }: { account?: Account; onCl
           </Field>
           {kind === 'Business' && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Entity type"><select value={entity} onChange={(e) => setEntity(e.target.value as EntityType)} className={inputCls}>{ENTITY.map((x) => <option key={x}>{x}</option>)}</select></Field>
+              <Field label="Entity type"><Select value={entity} onChange={(e) => setEntity(e.target.value as EntityType)} className="w-full">{ENTITY.map((x) => <option key={x}>{x}</option>)}</Select></Field>
               <Field label="DBA (optional)"><input value={dba} onChange={(e) => setDba(e.target.value)} className={inputCls} /></Field>
               <Field label="FEIN, last 4" error={err('fein')}><input value={fein} onChange={(e) => setFein(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" className={inputCls} /></Field>
               <Field label="NAICS"><input value={naics} onChange={(e) => setNaics(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" className={inputCls} /></Field>
@@ -192,9 +192,9 @@ export function AccountFormSheet({ account, onClose }: { account?: Account; onCl
               <Field label="Annual payroll"><input value={payroll} onChange={(e) => setPayroll(e.target.value.replace(/\D/g, ''))} inputMode="numeric" className={cx(inputCls, 'tabular')} /></Field>
               <Field label="Employees"><input value={employees} onChange={(e) => setEmployees(e.target.value.replace(/\D/g, ''))} inputMode="numeric" className={cx(inputCls, 'tabular')} /></Field>
               <Field label="Workers’ comp">
-                <select value={wc} onChange={(e) => setWc(e.target.value as WcStatus)} className={inputCls}>
+                <Select value={wc} onChange={(e) => setWc(e.target.value as WcStatus)} className="w-full">
                   {(['Covered', 'Exempt', ...(tx ? ['Non-subscriber (TX)'] : [])] as WcStatus[]).map((x) => <option key={x}>{x}</option>)}
-                </select>
+                </Select>
               </Field>
               {wc === 'Non-subscriber (TX)' && (
                 <Field label="DWC Form-005 filed on (optional)" error={err('dwc')}><input type="date" value={dwc} onChange={(e) => setDwc(e.target.value)} className={inputCls} /></Field>
@@ -202,11 +202,11 @@ export function AccountFormSheet({ account, onClose }: { account?: Account; onCl
             </div>
           )}
           <Field label="Preferred contact method">
-            <select value={preferred} onChange={(e) => setPreferred(e.target.value as AccountDetails['preferredContact'])} className={inputCls}>
+            <Select value={preferred} onChange={(e) => setPreferred(e.target.value as AccountDetails['preferredContact'])} className="w-full">
               <option>Phone</option>
               <option>Email</option>
               <option>SMS</option>
-            </select>
+            </Select>
           </Field>
         </Section>
         <Section title="Mailing address">
@@ -220,22 +220,22 @@ export function AccountFormSheet({ account, onClose }: { account?: Account; onCl
         {!editing && (
           <Section title="Ownership">
             <Field label="Office">
-              <select value={officeId} disabled={user.role !== 'principal' && user.role !== 'admin'} onChange={(e) => { setOfficeId(e.target.value); setProducerId(user.role === 'producer' ? user.id : ''); setManagerId('') }} className={inputCls}>
+              <Select value={officeId} disabled={user.role !== 'principal' && user.role !== 'admin'} onChange={(e) => { setOfficeId(e.target.value); setProducerId(user.role === 'producer' ? user.id : ''); setManagerId('') }} className="w-full">
                 {data.offices.map((o) => <option key={o.id} value={o.id}>{o.name} {o.state}</option>)}
-              </select>
+              </Select>
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Producer" error={err('producer')} hint={user.role === 'producer' ? 'You own accounts you create.' : undefined}>
-                <select value={producerId} disabled={user.role === 'producer'} onChange={(e) => setProducerId(e.target.value)} className={inputCls}>
+                <Select value={producerId} disabled={user.role === 'producer'} onChange={(e) => setProducerId(e.target.value)} className="w-full">
                   <option value="">Choose…</option>
                   {(user.role === 'producer' ? [user] : producers).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-                </select>
+                </Select>
               </Field>
               <Field label="Account Manager" error={err('manager')}>
-                <select value={managerId} onChange={(e) => setManagerId(e.target.value)} className={inputCls}>
+                <Select value={managerId} onChange={(e) => setManagerId(e.target.value)} className="w-full">
                   <option value="">Choose…</option>
                   {managers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-                </select>
+                </Select>
               </Field>
             </div>
           </Section>
@@ -326,18 +326,18 @@ export function ContactSheet({ contact, accountId, onClose }: { contact?: Contac
           <Field label="Suffix"><input value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="Jr." className={inputCls} /></Field>
         </div>
         {!contact && (
-          <Field label="Relationship"><select value={relationship} onChange={(e) => setRel(e.target.value)} className={inputCls}>{rels.map((r) => <option key={r}>{r}</option>)}</select></Field>
+          <Field label="Relationship"><Select value={relationship} onChange={(e) => setRel(e.target.value)} className="w-full">{rels.map((r) => <option key={r}>{r}</option>)}</Select></Field>
         )}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Mobile phone" error={err('phone') ?? err('reach')}><input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} inputMode="tel" className={inputCls} /></Field>
           <Field label="SMS consent (mobile)">
-            <select value={sms} onChange={(e) => setSms(e.target.value as SmsConsent)} className={inputCls}><option>Unknown</option><option>Opted in</option><option>Opted out</option></select>
+            <Select value={sms} onChange={(e) => setSms(e.target.value as SmsConsent)} className="w-full"><option>Unknown</option><option>Opted in</option><option>Opted out</option></Select>
           </Field>
           <Field label="Work phone"><input value={workPhone} onChange={(e) => setWork(formatPhone(e.target.value))} inputMode="tel" className={inputCls} /></Field>
           <Field label="Email" error={err('email')}><input value={email} onChange={(e) => setEmail(e.target.value.trim())} inputMode="email" className={inputCls} /></Field>
           {household && <Field label="Date of birth"><input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className={inputCls} /></Field>}
           <Field label="Preferred contact">
-            <select value={preferred} onChange={(e) => setPreferred(e.target.value as Contact['preferredContact'] & string)} className={inputCls}><option>Phone</option><option>Email</option><option>SMS</option></select>
+            <Select value={preferred} onChange={(e) => setPreferred(e.target.value as Contact['preferredContact'] & string)} className="w-full"><option>Phone</option><option>Email</option><option>SMS</option></Select>
           </Field>
         </div>
         {dup && (
@@ -407,7 +407,7 @@ export function ManageContactsSheet({ account, onClose }: { account: Account; on
         <SubHeading className="mb-2">Add contact</SubHeading>
         <div className="grid grid-cols-[1fr_160px] gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, or phone" className={inputCls} aria-label="Search contacts" />
-          <select value={linkRel} onChange={(e) => setLinkRel(e.target.value)} aria-label="Relationship" className={inputCls}>{rels.map((r) => <option key={r}>{r}</option>)}</select>
+          <Select value={linkRel} onChange={(e) => setLinkRel(e.target.value)} aria-label="Relationship" className="w-full">{rels.map((r) => <option key={r}>{r}</option>)}</Select>
         </div>
         {results.length > 0 && (
           <ul className="mt-2 overflow-hidden rounded-md shadow-ring">
@@ -478,16 +478,16 @@ export function ReassignDialog({ accountIds, onClose, onDone }: { accountIds: st
       }}
     >
       <Field label="New Producer">
-        <select value={producerId} onChange={(e) => setProducerId(e.target.value)} className={inputCls}>
+        <Select value={producerId} onChange={(e) => setProducerId(e.target.value)} className="w-full">
           <option value="">No change</option>
           {data.users.filter((u) => u.role === 'producer').map((u) => <option key={u.id} value={u.id}>{u.name} · {office(u.officeId)?.name}</option>)}
-        </select>
+        </Select>
       </Field>
       <Field label="New Account Manager">
-        <select value={managerId} onChange={(e) => setManagerId(e.target.value)} className={inputCls}>
+        <Select value={managerId} onChange={(e) => setManagerId(e.target.value)} className="w-full">
           <option value="">No change</option>
           {data.users.filter((u) => u.role === 'account-manager').map((u) => <option key={u.id} value={u.id}>{u.name} · {office(u.officeId)?.name}</option>)}
-        </select>
+        </Select>
       </Field>
       {(producerId || managerId) && (
         <div className="rounded-md bg-recessed px-3 py-2 text-sm text-ink">
@@ -531,9 +531,9 @@ export function ArchiveDialog({ account, onClose }: { account: Account; onClose:
       {!block && (
         <>
           <Field label="Reason">
-            <select value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls}>
+            <Select value={reason} onChange={(e) => setReason(e.target.value)} className="w-full">
               {['Created in error', 'Duplicate', 'No longer pursuing', 'Other'].map((r) => <option key={r}>{r}</option>)}
-            </select>
+            </Select>
           </Field>
           {reason === 'Other' && <Field label="Describe the reason"><input value={other} onChange={(e) => setOther(e.target.value)} className={inputCls} /></Field>}
           {openTasks > 0 && <p className="text-sm text-label">{openTasks} open task{openTasks === 1 ? '' : 's'} will be canceled (reason: Account archived).</p>}

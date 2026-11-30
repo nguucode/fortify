@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react'
+import { Select } from '@/components/ui/primitives'
 import { canSeeAccount } from '@/domain/access'
 import { CalendarDays, Mail, MessageSquare, Phone, Sparkles, StickyNote, type LucideIcon } from 'lucide-react'
 import { useApp } from '@/app/store'
@@ -109,11 +110,11 @@ export function LogActivityButton({ accountId, linked }: { accountId: string; li
       >
         <div className="flex flex-col gap-4">
           <Field label="Type">
-            <select className={inputCls} value={type} onChange={(e) => setType(e.target.value as typeof type)}>
+            <Select className="w-full" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
               {(['call', 'email', 'sms', 'meeting', 'note'] as const).map((t) => (
                 <option key={t} value={t}>{t === 'sms' ? 'SMS' : t[0].toUpperCase() + t.slice(1)}</option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label="Summary" hint="At least 3 characters, e.g. “Call: reviewed umbrella quote”">
             <input className={inputCls} value={subject} onChange={(e) => setSubject(e.target.value)} />

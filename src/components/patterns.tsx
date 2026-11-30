@@ -2,10 +2,11 @@ import * as Dialog from '@radix-ui/react-dialog'
 import * as Popover from '@radix-ui/react-popover'
 import { downloadCsv } from '@/app/csv'
 import { useIsMobile } from '@/app/media'
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, Download, Filter, SlidersHorizontal, X, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Download, Filter, SlidersHorizontal, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Button, controlCls, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Segmented, Select, Tip } from './ui/primitives'
+import { Button, controlCls, calloutFrame, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Segmented, Select, Tip, ToneIcon } from './ui/primitives'
+import { TONE, TONE_DOT, TONE_TEXT } from './ui/status'
 
 /**
  * Side sheet for create/edit forms (US-FND-014). 480px, focus-trapped, Esc closes unless busy.
@@ -535,13 +536,13 @@ export function AttentionCallout({ items, storageKey, storage = 'local', title =
   if (!items.length) return null
   const toggle = () => { const n = !collapsed; setCollapsed(n); try { store().setItem(storageKey, n ? '1' : '0') } catch { /* storage blocked */ } }
   return (
-    <section aria-label={title} className="rounded-md bg-warning-tint px-3 py-2 shadow-ring">
-      <button aria-expanded={!collapsed} onClick={toggle} className="flex w-full items-center gap-2 text-left text-base font-medium text-warning-text">
-        <AlertTriangle aria-hidden className="size-4" strokeWidth={1.75} />{title}
+    <section aria-label={title} className={cx('rounded-md px-3 py-2', calloutFrame('warning'))}>
+      <button aria-expanded={!collapsed} onClick={toggle} className="flex w-full items-center gap-2 text-left text-lg font-semibold text-warning-text">
+        <ToneIcon tone="warning" className="size-5 shrink-0" />{title}
         <ChevronDown aria-hidden className={cx('ml-auto size-4 transition-transform', !collapsed && 'rotate-180')} strokeWidth={1.75} />
       </button>
       {!collapsed && (
-        <ul className={cx('mt-1 flex flex-col gap-1 pl-6', items.length > 1 && 'list-disc marker:text-warning-text')}>
+        <ul className={cx('mt-1 flex flex-col gap-1 pl-7', items.length > 1 && 'list-disc marker:text-warning-text')}>
           {items.slice(0, max).map((i) => {
             const body = <><span className="block text-ink">{i.title}</span>{i.detail && <span className="block text-sm text-label">{i.detail}</span>}</>
             return <li key={i.key}>{i.to ? <Link to={i.to} onClick={i.onClick} className="block rounded-sm py-0.5 hover:underline">{body}</Link> : i.onClick ? <button onClick={i.onClick} className="block w-full py-0.5 text-left hover:underline">{body}</button> : <div className="py-0.5">{body}</div>}</li>
@@ -564,7 +565,7 @@ export function BulkPickDialog({ title, label, options, note, onConfirm, onClose
         <p className="text-base text-label">{empty}</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <Field label={label}><select className={inputCls} value={value} onChange={(e) => setValue(e.target.value)}>{options.map(([v, l, disabled]) => <option key={v} value={v} disabled={disabled}>{l}</option>)}</select></Field>
+          <Field label={label}><Select className="w-full" value={value} onChange={(e) => setValue(e.target.value)}>{options.map(([v, l, disabled]) => <option key={v} value={v} disabled={disabled}>{l}</option>)}</Select></Field>
           {note && <Field label={needNote ? note.label : `${note.label} (optional)`}><textarea className={cx(inputCls, 'h-20 py-2')} value={text} onChange={(e) => setText(e.target.value)} /></Field>}
         </div>
       )}
@@ -729,11 +730,12 @@ export function PrimaryCell({ icon: Icon, iconLabel, avatar, name, to, token, mo
 
 /** Boards (Pipeline, Service) show at most this many cards per column. */
 export const BOARD_CAP = 50
-/** A board column: recessed well, 14/600 title with a count pill and optional muted figure, then cards. */
+/** A board column: recessed well, status dot + 14/600 title in its tone (TONE) with a count pill and optional muted figure, then cards. */
 export function BoardColumn({ title, count, figure, children, footer }: { title: string; count: number; figure?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col rounded-md bg-recessed p-2">
-      <h2 className="flex items-center gap-2 px-3 pb-2 text-base font-semibold text-strong">
+      <h2 className={cx('flex items-center gap-2 px-3 pb-2 text-base font-semibold', TONE_TEXT[TONE[title] ?? 'neutral'])}>
+        <span aria-hidden className={cx('-mr-0.5 size-2 shrink-0 rounded-full', TONE_DOT[TONE[title] ?? 'neutral'])} />
         {title}
         <CountPill n={count} />
         {figure && <span className="tabular ml-auto text-sm font-normal text-label">{figure}</span>}

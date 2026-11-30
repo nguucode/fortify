@@ -16,8 +16,8 @@ export const TONE: Record<string, Tone> = {
 }
 export const INTEREST_TONE: Record<string, Tone> = { High: 'green', Medium: 'orange', Low: 'neutral', Closed: 'neutral' }
 // Labels take the AA text color of their hue; neutral reads as label grey.
-const TEXT: Record<Tone, string> = { blue: 'text-info-text', green: 'text-success-text', orange: 'text-warning-text', red: 'text-danger-text', neutral: 'text-label' }
-const DOT: Record<string, string> = {
+export const TONE_TEXT: Record<Tone, string> = { blue: 'text-info-text', green: 'text-success-text', orange: 'text-warning-text', red: 'text-danger-text', neutral: 'text-label' }
+export const TONE_DOT: Record<string, string> = {
   blue: 'bg-info',
   green: 'bg-success',
   orange: 'bg-warning',
@@ -31,8 +31,8 @@ export function StatusCell({ status, reason, tone: toneOverride }: { status: str
   if (!tone && import.meta.env.DEV) console.warn(`Unknown status "${status}"`)
   const cell = (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap">
-      <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT[tone ?? 'neutral']}`} />
-      <span className={`font-medium ${TEXT[tone ?? 'neutral']}`}>{status}</span>
+      <span aria-hidden className={`size-2 shrink-0 rounded-full ${TONE_DOT[tone ?? 'neutral']}`} />
+      <span className={`font-medium ${TONE_TEXT[tone ?? 'neutral']}`}>{status}</span>
       {reason && <span className="truncate text-muted">· {reason}</span>}
     </span>
   )
