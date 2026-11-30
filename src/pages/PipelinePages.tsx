@@ -198,7 +198,7 @@ export function OpportunityPage() {
               const ok = !!check?.ok && !closed && canEdit
               return (
                 <Tip label={!st ? 'No more stages' : !canEdit ? editReason : ok ? `Move to ${st}` : check && !check.ok ? check.message : st}>
-                  <button aria-label={d < 0 ? 'Previous stage' : 'Next stage'} disabled={!ok} onClick={() => ok && move(st)} className="grid w-9 shrink-0 place-items-center rounded-md bg-field text-label shadow-ring hover:bg-field-hover disabled:text-muted disabled:hover:bg-surface min-[900px]:hidden">
+                  <button aria-label={d < 0 ? 'Previous stage' : 'Next stage'} disabled={!ok} onClick={() => ok && move(st)} className="grid w-9 shrink-0 place-items-center rounded-md bg-field text-label shadow-button hover:bg-field-hover disabled:text-muted disabled:hover:bg-surface min-[900px]:hidden">
                     {d < 0 ? <ChevronLeft className="size-4" strokeWidth={1.75} /> : <ChevronRight className="size-4" strokeWidth={1.75} />}
                   </button>
                 </Tip>

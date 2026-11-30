@@ -122,7 +122,7 @@ export function InboxPage() {
   return (
     <div className="flex h-full min-h-0 max-md:flex-col">
       <h1 className="sr-only">Inbox</h1>
-      <section aria-label="Conversations" className={cx('flex w-[400px] shrink-0 flex-col border-r border-line max-md:w-full', selectedId && 'max-md:hidden')}>
+      <section aria-label="Conversations" className={cx('flex w-fit shrink-0 flex-col border-r border-line max-md:w-full [&>*:not(:first-child)]:contain-inline-size', selectedId && 'max-md:hidden')}>
         <div className="flex h-12 shrink-0 items-center border-b border-line px-3">
         <div role="tablist" aria-label="Channel" className={pillTrack}>
           {TABS.map(([k, l]) => {

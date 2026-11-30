@@ -244,11 +244,11 @@ function DemoControlsButton() {
             {row('Simulate empty data', 'Lists return no rows', c.empty, () => api.setControls({ empty: !c.empty }))}
           </div>
           <div className="mt-2 flex flex-col gap-2 border-t border-fill pt-3">
-            <button className="rounded-md py-1.5 bg-field px-2.5 text-left text-sm font-medium text-ink shadow-ring hover:bg-field-hover" onClick={() => toast(`AMS sync: ${dataStore().syncRenewalOutcomes()} Decided renewals moved to Done; Won Terms matched.`, 'success')}>
+            <button className="rounded-md py-1.5 bg-field px-2.5 text-left text-sm font-medium text-ink shadow-button hover:bg-field-hover" onClick={() => toast(`AMS sync: ${dataStore().syncRenewalOutcomes()} Decided renewals moved to Done; Won Terms matched.`, 'success')}>
               Sync renewal outcome
               <span className="block text-sm font-normal text-muted">Moves Decided Renewals to Done, as the AMS would</span>
             </button>
-            <button className="h-8 rounded-md bg-field px-2.5 text-left text-sm font-medium text-ink shadow-ring hover:bg-field-hover" onClick={() => { resetData(); toast('Data reset to the seed.', 'info') }}>
+            <button className="h-8 rounded-md bg-field px-2.5 text-left text-sm font-medium text-ink shadow-button hover:bg-field-hover" onClick={() => { resetData(); toast('Data reset to the seed.', 'info') }}>
               Reset data
             </button>
           </div>

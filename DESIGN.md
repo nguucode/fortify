@@ -232,7 +232,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Well Grey** (recessed): row hover, button hover, ghost hover, skeleton bars.
 - **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
-- **Control Line** (line-control): form control and secondary button edges (inputs, selects, toggles at rest, secondary buttons). 3.16:1 on white, which passes WCAG 1.4.11.
+- **Control Line** (line-control): form control edges (inputs, selects, toggles at rest). 3.16:1 on white, which passes WCAG 1.4.11. Secondary and icon buttons take a lighter edge (`--shadow-button`, line-control at 55% of its alpha): the label identifies a button, so 1.4.11 does not require 3:1 on its edge.
 - **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker and the calendar's now line.
 - **Ink** (ink): default body and cell text.
 - **Label** (label): secondary UI text, inactive nav, ghost buttons, filter labels.
@@ -303,7 +303,8 @@ Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px r
 
 ### Shadow Vocabulary
 - **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, filter chips, global search entry.
-- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls and secondary buttons (search input, selects, toggle off-state) and hover on the global search entry and avatar.
+- **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls (search input, selects, toggle off-state) and hover on the global search entry and avatar.
+- **Button** (`--shadow-button`, line-control at 55% alpha, derived so it follows every theme and canvas): secondary buttons and every hand-built button that sits beside them (icon "More actions" triggers, stage arrows, dialog Close). Never `shadow-ring` on a button: that is the card edge.
 - **Pop** (`box-shadow: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): popovers, menus, toasts, the command palette, the hover-expanded sidebar.
 
 ### Named Rules

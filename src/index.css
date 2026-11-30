@@ -64,6 +64,8 @@
 
   --shadow-ring: 0 0 0 1px var(--color-line);
   --shadow-control: 0 0 0 1px var(--color-line-control);
+  /* Secondary and icon buttons: a lighter edge than fields. The label identifies a button, so 1.4.11 doesn't need 3:1 on its edge; fields keep line-control. */
+  --shadow-button: 0 0 0 1px oklch(from var(--color-line-control) l c h / calc(alpha * 0.55));
   --shadow-pop: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 

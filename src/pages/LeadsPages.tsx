@@ -187,7 +187,7 @@ export function LeadPage() {
               {(user.role === 'principal' || user.role === 'account-manager') && <Button onClick={() => setDialog('assign')}>Assign</Button>}
               {canWork && (
                 <Menu.Root>
-                  <Menu.Trigger aria-label="More actions" className="grid size-9 place-items-center rounded-md bg-field text-label shadow-ring hover:bg-field-hover">
+                  <Menu.Trigger aria-label="More actions" className="grid size-9 place-items-center rounded-md bg-field text-label shadow-button hover:bg-field-hover">
                     <MoreHorizontal className="size-4" strokeWidth={1.75} />
                   </Menu.Trigger>
                   <Menu.Portal>

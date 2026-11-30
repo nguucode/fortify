@@ -141,7 +141,7 @@ export function Shortcuts() {
             Single-key shortcuts
           </label>
           <div className="mt-4 flex justify-end">
-            <Dialog.Close className="h-9 rounded-md bg-field px-3 text-base font-medium text-ink shadow-ring hover:bg-field-hover">Close</Dialog.Close>
+            <Dialog.Close className="h-9 rounded-md bg-field px-3 text-base font-medium text-ink shadow-button hover:bg-field-hover">Close</Dialog.Close>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
