@@ -99,7 +99,6 @@ export function ServicePage() {
       <Button aria-pressed={mineOnly} onClick={() => setMineOnly(!mineOnly)}>
         Assigned to me
       </Button>
-      <Segmented label="Layout" className="max-md:hidden" value={list ? 'list' : 'board'} onChange={setView} options={[{ value: 'board', label: 'Board' }, { value: 'list', label: 'List' }]} />
     </>
   )
   const create = (
@@ -111,7 +110,7 @@ export function ServicePage() {
   )
   return (
     <div className="px-8 pt-6 pb-10 max-sm:px-4">
-      <PageTitle title="Service" />
+      <PageTitle title="Service" actions={<Segmented label="Layout" className="max-md:hidden" value={list ? 'list' : 'board'} onChange={setView} options={[{ value: 'board', label: 'Board' }, { value: 'list', label: 'List' }]} />} />
       {attention.length > 0 && (
         <div className="mt-4">
           <AttentionCallout title={`${attention.length} request${attention.length === 1 ? '' : 's'} need attention`} storage="session" storageKey="fortify.service.attention.collapsed" max={6} items={attention.map((r) => ({ key: r.id, title: `${r.id} · ${r.type}`, detail: waitingDays(r) > 5 ? `Waiting ${waitingDays(r)}d` : dueLabel(dueDate(r), now, false).text, to: `/service/${r.id}` }))}>
