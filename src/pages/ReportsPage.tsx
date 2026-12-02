@@ -32,6 +32,8 @@ const signedPct = (n: number | null) => (n == null || !Number.isFinite(n) ? '—
 const inR = (o: number | null | undefined, r: { from: number; to: number }) => o != null && o >= r.from && o <= r.to
 const median = (xs: number[]) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
 const monthKey = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+// Every month the range touches, so a trend keeps its time axis even when some months have no data.
+const monthsOf = (r: { from: number; to: number }) => [...new Set(Array.from({ length: r.to - r.from + 1 }, (_, i) => monthKey(r.from + i)))]
 const monthLabel = (k: string) => new Date(`${k}-01T00:00`).toLocaleDateString('en-US', { month: 'short', year: '2-digit' })
 
 type Filters = { range: { from: number; to: number }; prev: { from: number; to: number }; compare: boolean; office: string | null; producer: string | null; lines: 'all' | 'Personal' | 'Commercial' }
@@ -309,7 +311,7 @@ function ProductionReport({ data, user, f, accounts, inScope, lineOk, onTable }:
   const variance = (xs: Row[]) => (sum(xs, 'quoted') ? (sum(xs, 'bound') - sum(xs, 'quoted')) / sum(xs, 'quoted') : null)
   const canComm = user.role === 'principal' || user.role === 'admin' || user.role === 'producer'
   const comm = (xs: Row[]) => xs.reduce((n, x) => { const rate = data.carriers.find((c) => c.id === x.carrierId)?.commission?.[x.line as never] ?? 0.12; return n + x.bound * rate * (user.role === 'producer' ? producerShare(x.o.type) : 1) }, 0)
-  const months = [...new Set(now.map((x) => monthKey(x.offset)))].sort()
+  const months = monthsOf(f.range)
   const trend = months.map((m) => ({ month: monthLabel(m), personal: sum(now.filter((x) => monthKey(x.offset) === m && kindOf(x.line) === 'Personal'), 'bound'), commercial: sum(now.filter((x) => monthKey(x.offset) === m && kindOf(x.line) === 'Commercial'), 'bound') }))
   const keyOf = (x: Row) => (tab === 'line' ? x.line : tab === 'carrier' ? (data.carriers.find((c) => c.id === x.carrierId)?.name ?? '—') : tab === 'type' ? x.o.type : (data.users.find((u) => u.id === x.o.ownerId)?.name ?? '—'))
   const groups = [...new Set(now.map(keyOf))].sort()
@@ -323,7 +325,7 @@ function ProductionReport({ data, user, f, accounts, inScope, lineOk, onTable }:
         <Card label="Bound vs lowest quote" value={signedPct(variance(now))} hint="Bound premium compared with the lowest quote on the same lines" />
       </Cards>
       <Panel title="Bound premium by month">
-        {trend.length ? <LineChart data={trend} x="month" series={[{ key: 'personal', label: 'Personal lines' }, { key: 'commercial', label: 'Commercial lines' }]} summary={`Bound premium by month, ${trend.length} months`} /> : <p className="text-base text-label">Nothing bound in this range.</p>}
+        {now.length ? <LineChart data={trend} x="month" series={[{ key: 'personal', label: 'Personal lines' }, { key: 'commercial', label: 'Commercial lines' }]} summary={`Bound premium by month, ${trend.length} months`} /> : <p className="text-base text-label">Nothing bound in this range.</p>}
       </Panel>
       <div className="mt-4">
         <Panel>
@@ -420,7 +422,7 @@ function RetentionReport({ data, user, f, accounts, inScope, lineOk, onTable }: 
         <Card label="Terms lost" value={String(lost.length)} better="down" tone={when(lost.length, BAD)} delta={delta(lost.length, ended(f.prev).filter((t) => LOST.includes(t.status)).length, f)} />
         <Card label="Premium lost" value={money(prem(lost))} full={fmtUsdFull(prem(lost))} better="down" tone={when(prem(lost), BAD)} />
       </Cards>
-      <div className="grid grid-cols-[3fr_2fr] gap-4 max-lg:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4 max-lg:grid-cols-1">
         <Panel title="Monthly policy retention"><LineChart data={trend} x="month" series={[{ key: 'retention', label: 'Retention %' }]} summary="Monthly policy retention, last 12 months" format={(n) => `${n}%`} fullFormat={(n) => `${n.toFixed(1)}%`} /></Panel>
         <Panel title="Lost by outcome">
           <Table head={['Outcome', 'Terms', 'Premium lost', 'Share']} rows={LOST.map((s) => { const xs = lost.filter((t) => t.status === s); return [s, xs.length, fmtUsdFull(prem(xs)), pct(lost.length ? xs.length / lost.length : null, 0)] })} links={LOST.map((s) => `/policies?view=${s === 'Canceled' ? 'canceled' : 'expired'}`)} empty="No Terms lost in this range." />
@@ -484,7 +486,7 @@ function CommissionReport({ data, user, f, accounts, inScope, lineOk, onTable, s
   const amt = (x: (typeof now)[number]) => (own ? x.producer : x.agency)
   const total = (xs: typeof now) => xs.reduce((n, x) => n + amt(x), 0)
   const pipe = data.opportunities.filter((o) => OPEN.includes(o.stage) && inScope(accounts.get(o.accountId)) && o.lines.some(lineOk)).reduce((n, o) => { const c = commissionFor(o, data.quotes, data.carriers); return n + (own ? c.producer : c.agency) }, 0)
-  const months = [...new Set(now.map((x) => monthKey(x.offset)))].sort()
+  const months = monthsOf(f.range)
   const trend = months.map((m) => ({ month: monthLabel(m), new: Math.round(total(now.filter((x) => monthKey(x.offset) === m && x.isNew))), renewal: Math.round(total(now.filter((x) => monthKey(x.offset) === m && !x.isNew))) }))
   const producers = own ? [] : data.users.filter((u) => u.role === 'producer' && now.some((x) => x.producerId === u.id))
   const carriers = data.carriers.filter((c) => now.some((x) => x.carrierId === c.id))

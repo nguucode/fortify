@@ -67,7 +67,7 @@ export function LineChart({ data, x, series, summary, height = 200, format = fmt
             <YAxis {...axis} width={56} tickFormatter={format} />
             <Tooltip {...tooltipStyle} formatter={(v: number) => fullFormat(v)} />
             {series.map((s, i) => (
-              <Line key={s.key} dataKey={s.key} name={s.label} type="monotone" stroke={i === 0 ? BLUE : MUTED} strokeWidth={i === 0 ? 1.5 : 1} strokeDasharray={i === 0 ? undefined : '4 3'} dot={false} activeDot={{ r: 3 }} isAnimationActive={!reduced()} />
+              <Line key={s.key} dataKey={s.key} name={s.label} type="monotone" stroke={i === 0 ? BLUE : MUTED} strokeWidth={i === 0 ? 1.5 : 1} strokeDasharray={i === 0 ? undefined : '4 3'} dot={{ r: 2, strokeWidth: 0, fill: i === 0 ? BLUE : MUTED }} activeDot={{ r: 3.5 }} isAnimationActive={!reduced()} />
             ))}
           </RLineChart>
         </ResponsiveContainer>

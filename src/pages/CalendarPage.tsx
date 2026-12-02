@@ -181,7 +181,7 @@ export function CalendarPage() {
             setMove({ id: t.id, x0: e.clientX, y0: e.clientY, start, day, to: start, toDay: day, moved: false })
           }}
           onClick={(e) => { if (justMoved.current) { e.preventDefault(); justMoved.current = false } }}
-          className={cx('absolute inset-x-1 z-[5] flex flex-col justify-start overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', done && 'opacity-55', movable && 'cursor-grab touch-none', dragging && 'z-30 cursor-grabbing shadow-pop')}
+          className={cx('absolute inset-x-1 z-[5] flex flex-col overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', oneLine ? 'justify-center' : 'justify-start', done && 'opacity-55', movable && 'cursor-grab touch-none', dragging && 'z-30 cursor-grabbing shadow-pop')}
           style={{ top, height, ...evColor(t) }}
         >
           <span className="flex items-center gap-1 font-medium">
