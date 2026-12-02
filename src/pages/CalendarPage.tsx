@@ -116,7 +116,7 @@ export function CalendarPage() {
       <Popover.Root key={t.id}>
         <Popover.Trigger
           onPointerDown={(e) => e.stopPropagation()}
-          className={cx('absolute inset-x-1 z-[5] overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', done && 'opacity-55')}
+          className={cx('absolute inset-x-1 z-[5] flex flex-col justify-start overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', done && 'opacity-55')}
           style={{ top, height, ...evColor(t) }}
         >
           <span className="flex items-center gap-1 font-medium">
