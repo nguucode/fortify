@@ -111,6 +111,7 @@ export function CalendarPage() {
     const top = ((Math.max(start, START) - START) / SLOT) * ROW
     const height = Math.max(ROW, (Math.min(len, END - start) / SLOT) * ROW - 2)
     const done = t.status === 'Done'
+    const oneLine = height < 36 // room for title + time rows (2 × 16px line + padding)
     return (
       <Popover.Root key={t.id}>
         <Popover.Trigger
@@ -120,10 +121,10 @@ export function CalendarPage() {
         >
           <span className="flex items-center gap-1 font-medium">
             {done && <Check aria-label="Done" className="size-3 shrink-0" />}
-            <span className={cx('truncate', done && 'line-through')}>{t.title}</span>
-            {height < 2 * ROW && <span className="shrink-0 font-normal opacity-80">{fmtTime(t.dueTime!)}</span>}
+            <span className={cx('min-w-0 flex-1 truncate', done && 'line-through')}>{t.title}</span>
+            {oneLine && <span className="tabular shrink-0 font-normal opacity-80">{fmtTime(t.dueTime!)}</span>}
           </span>
-          <span className={cx('block truncate opacity-80', height < 2 * ROW && 'hidden')}>{fmtTime(t.dueTime!)}{t.type === 'Meeting' ? ` – ${fmtTime(hhmm(Math.min(start + len, 24 * 60 - 1)))}` : ''}</span>
+          <span className={cx('block truncate opacity-80', oneLine && 'hidden')}>{fmtTime(t.dueTime!)}{t.type === 'Meeting' ? ` – ${fmtTime(hhmm(Math.min(start + len, 24 * 60 - 1)))}` : ''}</span>
         </Popover.Trigger>
         <TaskPopover t={t} onEdit={() => setSheet({ task: t })} onComplete={() => complete(t)} />
       </Popover.Root>
