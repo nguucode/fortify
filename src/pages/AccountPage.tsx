@@ -10,6 +10,7 @@ import { AccountFormSheet, ArchiveDialog, ContactSheet, LinkedAccounts, ManageCo
 import { ActivityTab, DetailsPanel, DocumentsTab, RenewalsTab, SalesTab } from './AccountPanels'
 import { AccountCertificates } from './CertificatesPages'
 import { canSeeAccount } from '@/domain/access'
+import { needsQuote } from '@/domain/xdates'
 import { KeyValue, mini, Panel, RecordHeader, TabBar, useTab } from '@/components/patterns'
 import { Avatar, Button, Callout, cx, Due } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
@@ -125,8 +126,7 @@ export function AccountPage() {
             <div className="grid grid-cols-[1fr_360px] gap-4 max-lg:grid-cols-1">
               <div className="flex flex-col gap-4">
                 {(() => {
-                  const w = a.kind === 'Business' ? 90 : 45
-                  const x = xdates.filter((v) => v.xDateOffset >= 0 && v.xDateOffset <= w && v.interestLevel !== 'Closed' && !v.opportunityId).sort((m, n) => m.xDateOffset - n.xDateOffset)[0]
+                  const x = xdates.filter((v) => needsQuote(v, a, v.opportunityId ? data.opportunities.find((o) => o.id === v.opportunityId) : undefined)).sort((m, n) => m.xDateOffset - n.xDateOffset)[0]
                   return x ? (
                     <Callout tone="info" action={<Link to={`/accounts/${a.id}?tab=sales`} className="inline-flex h-8 items-center font-medium text-link hover:underline">Start quote</Link>}>
                       {x.line} elsewhere expires in {x.xDateOffset} days

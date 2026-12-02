@@ -32,6 +32,7 @@ import { addMonths, canQuoteTransition, canServiceTransition, checkStageMove, ne
 import { daysBetween, formatUSDate, resolveOffset } from '@/mock/dates'
 import { addBusinessHours, businessHoursBetween, slaHours } from '@/domain/sla'
 import { unknownTokens } from '@/domain/templates'
+import { inQuoteWindow, quoteWindow } from '@/domain/xdates'
 import { START_WORDS, STOP_WORDS } from '@/domain/sms'
 
 /**
@@ -772,9 +773,8 @@ export function createDataStore(seed: Dataset, today: Date = new Date()) {
       const xid = prev?.id ?? seq('xdt-', s.xDates)
       const next = { ...(prev ?? { id: xid, premium: null, interestLevel: 'Medium' as const, source: { kind: 'manual' as const } }), ...input, id: xid } as Dataset['xDates'][number]
       const account = must(s.accounts.find((a) => a.id === next.accountId), 'Account')
-      const window = account.kind === 'Business' ? 90 : 45
-      const opens = next.xDateOffset - window
-      const inWindow = opens <= 0 && next.xDateOffset >= 0
+      const opens = next.xDateOffset - quoteWindow(account)
+      const inWindow = inQuoteWindow(next, account)
       let tasks = s.tasks
       const open = next.followUpTaskId ? tasks.find((t) => t.id === next.followUpTaskId && t.status === 'Open') : undefined
       const cancel = (note: string) => { tasks = tasks.map((t) => (t.id === open!.id ? { ...t, status: 'Canceled', closeNote: note, doneOffset: 0 } : t)) }

@@ -9,7 +9,7 @@ import { Widget, AgencyPipeline, AmsSync, CertificateApprovals, CertificatesWait
 import { Avatar, Button, CountPill, cx, Due, RateChange, Segmented, SubHeading, Tip } from '@/components/ui/primitives'
 import { StageCell, StatusCell } from '@/components/ui/status'
 import { changePct, isHighRisk } from './RenewalsPages'
-import { quoteWindow } from './XDatesPages'
+import { quoteWindow } from '@/domain/xdates'
 import { AttentionCallout, mini, PageTitle, type AttentionItem } from '@/components/patterns'
 import { dueTone } from '@/domain/urgency'
 

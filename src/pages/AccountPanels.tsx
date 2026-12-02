@@ -12,6 +12,7 @@ import { DataTable, Field, inputCls, KeyValue, mini, Panel, Sheet, SheetCancel, 
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
 import { Button, cx, Due, RateChange, Segmented, Select, SubHeading, Tip } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
+import { quoteWindow } from '@/domain/xdates'
 import { EmptyState } from '@/components/ui/states'
 import { useCompleteTask } from './TaskSheet'
 
@@ -377,7 +378,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
                 <button onClick={() => setXd(x)} className="min-w-0 truncate text-left text-strong hover:text-link hover:underline">{x.line} · {x.currentCarrier}</button>
                 <span className="tabular text-right text-sm text-label max-md:hidden">{x.premium ? usd(x.premium) : '—'}</span>
                 <span className="tabular text-sm">{dateOf(x.xDateOffset)}</span>
-                <span className={cx('text-right text-sm max-md:hidden', x.xDateOffset < 0 ? 'text-muted' : 'text-label')}><Due tone={x.xDateOffset < 0 ? null : dueTone(x.xDateOffset, account.kind === 'Business' ? 90 : 45)}>{x.xDateOffset < 0 ? 'passed' : `${x.xDateOffset} days`}</Due></span>
+                <span className={cx('text-right text-sm max-md:hidden', x.xDateOffset < 0 ? 'text-muted' : 'text-label')}><Due tone={x.xDateOffset < 0 ? null : dueTone(x.xDateOffset, quoteWindow(account))}>{x.xDateOffset < 0 ? 'passed' : `${x.xDateOffset} days`}</Due></span>
                 <span className="text-sm text-label max-md:hidden">{x.interestLevel}</span>
                 <span className="text-sm max-md:hidden">{o ? <Link to={`/pipeline/${o.id}`} className="text-link hover:underline">{o.stage}</Link> : <span className="text-muted">—</span>}</span>
               </li>

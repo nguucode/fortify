@@ -6,17 +6,17 @@ import { CalendarClock, Plus } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { dateOf, offsetOfDate, usd, useLookups, useMutate } from '@/app/hooks'
 import { canEditOpportunity, visibleAccounts } from '@/domain/access'
-import type { Account, InterestLevel, Line, XDate } from '@/domain/types'
+import type { InterestLevel, Line, XDate } from '@/domain/types'
 import { Confirm, DataTable, Field, Gate, inputCls, KeyValue, PageTitle, Sheet, SheetCancel, ViewTabs, useView, type Column, type FilterDef } from '@/components/patterns'
 import { Button, Callout, cx, Due, SubHeading, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
+import { needsQuote, quoteWindow } from '@/domain/xdates'
 import { INTEREST_TONE, StageCell, StatusCell, TONE_TEXT } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 
 const PL: Line[] = ['Auto', 'Home', 'Umbrella', 'Renters', 'Condo', 'Flood', 'Boat']
 const CL: Line[] = ['BOP', 'GL', 'WC', 'Commercial auto']
 const VIEWS = ['Next 90 days', 'Passed', 'All']
-export const quoteWindow = (a: Pick<Account, 'kind'>) => (a.kind === 'Business' ? 90 : 45)
 const isoOf = (off: number) => {
   const d = new Date()
   d.setDate(d.getDate() + off)
@@ -47,7 +47,7 @@ export function XDatesPage() {
     { k: 'interest', label: 'Interest', opts: (['High', 'Medium', 'Low', 'Closed'] as const).map((l) => [l, l]) },
   ]
   const opp = (x: XDate) => (x.opportunityId ? data.opportunities.find((o) => o.id === x.opportunityId) : undefined)
-  const due = (x: XDate) => { const a = scoped.get(x.accountId)!; return x.xDateOffset >= 0 && x.xDateOffset <= quoteWindow(a) && x.interestLevel !== 'Closed' && (!opp(x) || opp(x)!.stage === 'Lost') }
+  const due = (x: XDate) => needsQuote(x, scoped.get(x.accountId)!, opp(x))
   const dueCount = all.filter(due).length
   const openId = params.get('xdate')
   const open = openId ? data.xDates.find((x) => x.id === openId) : undefined
@@ -126,7 +126,7 @@ export function XDateDrawer({ xdate, accountId: lockedAccount, onClose }: { xdat
   const quoteReason = user.role === 'admin' ? 'Admins have read-only access to Opportunities' : 'Account Managers can create Cross-sell Opportunities only'
   if (!editing && xdate) {
     const win = account ? quoteWindow(account) : 45
-    const inWindow = xdate.xDateOffset >= 0 && xdate.xDateOffset <= win && xdate.interestLevel !== 'Closed' && (!opp || opp.stage === 'Lost')
+    const inWindow = account ? needsQuote(xdate, account, opp) : false
     const tone = dueTone(xdate.xDateOffset, win)
     const missing = [!xdate.currentAgency && 'current agency', !xdate.policyNumber && 'policy number', !xdate.premium && 'premium', !xdate.notes && 'notes'].filter(Boolean) as string[]
     const stat = (label: string, value: ReactNode, sub: ReactNode, valueTone = 'text-strong') => (

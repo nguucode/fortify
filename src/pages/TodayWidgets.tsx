@@ -15,6 +15,7 @@ import { dueTone } from '@/domain/urgency'
 import { INTEREST_TONE, StatusCell } from '@/components/ui/status'
 import { fmtTime, TaskSheet, useCompleteTask } from './TaskSheet'
 import { changePct, useRisk } from './RenewalsPages'
+import { inQuoteWindow } from '@/domain/xdates'
 
 export function Widget({ title, count, to, figures, children, toolbar }: { title: string; count?: number; to?: string; figures?: ReactNode; toolbar?: ReactNode; children: ReactNode }) {
   return (
@@ -58,7 +59,6 @@ export function UpcomingXDates() {
         <ul className="divide-y divide-fill border-t border-fill">
           {list.slice(0, 6).map((x) => {
             const a = account(x.accountId)!
-            const w = a.kind === 'Business' ? 90 : 45
             const task = x.followUpTaskId ? data.tasks.find((t) => t.id === x.followUpTaskId) : undefined
             return (
               <li key={x.id}>
@@ -70,7 +70,7 @@ export function UpcomingXDates() {
                   <span className="tabular text-right text-sm">{dateOf(x.xDateOffset)}<span className="block text-muted">{inDays(x.xDateOffset)}</span></span>
                   <span className="flex items-center gap-2">
                     {/* fixed icon slot so the interest status starts at the same x in every row */}
-                    <span className="flex size-4 shrink-0">{x.xDateOffset <= w && <Tip label={`Quote window open.${task ? ` A Task was created on ${dateOf(task.dueOffset)}.` : ''}`}><Info aria-label="Quote window open" className="size-4 text-link" strokeWidth={1.75} /></Tip>}</span>
+                    <span className="flex size-4 shrink-0">{inQuoteWindow(x, a) && <Tip label={`Quote window open.${task ? ` A Task was created on ${dateOf(task.dueOffset)}.` : ''}`}><Info aria-label="Quote window open" className="size-4 text-link" strokeWidth={1.75} /></Tip>}</span>
                     {(() => { const lvl = x.interestLevel === 'High' ? 'High' : x.interestLevel === 'Low' ? 'Low' : 'Medium'; return <StatusCell status={lvl} tone={INTEREST_TONE[lvl]} /> })()}
                   </span>
                 </button>
