@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { bulkSummary } from '@/app/bulk'
 import { useToast } from '@/components/ui/toast'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -8,9 +8,9 @@ import { dateOf, offsetOfDate, usd, useLookups, useMutate } from '@/app/hooks'
 import { canEditOpportunity, visibleAccounts } from '@/domain/access'
 import type { Account, InterestLevel, Line, XDate } from '@/domain/types'
 import { Confirm, DataTable, Field, Gate, inputCls, KeyValue, PageTitle, Sheet, SheetCancel, ViewTabs, useView, type Column, type FilterDef } from '@/components/patterns'
-import { Button, Callout, cx, Due, Tip, Select } from '@/components/ui/primitives'
+import { Button, Callout, cx, Due, SubHeading, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
-import { INTEREST_TONE, StageCell, StatusCell } from '@/components/ui/status'
+import { INTEREST_TONE, StageCell, StatusCell, TONE_TEXT } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 
 const PL: Line[] = ['Auto', 'Home', 'Umbrella', 'Renters', 'Condo', 'Flood', 'Boat']
@@ -124,29 +124,66 @@ export function XDateDrawer({ xdate, accountId: lockedAccount, onClose }: { xdat
   const sourceLabel = xdate?.source?.kind === 'lead' ? `Lead ${xdate.source.id}` : xdate?.source?.kind === 'lost-opportunity' ? 'Lost opportunity' : xdate?.source?.kind === 'cancellation' ? 'Cancellation request' : 'Manual'
   const canQuote = account ? canEditOpportunity(user, account, account.status === 'Client' ? 'Cross-sell' : 'New business') && (user.role !== 'account-manager' || account.status === 'Client') : false
   const quoteReason = user.role === 'admin' ? 'Admins have read-only access to Opportunities' : 'Account Managers can create Cross-sell Opportunities only'
-  if (!editing && xdate)
+  if (!editing && xdate) {
+    const win = account ? quoteWindow(account) : 45
+    const inWindow = xdate.xDateOffset >= 0 && xdate.xDateOffset <= win && xdate.interestLevel !== 'Closed' && (!opp || opp.stage === 'Lost')
+    const tone = dueTone(xdate.xDateOffset, win)
+    const missing = [!xdate.currentAgency && 'current agency', !xdate.policyNumber && 'policy number', !xdate.premium && 'premium', !xdate.notes && 'notes'].filter(Boolean) as string[]
+    const stat = (label: string, value: ReactNode, sub: ReactNode, valueTone = 'text-strong') => (
+      <div className="min-w-0 rounded-md bg-recessed p-3">
+        <p className="text-sm text-label">{label}</p>
+        <p className={cx('tabular truncate text-metric font-semibold', valueTone)}>{value}</p>
+        {sub && <p className="truncate text-sm text-label">{sub}</p>}
+      </div>
+    )
     return (
-      <Sheet open onOpenChange={(v) => !v && onClose()} title={`${xdate.line} · ${xdate.currentCarrier}`} description={account?.name} footer={<><SheetCancel>Close</SheetCancel>{user.role !== 'admin' && <Button onClick={() => setEditing(true)}>Edit</Button>}{user.role !== 'admin' && xdate.xDateOffset < 0 && (!opp || ['Won', 'Lost'].includes(opp.stage)) && (xdate.interestLevel === 'Closed' ? <Tip label="Change the interest level from Closed first."><span tabIndex={0}><Button disabled>Roll forward</Button></span></Tip> : <Button onClick={() => mutate((s) => s.rollForwardXDate(xdate.id, user.id)).then((d) => toast(`Rolled forward to ${d}`, 'success'))}>Roll forward</Button>)}{opp && opp.stage !== 'Lost' ? <Button variant="primary" onClick={() => navigate(`/pipeline/${opp.id}`)}>Open Opportunity</Button> : <Gate allowed={canQuote} reason={quoteReason}><Button variant="primary" onClick={() => setQuoting(true)}>Start quote</Button></Gate>}</>}>
-        <KeyValue
-          items={[
-            ['Account', <Link key="a" to={`/accounts/${xdate.accountId}?tab=sales`} className="text-link hover:underline">{account?.name}</Link>],
-            ['Line', xdate.line],
-            ['Current carrier', xdate.currentCarrier],
-            ['Current agency', xdate.currentAgency ?? null],
-            ['Policy number', xdate.policyNumber ?? null],
-            ['X-date', `${dateOf(xdate.xDateOffset)} (${xdate.xDateOffset < 0 ? 'passed' : `${xdate.xDateOffset} days`})`],
-            ['Term', `${xdate.termMonths ?? 12} months`],
-            ['Premium', xdate.premium ? usd(xdate.premium) : null],
-            ['Interest', <StatusCell key="i" status={xdate.interestLevel} tone={INTEREST_TONE[xdate.interestLevel]} />],
-            ['Source', xdate.source?.kind === 'lost-opportunity' && xdate.source.id ? <Link key="s" to={`/pipeline/${xdate.source.id}`} className="text-link hover:underline">{sourceLabel}</Link> : sourceLabel],
-            ['Follow-up', task ? `${task.title} · ${task.status === 'Open' ? `due ${dateOf(task.dueOffset)}` : task.status === 'Canceled' ? 'Follow-up canceled' : 'Done'}` : null],
-            ['Opportunity', opp ? <Link key="o" to={`/pipeline/${opp.id}`} className="text-link hover:underline">{opp.stage}</Link> : null],
-            ['Notes', xdate.notes ?? null],
-          ]}
-        />
+      <Sheet open onOpenChange={(v) => !v && onClose()} title={`${xdate.line} · ${xdate.currentCarrier}`} description={<Link to={`/accounts/${xdate.accountId}?tab=sales`} className="text-link hover:underline">{account?.name}</Link>} footer={<><SheetCancel>Close</SheetCancel>{user.role !== 'admin' && <Button onClick={() => setEditing(true)}>Edit</Button>}{user.role !== 'admin' && xdate.xDateOffset < 0 && (!opp || ['Won', 'Lost'].includes(opp.stage)) && (xdate.interestLevel === 'Closed' ? <Tip label="Change the interest level from Closed first."><span tabIndex={0}><Button disabled>Roll forward</Button></span></Tip> : <Button onClick={() => mutate((s) => s.rollForwardXDate(xdate.id, user.id)).then((d) => toast(`Rolled forward to ${d}`, 'success'))}>Roll forward</Button>)}{opp && opp.stage !== 'Lost' ? <Button variant="primary" onClick={() => navigate(`/pipeline/${opp.id}`)}>Open Opportunity</Button> : <Gate allowed={canQuote} reason={quoteReason}><Button variant="primary" onClick={() => setQuoting(true)}>Start quote</Button></Gate>}</>}>
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-3 gap-3">
+              {stat('X-date', xdate.xDateOffset < 0 ? 'Passed' : xdate.xDateOffset === 0 ? 'Today' : `${xdate.xDateOffset} days`, <Due tone={tone} icon={false}>{dateOf(xdate.xDateOffset)}</Due>, tone === 'overdue' ? 'text-danger-text' : tone === 'soon' ? 'text-warning-text' : 'text-strong')}
+              {stat('Premium', xdate.premium ? usd(xdate.premium) : '—', `${xdate.termMonths ?? 12}-month term`, xdate.premium ? 'text-strong' : 'text-muted')}
+              {stat('Interest', xdate.interestLevel, xdate.interestLevel === 'Closed' ? 'Not pursuing' : null, INTEREST_TONE[xdate.interestLevel] === 'neutral' ? 'text-strong' : TONE_TEXT[INTEREST_TONE[xdate.interestLevel]])}
+            </div>
+            {inWindow && <Callout tone="warning">Inside the {win}-day quote window with no Opportunity yet.</Callout>}
+          </div>
+          <section className="flex flex-col gap-2">
+            <SubHeading>Current coverage</SubHeading>
+            <KeyValue
+              items={[
+                ['Carrier', xdate.currentCarrier],
+                ...(xdate.currentAgency ? [['Agency', xdate.currentAgency] as [string, ReactNode]] : []),
+                ...(xdate.policyNumber ? [['Policy number', <span key="p" className="tabular">{xdate.policyNumber}</span>] as [string, ReactNode]] : []),
+              ]}
+            />
+          </section>
+          <section className="flex flex-col gap-2">
+            <SubHeading>Tracking</SubHeading>
+            <KeyValue
+              items={[
+                ['Source', xdate.source?.kind === 'lost-opportunity' && xdate.source.id ? <Link key="s" to={`/pipeline/${xdate.source.id}`} className="text-link hover:underline">{sourceLabel}</Link> : sourceLabel],
+                ['Opportunity', opp ? <Link key="o" to={`/pipeline/${opp.id}`} className="text-link hover:underline"><StageCell stage={opp.stage} /></Link> : <span key="o" className="text-muted">None yet</span>],
+                ['Follow-up', task ? <span key="f">{task.title} · {task.status === 'Open' ? <Due tone={dueTone(task.dueOffset)}>due {dateOf(task.dueOffset)}</Due> : task.status === 'Canceled' ? <span className="text-muted">canceled</span> : <span className="text-muted">done</span>}</span> : <span key="f" className="text-muted">No follow-up task</span>],
+              ]}
+            />
+          </section>
+          {xdate.notes && (
+            <section className="flex flex-col gap-2">
+              <SubHeading>Notes</SubHeading>
+              <p className="whitespace-pre-line text-base text-ink [overflow-wrap:anywhere]">{xdate.notes}</p>
+            </section>
+          )}
+          {missing.length > 0 && (
+            <p className="text-sm text-muted">
+              Not recorded: {missing.join(', ')}.{' '}
+              {user.role !== 'admin' && <button type="button" onClick={() => setEditing(true)} className="text-link hover:underline">Add details</button>}
+            </p>
+          )}
+        </div>
         {quoting && <StartQuoteDialog xdate={xdate} onClose={() => setQuoting(false)} />}
       </Sheet>
     )
+  }
   return (
     <Sheet open onOpenChange={(v) => !v && onClose()} title={xdate ? 'Edit X-date' : 'Add X-date'} footer={<><SheetCancel /><Button variant="primary" onClick={() => trySave().catch(() => {})}>Save X-date</Button></>}>
       <div className="flex flex-col gap-4">
