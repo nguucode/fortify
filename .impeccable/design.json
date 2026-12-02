@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T05:58:09Z",
+  "generatedAt": "2026-12-02T06:01:24Z",
   "title": "Design System: Fortify",
   "extensions": {
     "colorMeta": {
@@ -33,6 +33,36 @@
           "oklch(87% 0 0)",
           "oklch(95% 0 0)"
         ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(87% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "canonical": "#fff"
+      },
+      "field-hover": {
+        "role": "neutral",
+        "displayName": "Field Hover",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(25% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(75% 0 0)",
+          "oklch(87% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "canonical": "oklch(96.5% 0 0)"
       },
       "recessed": {
         "role": "neutral",
@@ -319,6 +349,21 @@
           "oklch(95% 0.004 17.7)"
         ]
       },
+      "danger-solid": {
+        "role": "status",
+        "displayName": "Danger Solid",
+        "tonalRamp": [
+          "oklch(15% 0.095 25.3)",
+          "oklch(25% 0.142 25.3)",
+          "oklch(38% 0.201 25.3)",
+          "oklch(50% 0.237 25.3)",
+          "oklch(62% 0.213 25.3)",
+          "oklch(75% 0.142 25.3)",
+          "oklch(87% 0.071 25.3)",
+          "oklch(95% 0.028 25.3)"
+        ],
+        "canonical": "oklch(50.5% 0.213 27.5)"
+      },
       "warning": {
         "role": "status",
         "displayName": "Warning",
@@ -461,6 +506,11 @@
         "purpose": "Popovers, menus, toasts, the command palette, the hover-expanded sidebar."
       },
       {
+        "name": "solid",
+        "value": "@utility solid: 1px edge 6% darker than --solid, linear-gradient(oklch(1 0 0 / 0.06), transparent), inset 0 0.5px 1px oklch(1 0 0 / 0.2), inset 0 -1px 1.2px 0.35px oklch(0 0 0 / 0.18); hover mixes 12% black, pressed 24% black with inset 0 1.5px 2px oklch(0 0 0 / 0.45)",
+        "purpose": "Lit fill of Primary and Danger buttons only. Never on a surface."
+      },
+      {
         "name": "focus",
         "value": "outline: 2px solid var(--color-primary); outline-offset: 2px",
         "purpose": "Universal focus-visible ring, everywhere."
@@ -552,7 +602,7 @@
       "name": "Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Button: one size (36px, 8px radius, 12px padding, 6px icon gap, 14/500). Primary (the one blue per toolbar, far right) and Danger (destructive confirm only) use the solid recipe; Secondary is white with the control line and a Link label; Ghost for top-bar icons; Toggle is Secondary + aria-pressed.",
+      "description": "Button: one size (36px, 8px radius, 12px padding, 6px icon gap, 14/500). Primary (the one blue per toolbar, far right) and Danger (destructive confirm only) use the solid recipe; Secondary is the Field fill with the control line and a Link label; Ghost for top-bar icons; Toggle is Secondary + aria-pressed.",
       "html": "<div class=\"ds-row\"><button class=\"ds-btn ds-pri\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg> New account</button><button class=\"ds-btn ds-sec\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 3H2l8 9.46V19l4 2v-8.54L22 3z\"/></svg> Filters</button><button class=\"ds-btn ds-sec\" aria-pressed=\"true\">Assigned to me <span class=\"ds-pill\">12</span></button><button class=\"ds-btn ds-ghost\" aria-label=\"Notifications\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg></button><button class=\"ds-btn ds-dgr\">Delete</button><button class=\"ds-btn ds-sec\" disabled>Export</button></div>",
       "css": ".ds-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; } .ds-btn { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px; border:0; border-radius:8px; font-family:'Inter Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing:-0.16px; font-size:14px; line-height:21px; font-weight:500; white-space:nowrap; cursor:pointer; transition:background-color 150ms, color 150ms, border-color 150ms, box-shadow 150ms; } .ds-btn:focus-visible { outline:2px solid var(--color-primary, oklch(57.72% 0.2324 260)); outline-offset:2px; } .ds-btn:disabled { opacity:.5; cursor:not-allowed; } .ds-sec { background:var(--color-field, #fff); color:var(--color-link, oklch(42.4% 0.199 265.6)); box-shadow:0 0 0 1px var(--color-line-control, oklch(14.5% 0 0 / 0.2)); } .ds-sec:hover:not(:disabled), .ds-sec[aria-pressed=true] { background:var(--color-field-hover, oklch(96.5% 0 0)); } .ds-sec[aria-pressed=true] { color:var(--color-strong, oklch(14.5% 0 0)); } .ds-pri { --solid:var(--color-primary, oklch(57.72% 0.2324 260)); color:#fff; background-color:var(--solid); background-image:linear-gradient(oklch(1 0 0 / 0.06), transparent); border:1px solid oklch(from var(--solid) calc(l - 0.06) c h); box-shadow:inset 0 0.5px 1px oklch(1 0 0 / 0.2), inset 0 -1px 1.2px 0.35px oklch(0 0 0 / 0.18); } .ds-pri:hover:not(:disabled) { background-color:color-mix(in oklab, var(--solid) 88%, black); } .ds-pri:active:not(:disabled) { background-color:color-mix(in oklab, var(--solid) 76%, black); background-image:none; box-shadow:inset 0 1.5px 2px oklch(0 0 0 / 0.45), inset 0 -0.5px 1px oklch(1 0 0 / 0.2); } .ds-dgr { --solid:var(--color-danger, oklch(63.7% 0.237 25.3)); color:#fff; background-color:var(--solid); background-image:linear-gradient(oklch(1 0 0 / 0.06), transparent); border:1px solid oklch(from var(--solid) calc(l - 0.06) c h); box-shadow:inset 0 0.5px 1px oklch(1 0 0 / 0.2), inset 0 -1px 1.2px 0.35px oklch(0 0 0 / 0.18); } .ds-dgr:hover:not(:disabled) { background-color:color-mix(in oklab, var(--solid) 88%, black); } .ds-dgr:active:not(:disabled) { background-color:color-mix(in oklab, var(--solid) 76%, black); background-image:none; box-shadow:inset 0 1.5px 2px oklch(0 0 0 / 0.45), inset 0 -0.5px 1px oklch(1 0 0 / 0.2); } .ds-ghost { background:transparent; color:var(--color-label, oklch(43.9% 0 0)); } .ds-ghost:hover { background:var(--color-recessed, oklch(96.5% 0 0)); color:var(--color-strong, oklch(14.5% 0 0)); } .ds-pill { display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 6px; border-radius:9999px; background:var(--color-fill, oklch(92.2% 0 0)); color:var(--color-label, oklch(43.9% 0 0)); font-family:'Inter Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing:-0.16px; font-size:12px; line-height:16px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap; } .ds-pill-on { background:var(--color-selection, oklch(93.2% 0.032 255.6)); color:var(--color-link, oklch(42.4% 0.199 265.6)); } .ds-pill-alert { background:var(--color-danger-solid, oklch(50.5% 0.213 27.5)); color:#fff; }"
     },
@@ -844,7 +894,7 @@
       "Don't introduce a second accent, an orange brand color, or Cloudflare's name or mark.",
       "Don't use filled colored pills for stage or policy status.",
       "Don't put CSS borders on cards, tables, controls or popovers; borders are for shell dividers and row dividers only.",
-      "Don't use gradients, glass, or shadows outside the Ring, Control and Pop recipes.",
+      "Don't use gradients, glass, or shadows outside the Ring, Control and Pop recipes and the `solid` button recipe (Primary and Danger only).",
       "Don't use weights other than 400, 500 and 600, or a second display face.",
       "Don't pad tables to look airy, or add entrance animations.",
       "Don't use arbitrary radii, font sizes, line heights or tracking (`rounded-[5px]`, `text-[10px]`); stay on the scales above.",

@@ -4,6 +4,8 @@ description: A calm infrastructure-console grammar for a dense insurance-agency 
 colors:
   canvas: "oklch(98.75% 0 0)"
   surface: "#fff"
+  field: "#fff"
+  field-hover: "oklch(96.5% 0 0)"
   recessed: "oklch(96.5% 0 0)"
   fill: "oklch(92.2% 0 0)"
   line: "oklch(14.5% 0 0 / 0.1)"
@@ -23,6 +25,7 @@ colors:
   danger: "oklch(63.7% 0.237 25.3)"
   danger-text: "oklch(50.5% 0.213 27.5)"
   danger-tint: "oklch(93.6% 0.032 17.7 / 0.42)"
+  danger-solid: "oklch(50.5% 0.213 27.5)"
   warning: "oklch(73.9% 0.177 58.2)"
   warning-text: "oklch(55% 0.13 57.5)"
   warning-tint: "oklch(93.1% 0.107 94.6 / 0.2)"
@@ -102,20 +105,20 @@ components:
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
   button-secondary:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.field}"
     textColor: "{colors.link}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: "0 12px"
     height: "36px"
   button-secondary-hover:
-    backgroundColor: "{colors.recessed}"
+    backgroundColor: "{colors.field-hover}"
   button-ghost:
     textColor: "{colors.label}"
     rounded: "{rounded.md}"
     height: "36px"
   input-search:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.md}"
@@ -229,6 +232,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 ### Neutral
 - **Console Grey** (canvas): page background, top bar and sidebar.
 - **Paper White** (surface): tables, controls, popovers, toasts. Named `surface`, not `base`, because Tailwind v4's `text-base` size utility collides with a `base` color.
+- **Field** (field, field-hover): the fill of form controls and secondary buttons, and its hover. White and Well Grey in light mode; in dark mode one step lighter than whatever the control sits on (canvas, card, dialog, dark top bar), so an empty field still reads as a place to click.
 - **Well Grey** (recessed): row hover, button hover, ghost hover, skeleton bars.
 - **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
@@ -305,6 +309,7 @@ Flat, with ring edges. Depth is conveyed by the canvas-to-white step and a 1px r
 - **Ring** (`box-shadow: 0 0 0 1px var(--color-line)`): every resting surface: table container, filter chips, global search entry.
 - **Control** (`box-shadow: 0 0 0 1px var(--color-line-control)`): form controls, secondary buttons and every hand-built button beside them (icon "More actions" triggers, stage arrows, dialog Close), plus hover on the global search entry and avatar. Never `shadow-ring` on a button: that is the card edge.
 - **Pop** (`box-shadow: 0 0 0 1px var(--color-line), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): popovers, menus, toasts, the command palette, the hover-expanded sidebar.
+- **Solid** (`@utility solid`): the lit fill of Primary and Danger buttons only (see Buttons). Never on a surface.
 
 ### Named Rules
 **The Ring Not Border Rule.** Surfaces get edges from a ring shadow, never a CSS border. 1px `line` borders are reserved for structural shell dividers (top bar bottom, sidebar edge, Inbox channel header, sidebar footer), and `fill` borders for table row dividers.
@@ -320,16 +325,16 @@ Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px i
 ### Buttons
 Compact and quiet; only one per toolbar is blue.
 - **Shape:** 8px radius, 36px tall (one size: buttons, inputs, selects and segmented controls share the height so a mixed row lines up), 12px horizontal padding, 6px icon gap, 14px/500 label.
-- **Primary:** Action Blue fill, white label, leading "+" icon for create actions. Hover shifts to Pressed Blue.
-- **Secondary:** white with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Well Grey. The colored label and 0.2 edge make it read as a button; the edge matches inputs and selects.
+- **Primary:** Action Blue fill, white label, leading Plus icon for create actions. Drawn with the `solid` recipe (`@utility solid` in `index.css`, set `--solid`): a 1px edge 6% darker than the fill, a faint top sheen (white 6% to transparent), an inset top highlight over an inset bottom shade. Hover mixes the fill 12% toward black; pressed mixes 24%, drops the sheen and sinks with a deeper inset shadow.
+- **Secondary:** Field fill with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Field Hover. The colored label and 0.2 edge make it read as a button; the edge matches inputs and selects.
 - **Ghost:** no fill, label color; hover fills Well Grey and text goes strong. Used for icon buttons in the top bar.
 - **Toggle:** a secondary button with `aria-pressed` (Assigned to me, Mine, P0/P1/P2, renewal bands). Pressed fills Well Grey with strong text and the control ring; an optional count pill follows the label. Several mutually exclusive options are a Segmented control instead.
-- **Danger:** Danger fill, white label, Danger Text on hover. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
+- **Danger:** the `solid` recipe on the Danger fill, white label, same hover and pressed mixes as Primary. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
 - **Focus:** 2px Action Blue outline, 2px offset, everywhere.
 - **Disabled:** 50% opacity, not-allowed cursor.
 
 ### Chips
-- **Count pill** (`CountPill`): fill background, label text, 12px/500 tabular, 20px, full round. Counts only. The `alert` variant (Danger Solid, white text) is for unread and notification counts only; tab, filter and column counts stay neutral.
+- **Count pill** (`CountPill`): fill background, label text, 12px/500 tabular, 20px, full round. Counts only. The `active` variant (Selection Wash, Link text) marks the count on the active saved-view tab. The `alert` variant (Danger Solid, white text) is for unread and notification counts only; tab, filter and column counts stay neutral.
 - **Badge** (`Badge`): the same pill for words: Sample data, Read only, Primary, Next, Demo, and coverage flags (AI, WVD, P&NC). Never a status, never colored.
 - **Applied filter chip** (`FilterChip`, `FilterChips`): 28px, white with ring, 8px radius, 13px text, a 20px remove button; followed by a "Clear all" link.
 
@@ -355,7 +360,7 @@ Compact and quiet; only one per toolbar is blue.
 An 8px colored dot plus a 13px/500 label in the hue's AA text color (info-text, success-text, warning-text, danger-text; neutral is label grey), optional muted "· reason" with a tooltip. Never a filled colored pill. Unknown statuses fall back to the neutral dot. Empty status shows a muted "—".
 
 ### Data Table
-White container, ring, 8px radius (top corners only when the pagination footer closes it). 40px header row (14/600, strong) and 40px body rows with 1px fill dividers; whole-row hover in Well Grey (100ms). Sortable headers show an arrow on the active column and go link-blue on hover. The primary column carries a kind icon, the name (14/500 strong, truncated, link on hover) and a muted 13px secondary token; for agency-scope roles that token reads "Contact · Office" because Office is not a column. Empty cells show a muted "—". Dates inside 30 days render in Warning Text at 500 with a clock icon. The pagination footer is white with a ring, a fill top divider and 13px label text.
+White container, ring, 8px radius (top corners only when the pagination footer closes it). 40px header row (14/600, strong) and 40px body rows with 1px fill dividers; whole-row hover in Well Grey (100ms). Sortable headers show an arrow on the active column and go link-blue on hover. The primary column carries a kind icon, the name (14/500 strong, truncated, link on hover) and a muted 13px secondary token; for agency-scope roles that token reads "Contact · Office" because Office is not a column. Empty cells show a muted "—". Dates inside 30 days render in Warning Text at 500 with a clock icon. The pagination footer is white with a ring (no separate divider), rounded bottom corners and 13px label text.
 
 **Primary column** (`PrimaryCell`): one line, never stacked: optional kind icon, optional mono reference ID (CERT-0131, SR-10439), the name (14/500 strong, a link), then the muted 13px token. The primary column is at least 280px wide and stays sticky while the table scrolls sideways, including when a checkbox column precedes it.
 
@@ -380,7 +385,7 @@ White container, ring, 8px radius (top corners only when the pagination footer c
 **Loading:** skeleton rows only on first load, and only after 150ms, so fast loads never flash. **Refetch:** rows stay in place and a solid 2px Action Blue line runs under the header row. **Empty and error:** left-aligned, no illustration: a 24px muted (or danger) icon, a 16/500 title, a muted body, and one action.
 
 ### Inputs / Fields
-- **Style:** white, 36px, 8px radius, control-line ring, 14px text, leading 16px muted search icon; selects match.
+- **Style:** Field fill (Field Hover on hover), 36px, 8px radius, control-line ring, 14px text. Search pads 32px left for its 16px muted icon and 12px right; selects pad 10px left and 8px right before the chevron.
 - **Focus:** 2px Action Blue outline; caret in Action Blue.
 - **Toggle:** 20x36 track, fill with control ring when off, Action Blue when on.
 
@@ -421,7 +426,7 @@ A 120px, 12-month strip in each Account row, drawn from data at runtime. A 1px f
 - **Don't** introduce a second accent, an orange brand color, or Cloudflare's name or mark.
 - **Don't** use filled colored pills for stage or policy status.
 - **Don't** put CSS borders on cards, tables, controls or popovers; borders are for shell dividers and row dividers only.
-- **Don't** use gradients, glass, or shadows outside the Ring, Control and Pop recipes.
+- **Don't** use gradients, glass, or shadows outside the Ring, Control and Pop recipes and the `solid` button recipe (Primary and Danger only).
 - **Don't** use weights other than 400, 500 and 600, or a second display face.
 - **Don't** pad tables to look airy, or add entrance animations.
 - **Don't** use arbitrary radii, font sizes, line heights or tracking (`rounded-[5px]`, `text-[10px]`); stay on the scales above.
