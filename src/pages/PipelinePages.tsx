@@ -320,7 +320,8 @@ function QuoteMatrix({ o, quotes, canEdit, onRespond, incumbent, commission }: {
   const lowest = Object.fromEntries(o.lines.map((line) => [line, Math.min(...quotes.flatMap((q) => q.lines.filter((l) => l.line === line && l.premium != null && ['Quoted', 'Presented', 'Accepted'].includes(q.status)).map((l) => l.premium!)))]))
   const accept = (line: Line, quoteId: string, on: boolean) => mutate((s) => s.acceptLines(o.id, { [line]: on ? quoteId : null }), on ? `${line} accepted` : `${line} cleared`)
   return (
-    <div className="overflow-x-auto">
+    // -mx-1 px-1: room for the buttons' shadow border and focus ring, which overflow-x-auto would clip.
+    <div className="-mx-1 overflow-x-auto px-1">
       <table className={cx(mini.table, 'min-w-[640px]')}>
         <thead>
           <tr className={mini.head}>
