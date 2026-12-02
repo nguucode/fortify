@@ -139,10 +139,10 @@ export function CalendarPage() {
           <p className="text-label">{t.dueTime ? `${fmtTime(t.dueTime)}${t.type === 'Meeting' ? ` · ${t.durationMin ?? 30} min` : ''}` : 'All day'}{t.location ? ` · ${t.location}` : ''}</p>
           {t.linked && <p className="text-label">Linked to {t.linked.kind} {t.linked.id}</p>}
           {contacts.length > 0 && <p className="text-label">With {contacts.map((c) => c.name).join(', ')}</p>}
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             {t.status === 'Open' && user.role !== 'admin' && <Button onClick={onComplete}>Complete</Button>}
             <Button onClick={onEdit}>Edit</Button>
-            <Link to={`/accounts/${t.accountId}`} className="inline-flex h-8 items-center px-1 text-sm text-link hover:underline">Open account</Link>
+            <Link to={`/accounts/${t.accountId}`} className="inline-flex h-9 items-center px-1 text-base text-link hover:underline">Open account</Link>
           </div>
         </Popover.Content>
       </Popover.Portal>
