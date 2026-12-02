@@ -12,8 +12,9 @@ import { Button, cx, Segmented, Select } from '@/components/ui/primitives'
 import { PageTitle } from '@/components/patterns'
 import { fmtTime, TaskSheet, useCompleteTask } from './TaskSheet'
 
-const START = 7 * 60 // 7:00 AM
-const END = 19 * 60 // 7:00 PM
+// Full day like calendar apps; the grid scrolls to working hours on open.
+const START = 0
+const END = 24 * 60
 const SLOT = 30
 const ROW = 24 // px per 30 minutes
 const SLOTS = (END - START) / SLOT
@@ -87,6 +88,17 @@ export function CalendarPage() {
     return () => clearInterval(t)
   }, [])
   const grid = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  // Open at 7 AM, or an hour before now when today is on screen.
+  const anchorKey = isoDate(anchor)
+  useEffect(() => {
+    if (view === 'month' || !scroller.current) return
+    const t = new Date()
+    const onScreen = days.some((d) => offsetOf(d) === 0)
+    const focus = onScreen ? Math.max(0, t.getHours() * 60 + t.getMinutes() - 60) : 7 * 60
+    scroller.current.scrollTop = focus * (ROW / SLOT)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, anchorKey])
   useEffect(() => {
     const end = () => {
       if (!drag) return
@@ -215,7 +227,7 @@ export function CalendarPage() {
           })}
         </div>
       ) : (
-        <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-auto rounded-md bg-surface shadow-ring">
+        <div ref={scroller} className="mt-4 flex min-h-0 flex-1 flex-col overflow-auto rounded-md bg-surface shadow-ring">
           <div className="sticky top-0 z-20 grid border-b border-fill bg-surface" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(${view === 'day' ? 240 : 110}px, 1fr))` }}>
             <span />
             {days.map((d) => (
