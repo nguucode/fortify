@@ -11,7 +11,7 @@ import { Confirm, DataTable, Field, inputCls, KeyValue, PageTitle, Panel, Record
 import { menuContent, menuItem } from '@/components/shell/TopBar'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
 import { Button, cx, Due, Tip, Select } from '@/components/ui/primitives'
-import { StatusCell } from '@/components/ui/status'
+import { StatusCell, TONE, TONE_BORDER, TONE_TEXT } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
 import { ServiceRequestSheet } from './ServiceRequestSheet'
@@ -146,7 +146,7 @@ export function ClaimPage() {
             const reached = STEPS.indexOf(c.status) >= STEPS.indexOf(st)
             const when = c.statusDates?.[st]
             return (
-              <li key={st} aria-current={st === c.status ? 'step' : undefined} className={cx('min-w-[120px] flex-1 border-t-2 pt-1.5 text-sm', st === c.status ? 'border-strong font-semibold text-strong' : reached ? 'border-label text-label' : 'border-fill text-muted')}>
+              <li key={st} aria-current={st === c.status ? 'step' : undefined} className={cx('min-w-[120px] flex-1 border-t-2 pt-1.5 text-sm', st === c.status ? cx(TONE_BORDER[TONE[st]], TONE_TEXT[TONE[st]], 'font-semibold') : reached ? cx(TONE_BORDER[TONE[st]], 'text-label') : 'border-fill text-muted')}>
                 {st}
                 {reached && when != null && <span className="block font-normal text-muted">{dateOf(when)}</span>}
               </li>

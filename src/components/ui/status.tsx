@@ -17,6 +17,8 @@ export const TONE: Record<string, Tone> = {
 export const INTEREST_TONE: Record<string, Tone> = { High: 'green', Medium: 'orange', Low: 'neutral', Closed: 'neutral' }
 // Labels take the AA text color of their hue; neutral reads as label grey.
 export const TONE_TEXT: Record<Tone, string> = { blue: 'text-info-text', green: 'text-success-text', orange: 'text-warning-text', red: 'text-danger-text', neutral: 'text-label' }
+// Progress bar segments take their step's status tone, so the bar matches the status dot in the header.
+export const TONE_BORDER: Record<Tone, string> = { blue: 'border-info', green: 'border-success', orange: 'border-warning', red: 'border-danger', neutral: 'border-muted' }
 export const TONE_DOT: Record<string, string> = {
   blue: 'bg-info',
   green: 'bg-success',

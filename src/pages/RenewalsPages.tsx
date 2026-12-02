@@ -13,15 +13,13 @@ import type { Renewal, RenewalDecision, RenewalStatus, Term } from '@/domain/typ
 import { BulkPickDialog, Confirm, DataTable, Field, Gate, KeyValue, mini, PageTitle, Panel, RecordHeader, TabBar, ViewTabs, useTab, useView, AttentionCallout, type AttentionItem, type Column } from '@/components/patterns'
 import { Button, cx, Due, RateChange, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
-import { StageCell, StatusCell, TONE, TONE_TEXT, type Tone } from '@/components/ui/status'
+import { StageCell, StatusCell, TONE, TONE_BORDER, TONE_TEXT } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
 import { AccessDenied, NotFound } from './SystemPages'
 
 const VIEWS = ['Due in window', 'At risk', 'Remarketing']
 const STEPS: RenewalStatus[] = ['Upcoming', 'In review', 'Remarketing', 'Presented', 'Decided', 'Done']
-// Progress bar segments take their step's status tone, so the bar matches the status dot in the header.
-const TONE_BORDER: Record<Tone, string> = { blue: 'border-info', green: 'border-success', orange: 'border-warning', red: 'border-danger', neutral: 'border-muted' }
 
 /** rules.md risk: High on +10% or more (claims and notices are not modelled yet in the mock). */
 export const changePct = (r: Renewal, t?: Term) => (r.renewalPremium != null && t ? (r.renewalPremium - t.premium) / t.premium : null)
