@@ -6,9 +6,9 @@ import { rebaseInbox } from './mock/inbox-seed'
 import type { Dataset } from './domain/types'
 
 // The 2 MB mock dataset is its own chunk: the shell's code loads first, then the data, then the first render.
-const seed = (await import('./mock/data/dataset.json')).default as unknown as Dataset
-initData(rebaseInbox(seed))
-const { App } = await import('./App')
+// Fetched in parallel with the app code, not one after the other.
+const [{ default: seed }, { App }] = await Promise.all([import('./mock/data/dataset.json'), import('./App')])
+initData(rebaseInbox(seed as unknown as Dataset))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

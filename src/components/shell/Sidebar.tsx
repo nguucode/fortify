@@ -151,7 +151,7 @@ export function MobileNav() {
   }
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger aria-label="Open navigation" className="grid size-8 place-items-center rounded-md text-label hover:bg-recessed md:hidden">
+      <Dialog.Trigger aria-label="Open navigation" className="grid size-8 max-sm:size-10 place-items-center rounded-md text-label hover:bg-recessed md:hidden">
         <Menu aria-hidden className="size-5" strokeWidth={1.75} />
       </Dialog.Trigger>
       <Dialog.Portal>

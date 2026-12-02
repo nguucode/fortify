@@ -27,6 +27,8 @@ const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
 const TYPE_HUE: Record<TaskType, number> = { Meeting: 260, Call: 190, Email: 300, General: 340 }
 const evColor = (t: Task) => {
   const h = TYPE_HUE[t.type] ?? 260
+  // Done keeps its type edge but drops to neutral fill and label ink: fading with opacity broke AA contrast.
+  if (t.status === 'Done') return { background: 'var(--color-recessed)', borderColor: `oklch(62% 0.17 ${h})`, color: 'var(--color-label)' }
   return { background: `color-mix(in oklch, oklch(62% 0.17 ${h}) 14%, var(--color-surface))`, borderColor: `oklch(62% 0.17 ${h})`, color: hueText(h) }
 }
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
@@ -181,15 +183,15 @@ export function CalendarPage() {
             setMove({ id: t.id, x0: e.clientX, y0: e.clientY, start, day, to: start, toDay: day, moved: false })
           }}
           onClick={(e) => { if (justMoved.current) { e.preventDefault(); justMoved.current = false } }}
-          className={cx('absolute inset-x-1 z-[5] flex flex-col overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', oneLine ? 'justify-center' : 'justify-start', done && 'opacity-55', movable && 'cursor-grab touch-none', dragging && 'z-30 cursor-grabbing shadow-pop')}
+          className={cx('absolute inset-x-1 z-[5] flex flex-col overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', oneLine ? 'justify-center' : 'justify-start', movable && 'cursor-grab touch-none', dragging && 'z-30 cursor-grabbing shadow-pop')}
           style={{ top, height, ...evColor(t) }}
         >
           <span className="flex items-center gap-1 font-medium">
             {done && <Check aria-label="Done" className="size-3 shrink-0" />}
             <span className={cx('min-w-0 flex-1 truncate', done && 'line-through')}>{t.title}</span>
-            {oneLine && <span className="tabular shrink-0 font-normal opacity-80">{fmtTime(t.dueTime!)}</span>}
+            {oneLine && <span className="tabular shrink-0 font-normal">{fmtTime(t.dueTime!)}</span>}
           </span>
-          <span className={cx('block truncate opacity-80', oneLine && 'hidden')}>{fmtTime(t.dueTime!)}{t.type === 'Meeting' ? ` – ${fmtTime(hhmm(Math.min(start + len, 24 * 60 - 1)))}` : ''}</span>
+          <span className={cx('block truncate', oneLine && 'hidden')}>{fmtTime(t.dueTime!)}{t.type === 'Meeting' ? ` – ${fmtTime(hhmm(Math.min(start + len, 24 * 60 - 1)))}` : ''}</span>
         </Popover.Trigger>
         <TaskPopover t={t} onEdit={() => setSheet({ task: t })} onComplete={() => complete(t)} />
       </Popover.Root>
@@ -216,7 +218,7 @@ export function CalendarPage() {
   }
   const chip = (t: Task) => (
     <Popover.Root key={t.id}>
-      <Popover.Trigger style={evColor(t)} className={cx('flex min-h-6 w-full min-w-0 items-center gap-1 rounded-sm border-l-[3px] px-1.5 text-left text-xs font-medium hover:brightness-95', t.status === 'Done' && 'opacity-55')}>
+      <Popover.Trigger style={evColor(t)} className={cx('flex min-h-6 w-full min-w-0 items-center gap-1 rounded-sm border-l-[3px] px-1.5 text-left text-xs font-medium hover:brightness-95')}>
         {t.status === 'Done' && <Check aria-label="Done" className="size-3 shrink-0" />}
         <span className={cx('truncate', t.status === 'Done' && 'line-through')}>{t.title}</span>
       </Popover.Trigger>
@@ -284,7 +286,7 @@ export function CalendarPage() {
           <div className="sticky top-0 z-20 grid border-b border-fill bg-surface" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(${view === 'day' ? 240 : 110}px, 1fr))` }}>
             <span />
             {days.map((d) => (
-              <div key={d.toISOString()} className={cx('flex items-center gap-1.5 border-l border-fill px-2 py-1.5 text-sm', offsetOf(d) === today ? 'font-semibold text-primary' : 'text-label')}>
+              <div key={d.toISOString()} className={cx('flex items-center gap-1.5 border-l border-fill px-2 py-1.5 text-sm', offsetOf(d) === today ? 'font-semibold text-link' : 'text-label')}>
                 {d.toLocaleDateString('en-US', { weekday: 'short' })}
                 <span className={cx('tabular', offsetOf(d) === today && 'grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-white')}>{d.getMonth() + 1}/{d.getDate()}</span>
               </div>

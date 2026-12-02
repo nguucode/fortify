@@ -213,6 +213,7 @@ export function AccountsPage() {
         {mobile ? (
           // US-FND-011: the same stacked rows as every other list below 768px: name, status, one key value.
           <ul className="divide-y divide-fill" aria-busy={state.status === 'loading'}>
+            {state.status === 'loading' && !state.loaded && <SkeletonRows cols={0} list />}
             {showRows &&
               result.rows.map((r) => (
                 <li key={r.id}>

@@ -20,7 +20,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
           // Pressed toggles (aria-pressed) and triggers whose menu/popover is open (Radix data-state=open) read as recessed with strong text.
           variant === 'secondary' && 'bg-field text-link shadow-control hover:bg-field-hover aria-pressed:bg-field-hover aria-pressed:text-strong data-[state=open]:bg-field-hover data-[state=open]:text-strong',
           variant === 'ghost' && 'text-label hover:bg-recessed hover:text-strong data-[state=open]:bg-recessed data-[state=open]:text-strong',
-          variant === 'danger' && 'solid [--solid:var(--color-danger)]',
+          variant === 'danger' && 'solid [--solid:var(--color-danger-solid)]',
           className,
         )}
       />
@@ -177,9 +177,10 @@ export function Select({ value, onChange, children, disabled, className, title, 
   const listed = opts.filter((o) => !(o.value === '' && o.text.endsWith('…')))
   const placeholder = cur && !listed.includes(cur)
   const pick = (v: string) => onChange?.({ target: { value: v }, currentTarget: { value: v } } as ChangeEvent<HTMLSelectElement>)
+  // WCAG 2.5.3: the accessible name must contain the visible value, so a voice user can say what they see.
   return (
     <Menu.Root>
-      <Menu.Trigger disabled={disabled} title={title} aria-label={ariaLabel} className={cx(controlCls(), 'inline-flex min-w-0 items-center gap-2 pr-2 text-left', className)}>
+      <Menu.Trigger disabled={disabled} title={title} aria-label={ariaLabel && cur ? `${ariaLabel}, ${cur.text}` : ariaLabel} className={cx(controlCls(), 'inline-flex min-w-0 items-center gap-2 pr-2 text-left', className)}>
         {/* Every label stacked in one cell: the trigger is as wide as its widest option, like a native select. */}
         <span className="grid min-w-0 flex-1">
           {opts.map((o) => (

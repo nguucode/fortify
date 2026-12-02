@@ -237,7 +237,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Divider Grey** (fill): table row dividers, count pills, the Sample data badge, kbd hints, the avatar behind a photo, the ribbon baseline, scrollbar thumb.
 - **Ring Line** (line): the 0.1-alpha edge for every surface ring, plus the 1px structural shell dividers.
 - **Control Line** (line-control): every control edge (inputs, selects, toggles at rest, secondary buttons, hand-built icon buttons). 0.2 alpha light, 0.14 dark: about 1.6:1 on white. A known deviation from WCAG 1.4.11's 3:1, chosen 2026-11-30 for a quieter UI; fields still carry a visible label and placeholder.
-- **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker and the calendar's now line.
+- **Strong** (strong): headings, primary-column names, tooltips, the ribbon's today marker.
 - **Ink** (ink): default body and cell text.
 - **Label** (label): secondary UI text, inactive nav, ghost buttons, filter labels.
 - **Muted** (muted): descriptions, meta lines, empty-cell "—", secondary tokens, and the placeholder color. Placeholder was raised from the reference 70.8% to this value (4.73:1) and resolves to `muted` rather than a separate token.
@@ -248,7 +248,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - **Warning** (warning) for dots and the ribbon's 30-day band; **Warning Text** (warning-text) for warning-colored text and near-term ribbon ticks. Darkened from 59.7% to 55% for 5.06:1.
 - **Status text** (success-text, danger-text, info-text): the AA-safe text and icon colors of each hue, used for inline status words, deltas, errors and urgent dates.
 - **Status tints** (success-tint, danger-tint, warning-tint, info-tint): Callout backgrounds only. Text on a tint is always ink.
-- **Danger Solid** (danger-solid): the fill of alert count badges (notification bell, Inbox unread). White 12px text, AA in both themes.
+- **Danger Solid** (danger-solid): the fill of alert count badges (notification bell, Inbox unread) and of the Danger button. White text, AA in both themes (6.4:1); plain Danger (3.8:1 with white) never carries a white label.
 
 **The One Meaning Per Hue Rule.** Each status hue means one thing everywhere (tone map in `src/components/ui/status.tsx`, covered by `status.test.ts`):
 - Blue (info): open or in progress, the next move is ours. New, Contacted, Gathering info, Quoting, Proposed, Prospect, Requested, Quoted, Presented, In progress, In review, Decided, Bound, Reported, Claim # assigned, Open, Ready, In design, In build.
@@ -325,11 +325,12 @@ Gently rounded and consistent, on a four-step scale only (4, 8, 12, full): 8px i
 ### Buttons
 Compact and quiet; only one per toolbar is blue.
 - **Shape:** 8px radius, 36px tall (one size: buttons, inputs, selects and segmented controls share the height so a mixed row lines up), 12px horizontal padding, 6px icon gap, 14px/500 label.
-- **Primary:** Action Blue fill, white label, leading Plus icon for create actions. Drawn with the `solid` recipe (`@utility solid` in `index.css`, set `--solid`): a 1px edge 6% darker than the fill, a faint top sheen (white 6% to transparent), an inset top highlight over an inset bottom shade. Hover mixes the fill 12% toward black; pressed mixes 24%, drops the sheen and sinks with a deeper inset shadow.
+- **Primary:** Action Blue fill, white label, leading Plus icon for create actions. Drawn with the `solid` recipe (`@utility solid` in `index.css`, set `--solid`): a 1px edge 6% darker than the fill, an inset top highlight over an inset bottom shade. Hover mixes the fill 12% toward black; pressed mixes 24% and sinks with a deeper inset shadow.
+There is no top sheen: a white wash over the label took Action Blue under 4.5:1. Theme-menu primaries step lightness down where a hue runs light (`--pl`: green 52%, yellow 55%) so every white label stays AA.
 - **Secondary:** Field fill with the control line, Link-colored label, leading icon (Filters, Export). Hover fills Field Hover. The colored label and 0.2 edge make it read as a button; the edge matches inputs and selects.
 - **Ghost:** no fill, label color; hover fills Well Grey and text goes strong. Used for icon buttons in the top bar.
 - **Toggle:** a secondary button with `aria-pressed` (Assigned to me, Mine, P0/P1/P2, renewal bands). Pressed fills Well Grey with strong text and the control ring; an optional count pill follows the label. Several mutually exclusive options are a Segmented control instead.
-- **Danger:** the `solid` recipe on the Danger fill, white label, same hover and pressed mixes as Primary. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
+- **Danger:** the `solid` recipe on the Danger Solid fill, white label, same hover and pressed mixes as Primary. Only for the confirm button of a destructive dialog (Discard, Delete, Cancel policy). Never a colour override on another variant.
 - **Focus:** 2px Action Blue outline, 2px offset, everywhere.
 - **Disabled:** 50% opacity, not-allowed cursor.
 
@@ -406,6 +407,9 @@ Bottom-right stack of up to three, 360px, white with Pop shadow, 8px radius, a 1
 A 120px, 12-month strip in each Account row, drawn from data at runtime. A 1px fill baseline, 1px inactive quarter marks, and a strong 2px "today" marker at the left edge. Renewals are 3px solid Action Blue ticks; X-dates are hollow 8px rings in Action Blue. Ticks within 30 days switch to Warning Text, and a warning band shades the first 30 days only when something is due inside it. The column header carries month labels at the quarter marks. Hover lists every date; a screen-reader summary carries the same content.
 
 **The One Glyph Rule.** The ribbon is the only expressive element on a list surface. It stays a data glyph: no labels inside it, no color outside blue, warning and neutrals.
+
+### Calendar
+Events are tinted by task type (`TYPE_HUE`, a 14% wash with 45% hue text) and carry a 3px type-coloured leading edge, the one place a one-sided bar is allowed: on a time grid the edge is the type key, and a full ring would blur adjacent events together. Done events keep the edge but drop to Well Grey fill and Label text, with a check and strikethrough; never faded with opacity, which broke AA. Today's date in the day header is Link text, semibold. The now line is the one Danger mark that is not a bad outcome: a faint red line across the week, solid in today's column with a 12px dot, and the time in Danger Text in the gutter. It reads as "now" because every calendar uses red for it.
 
 ### Motion
 100 to 200ms opacity, color, width and transform only: row hover 100ms, buttons and nav 150ms, rail expand 150ms after a 150ms intent delay, tooltips after 150ms. No entrance animations. Reduced motion collapses all durations.

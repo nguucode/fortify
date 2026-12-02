@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState, type ComponentType } from 'react'
 import { X } from 'lucide-react'
 import { useIsMobile } from '@/app/media'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
@@ -11,26 +11,56 @@ import { CommandPalette } from '@/components/shell/CommandPalette'
 import { RouteAnnouncer } from '@/components/shell/RouteAnnouncer'
 import { Shortcuts } from '@/components/shell/Shortcuts'
 import { ToastProvider } from '@/components/ui/toast'
-import { AccountsPage } from '@/pages/AccountsPage'
 import { NotBuiltPage } from '@/pages/NotBuiltPage'
-import { LeadPage, LeadsPage } from '@/pages/LeadsPages'
-import { OpportunityPage, PipelinePage } from '@/pages/PipelinePages'
-import { PoliciesPage, PolicyPage } from '@/pages/PoliciesPages'
-import { RenewalPage, RenewalsPage } from '@/pages/RenewalsPages'
-import { ServicePage, ServiceRequestPage } from '@/pages/ServicePages'
-import { AccountPage } from '@/pages/AccountPage'
-import { ContactPage, ContactsPage } from '@/pages/ContactsPages'
-import { TasksPage } from '@/pages/TasksPage'
-import { XDatesPage } from '@/pages/XDatesPages'
-import { CertificatePage, CertificatesPage } from '@/pages/CertificatesPages'
-import { ClaimPage, ClaimsPage } from '@/pages/ClaimsPages'
-import { InboxPage } from '@/pages/InboxPage'
 import { useInboundArrivals } from '@/mock/inboundArrivals'
-import { ReportsPage } from '@/pages/ReportsPage'
-import { SettingsCarriers, SettingsDataSync, SettingsIndex, SettingsIntegrations, SettingsLayout, SettingsLicenses, SettingsOffices, SettingsPipeline, SettingsRoles, SettingsTemplates, SettingsUsers } from '@/pages/SettingsPages'
-import { CalendarPage } from '@/pages/CalendarPage'
-import { TodayPage } from '@/pages/TodayPage'
-import { ProductBacklog, ProductEpic, ProductGlossary, ProductLayout, ProductObjectModel, ProductOverview, ProductRoles, ProductSitemap, ProductStory, ProductStoryMap } from '@/pages/ProductPages'
+
+// Route pages load on demand: the shell paints first, and Product's spec docs, Reports' charts and Settings stay out of first load.
+const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })))
+const AccountsPage = page(() => import('@/pages/AccountsPage'), 'AccountsPage')
+const LeadPage = page(() => import('@/pages/LeadsPages'), 'LeadPage')
+const LeadsPage = page(() => import('@/pages/LeadsPages'), 'LeadsPage')
+const OpportunityPage = page(() => import('@/pages/PipelinePages'), 'OpportunityPage')
+const PipelinePage = page(() => import('@/pages/PipelinePages'), 'PipelinePage')
+const PoliciesPage = page(() => import('@/pages/PoliciesPages'), 'PoliciesPage')
+const PolicyPage = page(() => import('@/pages/PoliciesPages'), 'PolicyPage')
+const RenewalPage = page(() => import('@/pages/RenewalsPages'), 'RenewalPage')
+const RenewalsPage = page(() => import('@/pages/RenewalsPages'), 'RenewalsPage')
+const ServicePage = page(() => import('@/pages/ServicePages'), 'ServicePage')
+const ServiceRequestPage = page(() => import('@/pages/ServicePages'), 'ServiceRequestPage')
+const AccountPage = page(() => import('@/pages/AccountPage'), 'AccountPage')
+const ContactPage = page(() => import('@/pages/ContactsPages'), 'ContactPage')
+const ContactsPage = page(() => import('@/pages/ContactsPages'), 'ContactsPage')
+const TasksPage = page(() => import('@/pages/TasksPage'), 'TasksPage')
+const XDatesPage = page(() => import('@/pages/XDatesPages'), 'XDatesPage')
+const CertificatePage = page(() => import('@/pages/CertificatesPages'), 'CertificatePage')
+const CertificatesPage = page(() => import('@/pages/CertificatesPages'), 'CertificatesPage')
+const ClaimPage = page(() => import('@/pages/ClaimsPages'), 'ClaimPage')
+const ClaimsPage = page(() => import('@/pages/ClaimsPages'), 'ClaimsPage')
+const InboxPage = page(() => import('@/pages/InboxPage'), 'InboxPage')
+const ReportsPage = page(() => import('@/pages/ReportsPage'), 'ReportsPage')
+const SettingsCarriers = page(() => import('@/pages/SettingsPages'), 'SettingsCarriers')
+const SettingsDataSync = page(() => import('@/pages/SettingsPages'), 'SettingsDataSync')
+const SettingsIndex = page(() => import('@/pages/SettingsPages'), 'SettingsIndex')
+const SettingsIntegrations = page(() => import('@/pages/SettingsPages'), 'SettingsIntegrations')
+const SettingsLayout = page(() => import('@/pages/SettingsPages'), 'SettingsLayout')
+const SettingsLicenses = page(() => import('@/pages/SettingsPages'), 'SettingsLicenses')
+const SettingsOffices = page(() => import('@/pages/SettingsPages'), 'SettingsOffices')
+const SettingsPipeline = page(() => import('@/pages/SettingsPages'), 'SettingsPipeline')
+const SettingsRoles = page(() => import('@/pages/SettingsPages'), 'SettingsRoles')
+const SettingsTemplates = page(() => import('@/pages/SettingsPages'), 'SettingsTemplates')
+const SettingsUsers = page(() => import('@/pages/SettingsPages'), 'SettingsUsers')
+const CalendarPage = page(() => import('@/pages/CalendarPage'), 'CalendarPage')
+const TodayPage = page(() => import('@/pages/TodayPage'), 'TodayPage')
+const ProductBacklog = page(() => import('@/pages/ProductPages'), 'ProductBacklog')
+const ProductEpic = page(() => import('@/pages/ProductPages'), 'ProductEpic')
+const ProductGlossary = page(() => import('@/pages/ProductPages'), 'ProductGlossary')
+const ProductLayout = page(() => import('@/pages/ProductPages'), 'ProductLayout')
+const ProductObjectModel = page(() => import('@/pages/ProductPages'), 'ProductObjectModel')
+const ProductOverview = page(() => import('@/pages/ProductPages'), 'ProductOverview')
+const ProductRoles = page(() => import('@/pages/ProductPages'), 'ProductRoles')
+const ProductSitemap = page(() => import('@/pages/ProductPages'), 'ProductSitemap')
+const ProductStory = page(() => import('@/pages/ProductPages'), 'ProductStory')
+const ProductStoryMap = page(() => import('@/pages/ProductPages'), 'ProductStoryMap')
 
 const BUILT = new Set(['/accounts', '/contacts', '/tasks', '/calendar', '/x-dates', '/certificates', '/claims', '/settings', '/inbox', '/reports', '/today', '/leads', '/pipeline', '/policies', '/renewals', '/service', '/product'])
 
@@ -81,7 +111,9 @@ function Shell() {
         {/* scroll-padding keeps focused controls clear of sticky record headers (2.4.11). */}
         <main id="main" tabIndex={-1} className="m-2.5 min-w-0 flex-1 scroll-pt-40 overflow-y-auto rounded-lg bg-(--chrome-content) shadow-(--chrome-content-ring) outline-none max-sm:m-1.5">
           <ReadOnlyBanner />
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
         <RouteAnnouncer />
         <Shortcuts />

@@ -114,7 +114,7 @@ function ThemeMenu() {
   return (
     <Menu.Root>
       <Tip label="Theme">
-        <Menu.Trigger aria-label="Theme" className="inline-flex size-8 items-center justify-center rounded-md text-label hover:bg-recessed hover:text-strong">
+        <Menu.Trigger aria-label="Theme" className="inline-flex size-8 max-sm:size-10 items-center justify-center rounded-md text-label hover:bg-recessed hover:text-strong">
           <Palette aria-hidden className="size-4" strokeWidth={1.75} />
         </Menu.Trigger>
       </Tip>
@@ -229,7 +229,7 @@ function DemoControlsButton() {
   return (
     <Popover.Root>
       <Tip label={overrides.length ? `Active: ${overrides.join(', ')}` : 'Demo controls'}>
-        <Popover.Trigger aria-label="Demo controls" className="relative inline-flex size-8 items-center justify-center rounded-md text-label hover:bg-recessed hover:text-strong">
+        <Popover.Trigger aria-label="Demo controls" className="relative inline-flex size-8 max-sm:size-10 items-center justify-center rounded-md text-label hover:bg-recessed hover:text-strong">
           <SlidersHorizontal aria-hidden className="size-4" strokeWidth={1.75} />
           {overrides.length > 0 && <span aria-hidden className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-warning" />}
         </Popover.Trigger>
@@ -297,7 +297,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       <NotificationsButton />
       <div className="flex items-center gap-1 border-l border-line pl-3 max-sm:pl-1.5">
         <Menu.Root>
-          <Menu.Trigger className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink hover:bg-recessed">
+          <Menu.Trigger className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink hover:bg-recessed max-sm:size-10 max-sm:justify-center max-sm:px-0">
             <UserRound aria-hidden className="size-4 text-label" strokeWidth={1.75} />
             <span className="max-lg:sr-only">View as {ROLE_LABEL[user.role]}</span>
             <ChevronDown aria-hidden className="size-3.5 text-muted max-lg:hidden" />
@@ -320,7 +320,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       </div>
       <ThemeMenu />
       <Menu.Root>
-        <Menu.Trigger className="rounded-full hover:shadow-control">
+        <Menu.Trigger className="rounded-full hover:shadow-control max-sm:grid max-sm:size-10 max-sm:place-items-center">
           <Avatar name={user.name} photo={user.photo} size="md" />
           <span className="sr-only">Account menu for {user.name}</span>
         </Menu.Trigger>
