@@ -325,7 +325,7 @@ function ProductionReport({ data, user, f, accounts, inScope, lineOk, onTable }:
         <Card label="Bound vs lowest quote" value={signedPct(variance(now))} hint="Bound premium compared with the lowest quote on the same lines" />
       </Cards>
       <Panel title="Bound premium by month">
-        {now.length ? <LineChart data={trend} x="month" series={[{ key: 'personal', label: 'Personal lines' }, { key: 'commercial', label: 'Commercial lines' }]} summary={`Bound premium by month, ${trend.length} months`} /> : <p className="text-base text-label">Nothing bound in this range.</p>}
+        {now.length ? <BarChart data={trend} x="month" series={[{ key: 'personal', label: 'Personal lines' }, { key: 'commercial', label: 'Commercial lines' }]} summary={`Bound premium by month, ${trend.length} months`} /> : <p className="text-base text-label">Nothing bound in this range.</p>}
       </Panel>
       <div className="mt-4">
         <Panel>
