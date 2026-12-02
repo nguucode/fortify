@@ -74,9 +74,9 @@ export function TasksPage() {
       width: 64,
       render: (t) =>
         t.status === 'Open' ? (
-          <input type="checkbox" aria-label={`Complete ${t.title}`} disabled={user.role === 'admin'} onChange={() => complete(t)} className="size-4 accent-primary" />
+          <input type="checkbox" aria-label={`Complete ${t.title}`} disabled={user.role === 'admin'} onChange={() => complete(t)} className="block size-4 cursor-pointer appearance-none rounded-full border border-line-control bg-surface transition-colors duration-100 hover:border-success disabled:cursor-not-allowed disabled:opacity-50" />
         ) : t.status === 'Done' ? (
-          <CheckCircle2 aria-label="Done" className="size-4 text-success" strokeWidth={1.75} />
+          <CheckCircle2 aria-label="Done" className="block size-4 text-success" strokeWidth={1.75} />
         ) : (
           <span className="text-sm text-muted">—</span>
         ),

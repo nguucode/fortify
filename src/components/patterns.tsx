@@ -687,7 +687,7 @@ export function TablePagination({ page, pageSize, total, defaultSize = 50 }: { p
     setParams(next, { replace: true })
   }
   return (
-    <div className="tabular flex items-center justify-between rounded-b-md bg-surface px-3 py-2 text-sm text-label shadow-ring">
+    <div className="tabular relative z-10 flex items-center justify-between rounded-b-md bg-surface px-3 py-2 text-sm text-label shadow-ring">
       <span className="flex items-center gap-4">
         <span>
           {((page - 1) * pageSize + 1).toLocaleString('en-US')}–{Math.min(page * pageSize, total).toLocaleString('en-US')} of {total.toLocaleString('en-US')}
