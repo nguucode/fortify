@@ -6,7 +6,8 @@ import { visibleAccounts } from '@/domain/access'
 import { usd } from '@/app/hooks'
 import { useApp } from '@/app/store'
 import { useLookups } from '@/app/hooks'
-import type { Task } from '@/domain/types'
+import type { Task, TaskType } from '@/domain/types'
+import { hueText } from '@/components/ui/status'
 import { Button, cx, Segmented, Select } from '@/components/ui/primitives'
 import { PageTitle } from '@/components/patterns'
 import { fmtTime, TaskSheet, useCompleteTask } from './TaskSheet'
@@ -21,6 +22,12 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const offsetOf = (d: Date) => Math.round((startOfDay(d).getTime() - startOfDay(new Date()).getTime()) / DAY)
 const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+// Event color by task type, the way calendar apps color by category. Hues stay clear of the status hues (25, 60-75, 145-165) like STAGE_HUE.
+const TYPE_HUE: Record<TaskType, number> = { Meeting: 260, Call: 190, Email: 300, General: 340 }
+const evColor = (t: Task) => {
+  const h = TYPE_HUE[t.type] ?? 260
+  return { background: `color-mix(in oklch, oklch(62% 0.17 ${h}) 14%, var(--color-surface))`, borderColor: `oklch(62% 0.17 ${h})`, color: hueText(h) }
+}
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 /** US-WRK-007 week/day (+ simple month) and US-WRK-008 schedule by clicking or dragging empty slots. */
@@ -108,15 +115,15 @@ export function CalendarPage() {
       <Popover.Root key={t.id}>
         <Popover.Trigger
           onPointerDown={(e) => e.stopPropagation()}
-          className={cx('absolute inset-x-1 overflow-hidden rounded-md px-1.5 py-0.5 text-left text-xs shadow-ring transition-colors duration-150', done ? 'bg-recessed text-label' : 'bg-surface text-ink hover:bg-recessed')}
-          style={{ top, height }}
+          className={cx('absolute inset-x-1 z-[5] overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', done && 'opacity-55')}
+          style={{ top, height, ...evColor(t) }}
         >
           <span className="flex items-center gap-1 font-medium">
             {done && <Check aria-label="Done" className="size-3 shrink-0" />}
-            {t.type === 'Meeting' && !done && <span aria-hidden className="size-2 shrink-0 rounded-full bg-strong" />}
-            <span className="truncate">{t.title}</span>
+            <span className={cx('truncate', done && 'line-through')}>{t.title}</span>
+            {height < 2 * ROW && <span className="shrink-0 font-normal opacity-80">{fmtTime(t.dueTime!)}</span>}
           </span>
-          <span className="block truncate text-label">{fmtTime(t.dueTime!)}</span>
+          <span className={cx('block truncate opacity-80', height < 2 * ROW && 'hidden')}>{fmtTime(t.dueTime!)}{t.type === 'Meeting' ? ` – ${fmtTime(hhmm(Math.min(start + len, 24 * 60 - 1)))}` : ''}</span>
         </Popover.Trigger>
         <TaskPopover t={t} onEdit={() => setSheet({ task: t })} onComplete={() => complete(t)} />
       </Popover.Root>
@@ -128,7 +135,7 @@ export function CalendarPage() {
       <Popover.Portal>
         <Popover.Content side="right" align="start" sideOffset={6} className="z-50 w-72 rounded-md bg-surface p-3 text-sm shadow-pop">
           <p className="text-base font-medium text-strong">{t.title}</p>
-          <p className="mt-0.5 text-label">{account(t.accountId)?.name}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-label"><span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: evColor(t).borderColor }} />{t.type} · {account(t.accountId)?.name}</p>
           <p className="text-label">{t.dueTime ? `${fmtTime(t.dueTime)}${t.type === 'Meeting' ? ` · ${t.durationMin ?? 30} min` : ''}` : 'All day'}{t.location ? ` · ${t.location}` : ''}</p>
           {t.linked && <p className="text-label">Linked to {t.linked.kind} {t.linked.id}</p>}
           {contacts.length > 0 && <p className="text-label">With {contacts.map((c) => c.name).join(', ')}</p>}
@@ -143,9 +150,9 @@ export function CalendarPage() {
   }
   const chip = (t: Task) => (
     <Popover.Root key={t.id}>
-      <Popover.Trigger className={cx('flex min-h-6 w-full min-w-0 items-center gap-1 rounded-sm px-1.5 text-left text-xs shadow-ring', t.status === 'Done' ? 'bg-recessed text-label' : 'bg-surface text-ink hover:bg-recessed')}>
+      <Popover.Trigger style={evColor(t)} className={cx('flex min-h-6 w-full min-w-0 items-center gap-1 rounded-sm border-l-[3px] px-1.5 text-left text-xs font-medium hover:brightness-95', t.status === 'Done' && 'opacity-55')}>
         {t.status === 'Done' && <Check aria-label="Done" className="size-3 shrink-0" />}
-        <span className="truncate">{t.title}</span>
+        <span className={cx('truncate', t.status === 'Done' && 'line-through')}>{t.title}</span>
       </Popover.Trigger>
       <TaskPopover t={t} onEdit={() => setSheet({ task: t })} onComplete={() => complete(t)} />
     </Popover.Root>
@@ -153,6 +160,8 @@ export function CalendarPage() {
 
   const today = offsetOf(now)
   const nowMin = now.getHours() * 60 + now.getMinutes()
+  const showNow = view !== 'month' && days.some((d) => offsetOf(d) === today) && nowMin >= START && nowMin <= END
+  const nowTop = ((nowMin - START) / SLOT) * ROW
   return (
     <div className="flex h-full flex-col px-8 pt-6 pb-6 max-sm:px-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -194,7 +203,7 @@ export function CalendarPage() {
             const inMonth = d.getMonth() === anchor.getMonth()
             return (
               <div key={i} className={cx('min-h-24 border-r border-b border-fill p-1 [&:nth-child(7n+7)]:border-r-0', !inMonth && 'bg-recessed')}>
-                <button onClick={() => set({ view: 'day', date: isoDate(d) })} className={cx('mb-1 grid size-6 place-items-center rounded-full text-xs tabular hover:bg-fill', offsetOf(d) === today ? 'bg-strong font-semibold text-surface hover:bg-strong' : inMonth ? 'text-ink' : 'text-label')}>{d.getDate()}</button>
+                <button onClick={() => set({ view: 'day', date: isoDate(d) })} className={cx('mb-1 grid size-6 place-items-center rounded-full text-xs tabular hover:bg-fill', offsetOf(d) === today ? 'bg-primary font-semibold text-white hover:bg-primary-hover' : inMonth ? 'text-ink' : 'text-label')}>{d.getDate()}</button>
                 <div className="flex flex-col gap-0.5">
                   {list.slice(0, 3).map(chip)}
                   {list.length > 3 && <button onClick={() => set({ view: 'day', date: isoDate(d) })} className="min-h-6 px-1 text-left text-xs text-link hover:underline">+{list.length - 3} more</button>}
@@ -209,8 +218,9 @@ export function CalendarPage() {
           <div className="sticky top-0 z-20 grid border-b border-fill bg-surface" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(${view === 'day' ? 240 : 110}px, 1fr))` }}>
             <span />
             {days.map((d) => (
-              <div key={d.toISOString()} className={cx('border-l border-fill px-2 py-1.5 text-sm', offsetOf(d) === today ? 'font-semibold text-strong' : 'text-label')}>
-                {d.toLocaleDateString('en-US', { weekday: 'short' })} <span className="tabular">{d.getMonth() + 1}/{d.getDate()}</span>
+              <div key={d.toISOString()} className={cx('flex items-center gap-1.5 border-l border-fill px-2 py-1.5 text-sm', offsetOf(d) === today ? 'font-semibold text-primary' : 'text-label')}>
+                {d.toLocaleDateString('en-US', { weekday: 'short' })}
+                <span className={cx('tabular', offsetOf(d) === today && 'grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-white')}>{d.getMonth() + 1}/{d.getDate()}</span>
               </div>
             ))}
             <span className="px-2 py-1 text-xs text-muted">All day</span>
@@ -228,6 +238,15 @@ export function CalendarPage() {
                 </div>
               ))}
             </div>
+            {showNow && (
+              <>
+                {/* Board-wide now line: faint across every day, solid in today's column, time flagged in the gutter. */}
+                <span aria-hidden className="pointer-events-none absolute right-0 left-16 z-10 h-px -translate-y-1/2 bg-danger/50" style={{ top: nowTop }} />
+                <span aria-hidden className="tabular pointer-events-none absolute left-0 z-20 w-16 -translate-y-1/2 pr-2 text-right text-xs font-semibold whitespace-nowrap text-danger-text" style={{ top: nowTop }}>
+                  <span className="bg-surface pl-1">{fmtTime(hhmm(nowMin))}</span>
+                </span>
+              </>
+            )}
             {days.map((d, di) => (
               <div key={d.toISOString()} className="relative border-l border-fill">
                 {Array.from({ length: SLOTS }, (_, i) => {
@@ -245,7 +264,11 @@ export function CalendarPage() {
                     />
                   )
                 })}
-                {offsetOf(d) === today && nowMin >= START && nowMin <= END && <span aria-hidden className="pointer-events-none absolute inset-x-0 z-10 h-px bg-strong" style={{ top: ((nowMin - START) / SLOT) * ROW }} />}
+                {showNow && offsetOf(d) === today && (
+                  <span aria-hidden className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-danger" style={{ top: nowTop }}>
+                    <span className="absolute -top-[5px] -left-[6px] size-3 rounded-full bg-danger" />
+                  </span>
+                )}
                 {onDay(d).filter((t) => t.dueTime && mins(t.dueTime) < END).map(block)}
               </div>
             ))}
