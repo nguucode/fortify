@@ -24,4 +24,19 @@ export function rangeFor(preset: Preset, today: Date, custom?: { from: string; t
       return { from: -364, to: 0 }
   }
 }
-export const previous = (r: { from: number; to: number }) => ({ from: r.from - (r.to - r.from + 1), to: r.from - 1 })
+/**
+ * The comparison period. To-date presets compare with the same days of the prior period (Dec 1–2 vs Nov 1–2),
+ * clamped to that period's last day; Last month compares with the whole month before; anything else with the
+ * equal-length span that ends the day before.
+ */
+export function previous(r: { from: number; to: number }, preset?: Preset, today?: Date): { from: number; to: number } {
+  const back = preset === 'mtd' || preset === 'last-month' ? 1 : preset === 'qtd' ? 3 : preset === 'ytd' ? 12 : 0
+  if (!back || !today) return { from: r.from - (r.to - r.from + 1), to: r.from - 1 }
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() + r.from)
+  const pStart = new Date(start.getFullYear(), start.getMonth() - back, 1)
+  const pLast = new Date(start.getFullYear(), start.getMonth(), 0) // the day before this period starts
+  const off = (d: Date) => dayDiff(d, today)
+  if (preset === 'last-month') return { from: off(pStart), to: off(pLast) }
+  const pEnd = new Date(pStart.getFullYear(), pStart.getMonth(), pStart.getDate() + (r.to - r.from))
+  return { from: off(pStart), to: Math.min(off(pEnd), off(pLast)) }
+}

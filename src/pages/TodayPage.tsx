@@ -120,7 +120,7 @@ function Pipeline({ agency }: { agency?: boolean }) {
           </ul>
           <SubHeading className="px-4 pt-3 pb-1">Closing this month</SubHeading>
           {closing.length ? (
-            <div className={mini.scroll}>
+            <div className={cx(mini.scroll, 'mx-3')}>
               <table className={cx(mini.table, 'tabular min-w-[560px]')}>
                 <thead>
                   <tr className={mini.head}>
@@ -191,7 +191,7 @@ function RenewalsDue({ agency }: { agency?: boolean }) {
       }
     >
       {list.length ? (
-        <div className={mini.scroll}>
+        <div className={cx(mini.scroll, 'mx-3')}>
           <table className={cx(mini.table, 'tabular min-w-[640px]')}>
             <thead>
               <tr className={cx(mini.head, 'border-t')}>
@@ -271,7 +271,7 @@ function ServiceQueue() {
       }
     >
       {list.length ? (
-        <div className={mini.scroll}>
+        <div className={cx(mini.scroll, 'mx-3')}>
           <table className={cx(mini.table, 'tabular min-w-[640px]')}>
             <thead>
               <tr className={cx(mini.head, 'border-t')}>

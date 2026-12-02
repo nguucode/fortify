@@ -17,6 +17,7 @@ As a Principal, I want every report to share the same date range, Office, Produc
 ## Acceptance criteria
 
 - Given any report, then the filter bar offers Date range presets This month, Last month, This quarter, Year to date, Last 12 months (default), and Custom (MM/DD/YYYY to MM/DD/YYYY), plus a "Compare to previous period" toggle (default on) that drives the deltas on analytics cards.
+- Given Compare is on, then the previous period is calendar-aligned: This month, This quarter and Year to date compare with the same days of the prior month, quarter or year (12/01–12/02 vs 11/01–11/02, clamped to that period's last day); Last month compares with the whole month before; Last 12 months and Custom compare with the equal-length span that ends the day before.
 - Given I am a Principal or Admin, then Office (All offices, Houston TX, San Antonio TX, Tampa FL) and Producer filters are available; given I am an Account Manager, Office is a fixed chip "Houston TX"; given I am a Producer, scope is a fixed chip "My Book" and there is no Office or Producer filter.
 - Given any report, then a Lines filter offers All lines, Personal lines, and Commercial lines.
 - Given I change a filter, then the report recalculates, the URL carries the filters (`/reports?report=production&range=qtd&office=tampa`), and switching to another report keeps the shared filters.

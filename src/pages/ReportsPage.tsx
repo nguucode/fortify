@@ -54,13 +54,15 @@ export function ReportsPage() {
   const preset = (params.get('range') as Preset) ?? '12m'
   const cFrom = params.get('from') ?? ''
   const cTo = params.get('to') ?? ''
-  const range = rangeFor(preset, new Date(), { from: cFrom, to: cTo })
+  const now = new Date()
+  const range = rangeFor(preset, now, { from: cFrom, to: cTo })
+  const prev = previous(range, preset, now)
   const wide = user.role === 'principal' || user.role === 'admin'
   // The demo data holds about 12 months of history; a previous period reaching past that would compare against
   // missing data and produce inflated deltas, so compare only when the whole previous period is covered.
   const HISTORY_DAYS = 365
-  const prevCovered = previous(range).from >= -HISTORY_DAYS
-  const f: Filters = { range, prev: previous(range), compare: params.get('compare') !== 'off' && prevCovered, office: wide ? params.get('office') : user.role === 'account-manager' ? user.officeId : null, producer: wide ? params.get('producer') : null, lines: (params.get('lines') as Filters['lines']) ?? 'all' }
+  const prevCovered = prev.from >= -HISTORY_DAYS
+  const f: Filters = { range, prev, compare: params.get('compare') !== 'off' && prevCovered, office: wide ? params.get('office') : user.role === 'account-manager' ? user.officeId : null, producer: wide ? params.get('producer') : null, lines: (params.get('lines') as Filters['lines']) ?? 'all' }
   const accounts = useMemo(() => new Map(data.accounts.map((a) => [a.id, a])), [data.accounts])
   const inScope = (a: Account | undefined) => !!a && (user.role === 'producer' ? a.producerId === user.id : (!f.office || a.officeId === f.office) && (!f.producer || a.producerId === f.producer))
   const lineOk = (l: Line) => f.lines === 'all' || kindOf(l) === f.lines

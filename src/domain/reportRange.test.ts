@@ -13,4 +13,11 @@ describe('report ranges (US-RPT-002)', () => {
   it('previous period has the same length and ends the day before', () => {
     expect(previous({ from: -15, to: 0 })).toEqual({ from: -31, to: -16 })
   })
+  it('to-date presets compare with the same days of the prior period', () => {
+    expect(previous(rangeFor('mtd', today), 'mtd', today)).toEqual({ from: -46, to: -31 }) // 10/01 to 10/16
+    expect(previous(rangeFor('last-month', today), 'last-month', today)).toEqual({ from: -76, to: -47 }) // 09/01 to 09/30
+    expect(previous(rangeFor('qtd', today), 'qtd', today)).toEqual({ from: -138, to: -92 }) // 07/01 to 08/16
+    const mar31 = new Date(2026, 2, 31)
+    expect(previous(rangeFor('mtd', mar31), 'mtd', mar31)).toEqual({ from: -58, to: -31 }) // 02/01 to 02/28, clamped
+  })
 })
