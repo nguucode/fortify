@@ -296,7 +296,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
   return (
     <div className="flex flex-col gap-4">
       <Panel title="Opportunities" actions={canCreate && <Button onClick={onNewOpp}><Plus aria-hidden className="size-4" strokeWidth={1.75} /> {user.role === 'account-manager' ? 'Cross-sell opportunity' : 'Add opportunity'}</Button>}>
-        <div className="overflow-x-auto">
+        <div className={mini.scroll}>
           <table className={cx(mini.table, 'tabular min-w-[760px]')}>
             <thead><tr className={mini.head}><th className={th}>Name</th><th className={th}>Type</th><th className={th}>Stage</th><th className={th}>Lines</th><th className={cx(th, 'text-right')}>Premium</th><th className={th}>Target close</th><th className={th}>Producer</th></tr></thead>
             <tbody>
@@ -340,7 +340,7 @@ export function SalesTab({ account, onNewOpp }: { account: Account; onNewOpp: ()
         }
       >
         {quotes.length ? (
-          <div className="overflow-x-auto">
+          <div className={mini.scroll}>
             <table className={cx(mini.table, 'tabular min-w-[760px]')}>
               <thead><tr className={mini.head}><th className={th}>Carrier</th><th className={th}>Lines</th><th className={th}>Status</th><th className={cx(th, 'text-right')}>Total quoted</th><th className={th}>Valid until</th><th className={th}>Opportunity</th></tr></thead>
               <tbody>
@@ -424,7 +424,7 @@ export function RenewalsTab({ account }: { account: Account }) {
   return (
     <Panel title="Renewals">
       {open.length ? (
-        <div className="overflow-x-auto">
+        <div className={mini.scroll}>
           <table className={cx(mini.table, 'tabular min-w-[760px]')}>
             <thead><tr className={mini.head}><th className={th}>Policy</th><th className={th}>Expiration</th><th className={cx(th, 'text-right')}>Days left</th><th className={th}>Status</th><th className={cx(th, 'text-right')}>Change</th><th className={th}>Risk</th><th className={th}>Account Manager</th></tr></thead>
             <tbody>

@@ -160,7 +160,7 @@ export function CertificatePage() {
       <div className="grid grid-cols-[1fr_380px] gap-4 px-8 pt-5 max-lg:grid-cols-1 max-sm:px-4">
         <div className="flex min-w-0 flex-col gap-4">
           <Panel title="Coverage">
-            <div className="overflow-x-auto">
+            <div className={mini.scroll}>
               <table className={cx(mini.table, 'tabular min-w-[640px]')}>
                 <thead className={mini.head}><tr><th className={mini.th}>Line</th><th className={mini.th}>Carrier</th><th className={mini.th}>Policy</th><th className={mini.th}>Term</th><th className={mini.th}>Status</th><th className={mini.th}>Marks</th></tr></thead>
                 <tbody>

@@ -202,7 +202,7 @@ function Table({ head, rows, links, onTable, empty, align }: { head: string[]; r
   const fmt = (v: string | number) => (typeof v === 'number' ? v.toLocaleString('en-US') : v)
   if (!rows.length) return <p className="py-6 text-base text-label">{empty}</p>
   return (
-    <div className="overflow-x-auto">
+    <div className={mini.scroll}>
       <table className={cx(mini.table, 'tabular min-w-[560px]')}>
         <thead><tr className={mini.head}>{head.map((h, i) => <th key={h} className={cx(mini.th, (align?.[i] ?? (i ? 'right' : 'left')) === 'right' && 'text-right')}>{h}</th>)}</tr></thead>
         <tbody>

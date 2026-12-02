@@ -246,7 +246,7 @@ export function AccountPage() {
 
 function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className={mini.scroll}>
       <table className={cx(mini.table, 'min-w-[640px]')}>
         <thead>
           <tr className={mini.head}>

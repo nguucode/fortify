@@ -221,7 +221,7 @@ export function OpportunityPage() {
                             onClick={() => move(st)}
                             aria-current={current ? 'step' : undefined}
                             className={cx(
-                              'h-9 w-full text-sm transition-colors duration-150 disabled:cursor-default',
+                              'h-9 w-full text-sm transition-colors duration-150 focus-visible:-outline-offset-2 disabled:cursor-default',
                               current ? 'bg-surface font-semibold text-strong' : reached ? 'bg-recessed text-label hover:bg-fill' : 'bg-surface text-muted hover:bg-recessed',
                             )}
                           >
@@ -320,8 +320,7 @@ function QuoteMatrix({ o, quotes, canEdit, onRespond, incumbent, commission }: {
   const lowest = Object.fromEntries(o.lines.map((line) => [line, Math.min(...quotes.flatMap((q) => q.lines.filter((l) => l.line === line && l.premium != null && ['Quoted', 'Presented', 'Accepted'].includes(q.status)).map((l) => l.premium!)))]))
   const accept = (line: Line, quoteId: string, on: boolean) => mutate((s) => s.acceptLines(o.id, { [line]: on ? quoteId : null }), on ? `${line} accepted` : `${line} cleared`)
   return (
-    // -mx-1 px-1: room for the buttons' shadow border and focus ring, which overflow-x-auto would clip.
-    <div className="-mx-1 overflow-x-auto px-1">
+    <div className={mini.scroll}>
       <table className={cx(mini.table, 'min-w-[640px]')}>
         <thead>
           <tr className={mini.head}>

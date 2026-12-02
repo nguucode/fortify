@@ -13,7 +13,7 @@ import { hueDot, hueText, TONE, TONE_DOT, TONE_TEXT } from './ui/status'
  * Once any field changes, Esc / outside click / X / SheetCancel ask "Discard changes?" first; a reload warns too.
  * shortcut: in-app link navigation is not guarded (BrowserRouter has no useBlocker); the overlay already blocks the shell.
  */
-export function Sheet({ open, onOpenChange, title, description, children, footer, busy }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string; children: ReactNode; footer: ReactNode; busy?: boolean }) {
+export function Sheet({ open, onOpenChange, title, description, children, footer, busy }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: ReactNode; children: ReactNode; footer: ReactNode; busy?: boolean }) {
   const [dirty, setDirty] = useState(false)
   const [asking, setAsking] = useState(false)
   useEffect(() => {
@@ -667,6 +667,8 @@ export function SelectionBar({ count, total, onSelectAll, onClear, children, mat
 
 /** Small table inside a panel or sheet: the same grammar as DataTable (12px cells, 40px rows, fill dividers) without a toolbar. */
 export const mini = {
+  /** Scroll wrapper: overflow-x-auto clips on both axes, so -m-1 p-1 leaves room for the focus ring (2px + 2px offset) and the buttons' shadow border on cells flush with the edge. */
+  scroll: '-m-1 overflow-x-auto p-1',
   table: 'w-full border-collapse text-left text-base',
   th: 'h-10 px-3 text-base font-semibold whitespace-nowrap text-strong first:pl-0 last:pr-0',
   td: 'h-10 px-3 first:pl-0 last:pr-0',

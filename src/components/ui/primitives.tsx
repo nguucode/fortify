@@ -98,7 +98,7 @@ export function Avatar({ name, photo, size = 'sm', className, labelled, square }
 
 /** Pill track and item: the one tab style, shared by Segmented, TabBar, ViewTabs and the Inbox channel tabs. */
 export const pillTrack = 'flex w-fit max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-md bg-recessed p-0.5'
-export const pillItem = (active: boolean) => cx('flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50', active ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:text-strong')
+export const pillItem = (active: boolean) => cx('flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50', active ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:text-strong')
 
 /** Segmented control. `fill` stretches the track to its container and splits it evenly: use it when the pill nearly fills the box anyway (popovers, narrow panels). */
 export function Segmented<V extends string>({ options, value, onChange, label, className, fill }: { options: { value: V; label: ReactNode; disabled?: boolean; title?: string }[]; value: V; onChange: (v: V) => void; label: string; className?: string; fill?: boolean }) {
