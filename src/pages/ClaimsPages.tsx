@@ -10,7 +10,7 @@ import type { Claim, ClaimStatus } from '@/domain/types'
 import { Confirm, DataTable, Field, inputCls, KeyValue, PageTitle, Panel, RecordHeader, PrimaryCell, ViewTabs, useView, AttentionCallout, type Column, type FilterDef } from '@/components/patterns'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
 import { ActivityTimeline, LogActivityButton } from '@/components/ActivityTimeline'
-import { Button, cx, Due, Tip, Select } from '@/components/ui/primitives'
+import { Button, Callout, cx, Due, Tip, Select } from '@/components/ui/primitives'
 import { StatusCell, TONE, TONE_BORDER, TONE_TEXT } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
@@ -153,7 +153,7 @@ export function ClaimPage() {
             )
           })}
         </ol>
-        <p className="mb-4 rounded-md bg-recessed px-4 py-2 text-sm text-label">Fortify tracks this claim. The carrier’s adjuster handles it.</p>
+        <Callout tone="info" className="mb-4">Fortify tracks this claim. The carrier’s adjuster handles it.</Callout>
         <div className="grid grid-cols-[1fr_360px] gap-4 max-lg:grid-cols-1">
           <div className="flex min-w-0 flex-col gap-4">
             {c.status === 'Closed' && c.outcome && (

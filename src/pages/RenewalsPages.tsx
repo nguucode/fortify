@@ -11,7 +11,7 @@ import { canEditRenewal, canSeeAccount, visibleAccounts } from '@/domain/access'
 import { nextRenewalStatuses, renewalWindowDays } from '@/domain/rules'
 import type { Renewal, RenewalDecision, RenewalStatus, Term } from '@/domain/types'
 import { BulkPickDialog, Confirm, DataTable, Field, Gate, KeyValue, mini, PageTitle, Panel, RecordHeader, TabBar, ViewTabs, useTab, useView, AttentionCallout, type AttentionItem, type Column } from '@/components/patterns'
-import { Button, cx, Due, RateChange, Tip, Select } from '@/components/ui/primitives'
+import { Button, Callout, cx, Due, RateChange, Tip, Select } from '@/components/ui/primitives'
 import { dueTone } from '@/domain/urgency'
 import { StageCell, StatusCell, TONE, TONE_BORDER, TONE_TEXT } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
@@ -248,7 +248,7 @@ export function RenewalPage() {
             )}
           </Panel>
         )}
-        {r.status === 'Decided' && <p className="rounded-md bg-recessed px-4 py-3 text-base text-ink">Decided: {r.decision}. Done follows when the AMS confirms the outcome (Demo controls → Sync renewal outcome).</p>}
+        {r.status === 'Decided' && <Callout tone="info">Decided: {r.decision}. Done follows when the AMS confirms the outcome (Demo controls → Sync renewal outcome).</Callout>}
         <div className="grid grid-cols-[1fr_380px] gap-4 max-lg:grid-cols-1">
           <Panel title="Open tasks" actions={user.role !== 'admin' && <Button onClick={() => setTaskOpen(true)}>Add task</Button>}>
             {renTasks.length ? (

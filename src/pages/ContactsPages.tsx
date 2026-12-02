@@ -7,7 +7,7 @@ import { canSeeAccount, visibleAccounts } from '@/domain/access'
 import type { Contact } from '@/domain/types'
 import { DataTable, KeyValue, PageTitle, Panel, RecordHeader, type Column } from '@/components/patterns'
 import { ActivityTimeline } from '@/components/ActivityTimeline'
-import { Avatar, Button, SearchField, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, SearchField, SubHeading, Tip } from '@/components/ui/primitives'
 import { StatusCell } from '@/components/ui/status'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
@@ -141,7 +141,7 @@ export function ContactPage() {
           <Panel title="Activity">
             {visible.map((a) => (
               <section key={a.id} className="mb-4 last:mb-0">
-                <h3 className="mb-1 text-sm font-semibold text-label">{a.name}</h3>
+                <SubHeading className="mb-1">{a.name}</SubHeading>
                 <ActivityTimeline accountId={a.id} limit={5} />
               </section>
             ))}

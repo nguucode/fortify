@@ -6,7 +6,7 @@ import { Markdown } from '@/product/Markdown'
 import { docs, EPIC_ORDER, epics, glossary, health, routes, sessions, sitemap, slugify, stories, storiesForRoute, storyById, type Story } from '@/product/spec'
 import { Badge, Button, Callout, CountPill, cx, FilterChip, Kbd, SearchField, Select, Tip } from '@/components/ui/primitives'
 import { FilterMenu, ListToolbar, PageTitle } from '@/components/patterns'
-import { StatusCell } from '@/components/ui/status'
+import { StatusCell, type Tone } from '@/components/ui/status'
 import { useToast } from '@/components/ui/toast'
 import { EmptyState } from '@/components/ui/states'
 import { EmptyState as Empty } from '@/components/ui/states'
@@ -17,7 +17,7 @@ function ProductNotFound({ what }: { what: string }) {
 }
 
 const epicName = (code: string) => epics.find((e) => e.code === code)?.name ?? code
-const PRIORITY_DOT: Record<string, string> = { P0: 'bg-danger', P1: 'bg-warning', P2: 'bg-muted' }
+const PRIORITY_TONE: Record<string, Tone> = { P0: 'red', P1: 'orange', P2: 'neutral' }
 
 /** US-PRD-001: 240px tree (IA + Backlog) beside the page. Hidden by VITE_SHOW_PRODUCT=false. */
 export function ProductLayout() {
@@ -437,7 +437,7 @@ function StoryTable({ list, hideEpic }: { list: Story[]; hideEpic?: boolean }) {
               <td className="truncate px-3" title={s.title}>{s.title}</td>
               {!hideEpic && <td className="px-3 font-mono text-sm">{s.epic}</td>}
               <td className="truncate px-3 text-label" title={s.roles.join(', ')}>{roles(s.roles)}</td>
-              <td className="px-3"><span className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2 rounded-full ${PRIORITY_DOT[s.priority]}`} />{s.priority}</span></td>
+              <td className="px-3"><StatusCell status={s.priority} tone={PRIORITY_TONE[s.priority]} /></td>
               <td className="px-3"><StatusCell status={s.status} /></td>
               <td className="px-3 text-label">{s.size}</td>
             </tr>
@@ -565,7 +565,7 @@ export function ProductStory() {
           ['ID', <span key="i" className="font-mono text-sm">{s.id}</span>],
           ['Epic', <Link key="e" to={`/product/epics/${s.epic.toLowerCase()}`} className="text-link hover:underline">{s.epic} · {epicName(s.epic)}</Link>],
           ['Roles', s.roles.join(', ')],
-          ['Priority', <span key="p" className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2 rounded-full ${PRIORITY_DOT[s.priority]}`} />{s.priority}</span>],
+          ['Priority', <StatusCell key="p" status={s.priority} tone={PRIORITY_TONE[s.priority]} />],
           ['Status', <StatusCell key="s" status={s.status} />],
           ['Size', s.size],
           ['Routes', s.routes.map((r) => <Link key={r} to={`/product/sitemap#route-${encodeURIComponent(r)}`} className="mr-3 font-mono text-sm text-link hover:underline">{r}</Link>)],

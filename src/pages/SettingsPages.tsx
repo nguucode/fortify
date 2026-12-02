@@ -163,7 +163,7 @@ export function SettingsOffices() {
   const [editing, setEditing] = useState<Office | null>(null)
   return (
     <>
-      <PageTitle className="mb-5" title="Offices" badge={<ReadOnlyBadge />} />
+      <PageTitle className="mb-6" title="Offices" badge={<ReadOnlyBadge />} />
       <div className="flex flex-col gap-3">
         {data.offices.map((o) => (
           <Panel key={o.id} title={`${o.name} ${o.state}`} actions={<Edit><Button onClick={() => setEditing(o)}>Edit</Button></Edit>}>
@@ -207,7 +207,7 @@ export function SettingsRoles() {
   const matrix = md.slice(md.indexOf('## '))
   return (
     <>
-      <PageTitle className="mb-5" title="Roles" badge={<ReadOnlyBadge />} />
+      <PageTitle className="mb-6" title="Roles" badge={<ReadOnlyBadge />} />
       <Panel title="Scope">
         <ul className="divide-y divide-fill">
           {scope.map(([r, sc, desc]) => (
@@ -274,7 +274,7 @@ export function SettingsPipeline() {
   )
   return (
     <>
-      <PageTitle className="mb-5" title="Pipeline" badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={!dirty} onClick={save}>Save changes</Button></Edit>} />
+      <PageTitle className="mb-6" title="Pipeline" badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={!dirty} onClick={save}>Save changes</Button></Edit>} />
       {warn && <Callout tone="warning" className="mb-3" action={<button onClick={save} className="text-link underline">Save anyway</button>}>{warn}</Callout>}
       <Panel title="Opportunity stages">
         <table className={cx(mini.table, 'tabular max-w-xl')}>
@@ -528,7 +528,7 @@ export function SettingsDataSync() {
   }
   return (
     <>
-      <PageTitle className="mb-5" title="AMS data sync" description="Reads policies, terms, and commission from the AMS. Never writes back." badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</Button></Edit>} />
+      <PageTitle className="mb-6" title="AMS data sync" description="Reads policies, terms, and commission from the AMS. Never writes back." badge={<ReadOnlyBadge />} actions={<Edit><Button variant="primary" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</Button></Edit>} />
       {busy && <ProgressLine className="mb-3" />}
       <Panel title="Status">
         <p className="mb-2 flex items-center gap-2 text-base"><Icon aria-hidden className={cx('size-4', overall === 'Healthy' ? 'text-success' : overall === 'Degraded' ? 'text-warning-text' : 'text-danger')} strokeWidth={1.75} /><span className="font-medium">{overall}</span>{runs[0]?.error && <span className="text-danger-text">· {runs[0].error}</span>}</p>
@@ -586,8 +586,8 @@ export function SettingsIntegrations() {
   }
   return (
     <>
-      <PageTitle className="mb-5" title="Integrations" badge={<ReadOnlyBadge />} />
-      <p className="mb-4 rounded-md bg-recessed px-4 py-2.5 text-base">Integrations are simulated in this demo. No data leaves your browser.</p>
+      <PageTitle className="mb-6" title="Integrations" badge={<ReadOnlyBadge />} />
+      <Callout tone="info" className="mb-4">Integrations are simulated in this demo. No data leaves your browser.</Callout>
       <div className="grid grid-cols-2 gap-3 max-lg:grid-cols-1">
         {INTEGRATIONS.map(([k, name, purpose, loses]) => {
           const st = state[k] ?? { status: 'Not connected' }

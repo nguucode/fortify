@@ -221,9 +221,9 @@ The rejected category default is the card grid with colored stage pills and an o
 A restrained, achromatic palette with a single saturated blue and four status hues that appear only where they encode state.
 
 ### Primary
-- **Action Blue** (primary): the primary button, focus outlines, text caret, checkbox accent, active menu checkmarks, the refetch and sync progress lines, unread dots, the first data series in charts and report bars, Term ribbon ticks, and the Layered F logomark (a squircle tile with a top-light gradient from Action Blue to Pressed Blue; see `brand/logo/README.md`). It is both the action color and the brand color; the wordmark text beside the logomark stays neutral.
+- **Action Blue** (primary): the primary button, focus outlines, text caret, checkbox and radio accent (set once in the base layer), active menu checkmarks, the refetch and sync progress lines, today's date in the calendar, the first data series in charts and report bars, Term ribbon ticks, and the Layered F logomark (a squircle tile with a top-light gradient from Action Blue to Pressed Blue; see `brand/logo/README.md`). It is both the action color and the brand color; the wordmark text beside the logomark stays neutral.
 - **Pressed Blue** (primary-hover): hover state of the primary button only.
-- **Ink Blue** (link): inline text links and link-style actions ("Clear filters", sortable header hover). Darker than Action Blue so body-size text clears 4.5:1.
+- **Ink Blue** (link): inline text links and link-style actions ("Clear filters", sortable header hover). Darker than Action Blue so body-size text clears 4.5:1. A link inside a sentence or message is always underlined (WCAG 1.4.1, colour alone is not enough); a standalone link action (Clear all, Select all, Open account) underlines on hover.
 - **Selection Wash** (selection): text selection background, with strong text on top.
 
 ### Neutral
@@ -256,7 +256,7 @@ A restrained, achromatic palette with a single saturated blue and four status hu
 - Not a status: activity type (call, email, SMS, meeting, note) is a category, so its timeline icon sits in a fixed avatar-style tint (`avatar-tint`, hues in `ActivityTimeline.tsx`), never a status hue. System events stay grey.
 
 ### Named Rules
-**The One Blue Rule.** Action Blue is the only accent. It appears on the primary action, focus, links, selection, the active nav item, progress lines, unread dots, the first chart series, ribbon ticks and the logomark; nowhere else.
+**The One Blue Rule.** Action Blue is the only accent. It appears on the primary action, focus, links, selection, the active nav item, progress lines, today's date in the calendar, the first chart series, ribbon ticks and the logomark; nowhere else. Unread dots are not blue: unread is red (Danger dot), like the counts.
 
 **The State-Only Color Rule.** Status hues appear only where they encode state (pipeline stage, policy status, renewal risk, urgency) and always beside a text label or icon.
 
@@ -337,13 +337,13 @@ Compact and quiet; only one per toolbar is blue.
 `Segmented`: a recessed 8px track with 2px padding and 4px-radius items; the selected item is white with a ring, 13px/500 strong. 36px everywhere. Radiogroup semantics. Used for view switchers (Board/List, Month/Week/Day), short scopes (Open/All, Month/Year to date) and small pickers. It is the only tab style: `TabBar`, `ViewTabs` and the Inbox channel tabs share its `pillTrack`/`pillItem` classes but keep navigation semantics (`aria-current` or tablist) instead of radiogroup. When the pill would nearly fill its container (popovers, narrow panels), pass `fill`: the track takes the full width and the items split it evenly, so it never leaves a thin ragged gap at the end (Display menu: Comfortable/Compact).
 
 ### Callouts
-`Callout`: an inline message with a status tint, a 1px ring in the tone colour, 8px radius, 8px/12px padding, a 16px solid tone icon (`ToneIcon`: filled warning triangle, danger circle, success check, info, the mark cut out in surface) and 14px ink text, with at most one trailing action. Tones: warning (needs attention, may duplicate), danger (errors that block a save; role alert), success (done), info (neutral notes). The `bleed` variant is a full-width banner under a record header (archived Account, pending certificate) with a tone-coloured bottom divider instead of a ring. `AttentionCallout` is the collapsible list form of the warning tone: the title is 18px semibold Warning Text with a 20px solid icon (no count pill), one message sits plain under it, two or more become a bulleted list.
+`Callout`: the one inline message, never a hand-rolled tinted or grey box. It has a status tint, a 1px ring in the tone colour, 8px radius, 8px/12px padding, a 16px solid tone icon (`ToneIcon`: filled warning triangle, danger circle, success check, info, the mark cut out in surface) and 14px ink text, with at most one trailing action. Tones: warning (needs attention, may duplicate), danger (errors that block a save; role alert), success (done), info (neutral notes: why a field is locked, where a change is made, what happens next). A recessed grey box (`bg-recessed`, 12px/8px padding) is not a message: it holds a read-only fact in place of a field (a locked Account in a sheet, a close note, a disqualified summary). The `bleed` variant is a full-width banner under a record header (archived Account, pending certificate) with a tone-coloured bottom divider instead of a ring. `AttentionCallout` is the collapsible list form of the warning tone: the title is 18px semibold Warning Text with a 20px solid icon (no count pill), one message sits plain under it, two or more become a bulleted list.
 
 ### Boards
 `BoardColumn`: a recessed well per stage, a dot and 14/600 title in the stage's colour with a count pill and an optional muted figure (premium sum), cards below (`boardCard`: white, ring, 12px padding, Well Grey on hover), at most 50 per column with a link to the list for the rest. Pipeline and Service share it.
 
 ### Headings inside pages
-`SubHeading` (14/600 strong) labels sub-sections inside panels, sheets and records; `Panel` titles and state titles use Section (16/500). No other heading steps.
+`SubHeading` (14/600 strong) labels sub-sections inside panels, sheets, dialogs and records (never a hand-built 13px label heading); `Panel` titles and state titles use Section (16/500). No other heading steps.
 
 ### Progress
 `ProgressLine`: the one progress indicator, a solid 2px Action Blue line (table refetch, AMS sync, palette search). No pulsing bars.

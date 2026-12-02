@@ -247,7 +247,7 @@ function DemoControlsButton() {
               Sync renewal outcome
               <span className="block text-sm font-normal text-muted">Moves Decided Renewals to Done, as the AMS would</span>
             </button>
-            <button className="h-8 rounded-md bg-field px-2.5 text-left text-sm font-medium text-ink shadow-control hover:bg-field-hover" onClick={() => { resetData(); toast('Data reset to the seed.', 'info') }}>
+            <button className="rounded-md py-1.5 bg-field px-2.5 text-left text-sm font-medium text-ink shadow-control hover:bg-field-hover" onClick={() => { resetData(); toast('Data reset to the seed.', 'info') }}>
               Reset data
             </button>
           </div>

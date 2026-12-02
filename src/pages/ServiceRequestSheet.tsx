@@ -155,7 +155,7 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
     >
       <div className="flex flex-col gap-4">
         {editing ? (
-          <p className="rounded-md bg-recessed px-3 py-2 text-sm text-ink">{type} · {account?.name}. Type can’t be changed. Create a new request instead.</p>
+          <Callout tone="info">{type} · {account?.name}. Type can’t be changed. Create a new request instead.</Callout>
         ) : (
           <>
             <Field label="Type">
@@ -265,7 +265,7 @@ export function ServiceRequestSheet({ onClose, accountId: presetAccount, policyI
             {d.lossType === 'Property' && (
               <>
                 {sel('cause', 'Cause', CAUSES)}
-                {d.cause === 'Hurricane' && policy?.dwelling?.hurricanePct != null && <p className="rounded-md bg-recessed px-3 py-2 text-sm text-ink">Hurricane deductible: {policy.dwelling.hurricanePct}% of dwelling = {usd((policy.dwelling.coverageA * policy.dwelling.hurricanePct) / 100)}</p>}
+                {d.cause === 'Hurricane' && policy?.dwelling?.hurricanePct != null && <Callout tone="info">Hurricane deductible: {policy.dwelling.hurricanePct}% of dwelling = {usd((policy.dwelling.coverageA * policy.dwelling.hurricanePct) / 100)}</Callout>}
                 {d.cause === 'Sinkhole' && account?.state === 'FL' && lossOff != null && lossOff < -730 && <Callout tone="warning">Florida sinkhole claims must be reported within 2 years of the loss.</Callout>}
               </>
             )}

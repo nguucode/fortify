@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { useNavigate } from 'react-router'
 import { allNavItems, isVisible } from '@/app/sitemap'
 import { useApp } from '@/app/store'
-import { Kbd } from '@/components/ui/primitives'
+import { Button, Kbd, SubHeading } from '@/components/ui/primitives'
 
 const KEY = 'fortify.singleKeyShortcuts'
 // US-FND-010 `g` sequences, by route.
@@ -112,10 +112,10 @@ export function Shortcuts() {
     <Dialog.Root open={help} onOpenChange={setHelp}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/20" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-[520px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-surface p-5 shadow-pop">
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-[440px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-surface p-5 shadow-pop">
           <Dialog.Title className="text-lg font-medium text-strong">Keyboard shortcuts</Dialog.Title>
           <Dialog.Description className="mt-0.5 text-sm text-muted">Single-key shortcuts never fire while you type in a field.</Dialog.Description>
-          <h3 className="mt-4 text-sm font-semibold text-label">General</h3>
+          <SubHeading className="mt-4">General</SubHeading>
           <ul className="divide-y divide-fill">
             {row(['⌘', 'K'], 'Search')}
             {enabled && row(['?'], 'Show shortcuts')}
@@ -124,9 +124,9 @@ export function Shortcuts() {
           </ul>
           {enabled && (
             <>
-              <h3 className="mt-4 text-sm font-semibold text-label">Navigation</h3>
+              <SubHeading className="mt-4">Navigation</SubHeading>
               <ul className="divide-y divide-fill">{goKeys.map(([k, to]) => row(['g', k], `Go to ${label(to)}`))}</ul>
-              <h3 className="mt-4 text-sm font-semibold text-label">Lists</h3>
+              <SubHeading className="mt-4">Lists</SubHeading>
               <ul className="divide-y divide-fill">
                 {row(['j'], 'Next row')}
                 {row(['k'], 'Previous row')}
@@ -141,7 +141,7 @@ export function Shortcuts() {
             Single-key shortcuts
           </label>
           <div className="mt-4 flex justify-end">
-            <Dialog.Close className="h-9 rounded-md bg-field px-3 text-base font-medium text-ink shadow-control hover:bg-field-hover">Close</Dialog.Close>
+            <Dialog.Close asChild><Button>Close</Button></Dialog.Close>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

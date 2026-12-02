@@ -12,7 +12,7 @@ import { outsideTextingWindow } from '@/domain/sms'
 import type { CallOutcome, Channel, Conversation, Dataset, Message, User } from '@/domain/types'
 import { TypeIcon } from '@/components/ActivityTimeline'
 import { Confirm, Field, inputCls, Sheet, SheetCancel } from '@/components/patterns'
-import { Avatar, Button, Callout, CountPill, cx, pillItem, pillTrack, SearchField, Select, Tip } from '@/components/ui/primitives'
+import { Avatar, Button, Callout, CountPill, cx, FilterChip, pillItem, pillTrack, SearchField, Select, SubHeading, Tip } from '@/components/ui/primitives'
 import { EmptyState } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
 import { menuContent, menuItem } from '@/components/shell/TopBar'
@@ -183,9 +183,9 @@ export function InboxPage() {
           <Button variant="primary" className="ml-auto" onClick={() => setNewEmail(true)}><Plus aria-hidden className="size-4" strokeWidth={1.75} />New email</Button>
         </div>
         {!selectedId ? (
-          <EmptyState icon={Inbox} title="Select a conversation." body="J and K move through the list." />
+          <EmptyState icon={Inbox} title="Select a conversation" body="J and K move through the list." />
         ) : !selected ? (
-          <EmptyState icon={Inbox} title="This conversation doesn’t exist." body="It may have been removed from the demo data." />
+          <EmptyState icon={Inbox} title="This conversation doesn’t exist" body="It may have been removed from the demo data." />
         ) : !canSee(user, selected, data) ? (
           <NoAccess c={selected} />
         ) : (
@@ -228,7 +228,7 @@ function ConversationRow({ c, name, account, snippet, selected, unread, checked,
   }, [arrivedAt])
   return (
     <li className={cx('group relative flex h-16 items-center gap-2 border-b border-fill px-3 transition-colors duration-500 motion-reduce:transition-none', flash && !selected && 'bg-recessed [&_.text-muted]:text-label', selected ? 'bg-recessed shadow-[inset_2px_0_0_var(--color-primary)] [&_.text-muted]:text-label' : 'hover:bg-recessed hover:[&_.text-muted]:text-label')}>
-      <input type="checkbox" aria-label={`Select conversation with ${name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-strong)]" />
+      <input type="checkbox" aria-label={`Select conversation with ${name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 shrink-0 accent-primary" />
       <button onClick={onOpen} aria-current={selected ? 'true' : undefined} className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <span aria-hidden className={cx('size-2 shrink-0 rounded-full', unread ? 'bg-danger' : 'bg-transparent')} />
         <TypeIcon type={c.channel} label={c.channel === 'call' ? 'Call' : c.channel === 'sms' ? 'SMS' : 'Email'} />
@@ -663,7 +663,7 @@ function CallEntry({ msgs, c }: { msgs: Message[]; c: Conversation }) {
         ))}
       </dl>
       <div className="mt-4 max-w-[72ch]">
-        <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-strong">Notes</h3>
+        <div className="flex items-center gap-2"><SubHeading>Notes</SubHeading>
           {!edit && (canEdit ? <Button variant="ghost" onClick={() => setEdit(true)}>Edit</Button> : <Tip label="Only the author can edit notes, for 24 hours."><span tabIndex={0} className="text-xs text-muted">Read only</span></Tip>)}
         </div>
         {edit ? (
@@ -731,7 +731,7 @@ function EmailComposer({ c, initial, onClose, onSent, accountId: acctOverride, c
           {d.body.length > 18000 && <p className="tabular text-right text-xs text-muted">{d.body.length.toLocaleString('en-US')} / 20,000</p>}
           {missing.length > 0 && <p className="text-sm text-danger-text">Unresolved: {missing.map((t) => <mark key={t} className="mr-1 rounded-sm bg-danger-tint px-1 text-ink">{t}</mark>)}</p>}
           {d.attachments.length > 0 && (
-            <ul className="mt-1 flex flex-wrap gap-1.5">{d.attachments.map((id) => <li key={id} className="inline-flex h-6 items-center gap-1 rounded-md bg-fill px-2 text-xs"><Paperclip aria-hidden className="size-3" />{docs.find((x) => x.id === id)?.name}<button aria-label="Remove attachment" onClick={() => set({ attachments: d.attachments.filter((x) => x !== id) })}><X aria-hidden className="size-3" /></button></li>)}</ul>
+            <ul className="mt-1 flex flex-wrap gap-1.5">{d.attachments.map((id) => <li key={id}><FilterChip label={docs.find((x) => x.id === id)?.name ?? id} onRemove={() => set({ attachments: d.attachments.filter((x) => x !== id) })} /></li>)}</ul>
           )}
         </div>
       </fieldset>
@@ -972,7 +972,7 @@ function MentionsList() {
   return (
     <>
       <div className="flex items-center gap-3 border-b border-line px-3 py-2.5">
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} />Unread only</label>
+        <Button aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>Unread only</Button>
         <Button className="ml-auto" disabled={!unread.length} onClick={() => (unread.length > 10 ? setConfirmAll(true) : markAll())}>Mark all as read</Button>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">
@@ -999,7 +999,7 @@ function MentionsList() {
             </li>
           )
         })}
-        {rows.length === 0 && <li className="px-4 py-10 text-base text-label">{unreadOnly && all.length ? 'You’re all caught up.' : 'No mentions yet. When someone @mentions you in a note, it shows up here.'}</li>}
+        {rows.length === 0 && <li>{unreadOnly && all.length ? <EmptyState icon={AtSign} title="You’re all caught up" body="No unread mentions. Turn off Unread only to see the rest." /> : <EmptyState icon={AtSign} title="No mentions yet" body="When someone @mentions you in a note, it shows up here." />}</li>}
       </ul>
       <Confirm open={confirmAll} onOpenChange={setConfirmAll} title={`Mark ${unread.length} mentions as read?`} body="They stay in the list." confirmLabel="Mark all as read" onConfirm={async () => { await markAll(); setConfirmAll(false) }} />
     </>

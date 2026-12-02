@@ -242,7 +242,7 @@ function IssueSheet({ cert, account, onClose, reissue }: { cert: Certificate; ac
   return (
     <Sheet open onOpenChange={(v) => !v && onClose()} title={reissue ? `Re-issue ${cert.id}` : `Prepare ${cert.id}`} description={holder?.name} footer={<><SheetCancel /><Button variant="primary" onClick={() => submit().catch((e) => setErr((e as Error).message))}>{reissue ? (addedFlags ? 'Submit for review' : 'Re-issue') : anyMark ? 'Submit for review' : 'Issue certificate'}</Button></>}>
       <div className="flex flex-col gap-4">
-        {reissue && holder?.addressChangedOffset != null && cert.issuedOffset != null && holder.addressChangedOffset >= cert.issuedOffset && <p className="rounded-md bg-recessed px-3 py-2 text-base">Holder address changed on {dateOf(holder.addressChangedOffset)}. The re-issue uses the new address.</p>}
+        {reissue && holder?.addressChangedOffset != null && cert.issuedOffset != null && holder.addressChangedOffset >= cert.issuedOffset && <Callout tone="info">Holder address changed on {dateOf(holder.addressChangedOffset)}. The re-issue uses the new address.</Callout>}
         {reissue && addedFlags && <p className="text-sm text-label">You added a flag the original didn’t have, so this goes to Principal review.</p>}
         {err && <Callout tone="danger">{err}</Callout>}
         <section>

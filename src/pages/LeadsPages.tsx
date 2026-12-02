@@ -219,7 +219,7 @@ export function LeadPage() {
           </Callout>
         )}
         {lead.status === 'Disqualified' && (
-          <div className="rounded-md bg-recessed px-4 py-3 text-base text-ink">
+          <div className="rounded-md bg-recessed px-3 py-2 text-base text-ink">
             Disqualified: {lead.disqualifyReason}
             {lead.disqualifiedOffset != null && ` · ${dateOf(lead.disqualifiedOffset)} by ${userName(lead.disqualifiedById)}`}
             {lead.disqualifyNote && <span className="block text-sm text-label">{lead.disqualifyNote}</span>}

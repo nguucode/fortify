@@ -164,9 +164,9 @@ export function AccountFormSheet({ account, onClose }: { account?: Account; onCl
       <div className="flex flex-col gap-6">
         {failed && <Callout tone="danger">{failed}</Callout>}
         {editing && (
-          <p className="rounded-md bg-recessed px-3 py-2 text-sm text-ink">
+          <Callout tone="info">
             Policy details are synced from the AMS. Request a policy change to update them. Kind ({account!.kind}) can’t be changed.
-          </p>
+          </Callout>
         )}
         {!editing && (
           <Section title="Primary contact">
@@ -651,7 +651,7 @@ export function LinkedAccounts({ account }: { account: Account }) {
                 <p className="text-label">Producer {userName(a.producerId)} · {lines} active line{lines === 1 ? '' : 's'}</p>
                 <p className="text-muted">via {via.name}</p>
                 {a.producerId !== account.producerId && <p className="mt-1 font-medium text-warning-text">Different producer: {userName(a.producerId)}</p>}
-                <Popover.Close aria-label="Close" className="absolute top-2 right-2 grid size-6 place-items-center rounded-md text-muted hover:bg-recessed"><X className="size-3.5" /></Popover.Close>
+                <Popover.Close aria-label="Close" className="absolute top-2 right-2 grid size-6 place-items-center rounded-sm text-muted hover:bg-recessed hover:text-strong"><X className="size-3.5" /></Popover.Close>
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>

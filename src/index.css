@@ -228,6 +228,13 @@
   textarea {
     caret-color: var(--color-primary);
   }
+  /* Every checkbox and radio takes Action Blue and the 16px size, including the bare ones in sheets and popovers. */
+  input:where([type='checkbox'], [type='radio']) {
+    accent-color: var(--color-primary);
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
   /* Table headers are 600 (The Three Weights Rule); the UA default is bold 700. */
   th {
     font-weight: 600;
