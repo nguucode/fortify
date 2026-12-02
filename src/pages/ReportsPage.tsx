@@ -99,7 +99,7 @@ export function ReportsPage() {
           <div key={g} className="mb-4">
             <p className="px-2.5 pb-1 text-xs text-muted">{g}</p>
             {allowed.filter((r) => r.group === g).map((r) => (
-              <NavLink key={r.key} to={`/reports?${new URLSearchParams({ ...Object.fromEntries(params), report: r.key })}`} className={() => cx('flex rounded-md px-2.5 py-1.5 text-base', key === r.key ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:bg-recessed hover:text-strong')}>{r.title}</NavLink>
+              <NavLink key={r.key} to={`/reports?${new URLSearchParams({ ...Object.fromEntries(params), report: r.key })}`} className={() => cx('flex rounded-md px-2.5 py-1.5 text-base', key === r.key ? 'nav-active font-medium' : 'text-label hover:nav-hover')}>{r.title}</NavLink>
             ))}
           </div>
         ))}

@@ -32,7 +32,7 @@ export function ProductLayout() {
       key={to}
       to={to}
       end
-      className={({ isActive }) => cx('flex items-center gap-2 rounded-md px-2.5 py-1.5 text-base', isActive || active ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:bg-recessed hover:text-strong')}
+      className={({ isActive }) => cx('flex items-center gap-2 rounded-md px-2.5 py-1.5 text-base', isActive || active ? 'nav-active font-medium' : 'text-label hover:nav-hover')}
       aria-current={active ? 'page' : undefined}
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>

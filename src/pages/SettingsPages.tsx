@@ -43,7 +43,7 @@ export function SettingsLayout() {
           <div key={g} className="mb-4">
             <p className="px-2.5 pb-1 text-xs text-muted">{g}</p>
             {items.map(([to, label, ro]) => (
-              <NavLink key={to} to={to} className={({ isActive }) => cx('flex items-center justify-between rounded-md px-2.5 py-1.5 text-base', isActive ? 'bg-surface font-medium text-strong shadow-ring' : 'text-label hover:bg-recessed hover:text-strong')}>
+              <NavLink key={to} to={to} className={({ isActive }) => cx('flex items-center justify-between rounded-md px-2.5 py-1.5 text-base', isActive ? 'nav-active font-medium' : 'text-label hover:nav-hover')}>
                 <span className="whitespace-nowrap">{label}</span>
                 {ro && <span className="shrink-0 pl-2 text-xs whitespace-nowrap text-muted">Read only</span>}
               </NavLink>
