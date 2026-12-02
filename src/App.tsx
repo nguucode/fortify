@@ -106,11 +106,12 @@ function Shell() {
         Skip to main content
       </a>
       <TopBar onOpenPalette={() => setPalette(true)} />
+      {/* Outside <main>: inside it, the notice pushed full-height pages (Inbox) 45px past the fold. */}
+      <ReadOnlyBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         {/* scroll-padding keeps focused controls clear of sticky record headers (2.4.11). */}
         <main id="main" tabIndex={-1} className="m-2.5 min-w-0 flex-1 scroll-pt-40 overflow-y-auto rounded-lg bg-(--chrome-content) shadow-(--chrome-content-ring) outline-none max-sm:m-1.5">
-          <ReadOnlyBanner />
           <Suspense fallback={null}>
             <Outlet />
           </Suspense>

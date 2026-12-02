@@ -315,6 +315,20 @@
   }
 }
 
+/* Horizontal scrollers (pill tracks) fade their trailing 24px while tabs sit past the edge, so a cut tab reads as
+   "scroll for more", not as clipped. Scroll-driven: an inactive timeline (nothing to scroll) leaves no mask.
+   Discrete mask swap at the end, no interpolation, so nothing animates per frame. */
+@supports (animation-timeline: scroll(x self)) {
+  .scroll-fade-x {
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(x self);
+  }
+  @keyframes scroll-fade-x {
+    0%, 97% { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+    100% { mask-image: none; }
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

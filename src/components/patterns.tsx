@@ -396,7 +396,7 @@ export function DataTable<T extends { id: string }>({ rows, columns: allColumns,
               {columns.map((c, i) => (
                 <th key={c.key} scope="col" aria-sort={key === c.key ? (dir === 1 ? 'ascending' : 'descending') : undefined} className={cx('px-3 text-base font-semibold whitespace-nowrap text-strong', c.align === 'right' && 'text-right', i === 0 && cx('sticky z-10 bg-surface', bulkActions ? 'left-10' : 'left-0'))}>
                   {c.sort ? (
-                    <button onClick={() => onSort(c.key)} className={cx('inline-flex items-center gap-1 rounded-sm hover:text-link', c.align === 'right' && 'flex-row-reverse')}>
+                    <button onClick={() => onSort(c.key)} className={cx('relative inline-flex items-center gap-1 rounded-sm after:absolute after:inset-x-0 after:-inset-y-2.5 hover:text-link', c.align === 'right' && 'flex-row-reverse')}>
                       {c.label}
                       {key === c.key && (dir === 1 ? <ArrowUp aria-hidden className="size-3.5" /> : <ArrowDown aria-hidden className="size-3.5" />)}
                     </button>
