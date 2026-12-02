@@ -5,7 +5,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { visibleAccounts } from '@/domain/access'
 import { usd } from '@/app/hooks'
 import { useApp } from '@/app/store'
-import { useLookups } from '@/app/hooks'
+import { useLookups, useMutate } from '@/app/hooks'
 import type { Task, TaskType } from '@/domain/types'
 import { hueText } from '@/components/ui/status'
 import { Button, cx, Segmented, Select } from '@/components/ui/primitives'
@@ -117,18 +117,71 @@ export function CalendarPage() {
         ? anchor.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
         : `${days[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${days[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
 
-  const block = (t: Task) => {
-    const start = mins(t.dueTime!)
+  // Drag an open timed event to a new time (15-minute snap) or, in Week, a new day. A press without movement still opens the popover.
+  const mutate = useMutate()
+  const [move, setMove] = useState<{ id: string; x0: number; y0: number; start: number; day: number; to: number; toDay: number; moved: boolean } | null>(null)
+  const moveRef = useRef(move)
+  moveRef.current = move
+  const justMoved = useRef(false)
+  useEffect(() => {
+    if (!move) return
+    const onMove = (e: PointerEvent) => {
+      const m = moveRef.current
+      const rect = grid.current?.getBoundingClientRect()
+      if (!m || !rect) return
+      const dx = e.clientX - m.x0
+      const dy = e.clientY - m.y0
+      const colW = (rect.width - 64) / days.length
+      const len = (() => { const t = data.tasks.find((x) => x.id === m.id); return t?.type === 'Meeting' ? (t.durationMin ?? 30) : 30 })()
+      setMove({
+        ...m,
+        moved: m.moved || Math.abs(dx) > 4 || Math.abs(dy) > 4,
+        to: Math.min(Math.max(m.start + Math.round(dy / (ROW / 2)) * 15, START), END - Math.min(len, 15)),
+        toDay: Math.min(Math.max(Math.floor((e.clientX - rect.left - 64) / colW), 0), days.length - 1),
+      })
+    }
+    const onUp = () => {
+      const m = moveRef.current
+      setMove(null)
+      if (!m?.moved) return
+      justMoved.current = true
+      const t = data.tasks.find((x) => x.id === m.id)
+      if (!t || (m.to === m.start && m.toDay === m.day)) return
+      const dueOffset = offsetOf(days[m.toDay])
+      mutate(
+        (st) => st.saveTask(t.id, { accountId: t.accountId, title: t.title, type: t.type, priority: t.priority, assigneeId: t.assigneeId, dueOffset, linked: t.linked, dueTime: hhmm(m.to), durationMin: t.durationMin ?? null, description: t.description ?? null, contactIds: t.contactIds, location: t.location ?? null }, user.id),
+        `Moved to ${days[m.toDay].toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' })}, ${fmtTime(hhmm(m.to))}`,
+      ).catch(() => { /* toast already shown */ })
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMove(null) }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('keydown', onKey) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [move?.id])
+
+  const block = (t: Task, at?: number) => {
+    const start = at ?? mins(t.dueTime!)
     const len = t.type === 'Meeting' ? (t.durationMin ?? 30) : 30
     const top = ((Math.max(start, START) - START) / SLOT) * ROW
     const height = Math.max(ROW, (Math.min(len, END - start) / SLOT) * ROW - 2)
     const done = t.status === 'Done'
     const oneLine = height < 36 // room for title + time rows (2 × 16px line + padding)
+    const movable = !done && t.status === 'Open' && user.role !== 'admin'
+    const dragging = at !== undefined
     return (
       <Popover.Root key={t.id}>
         <Popover.Trigger
-          onPointerDown={(e) => e.stopPropagation()}
-          className={cx('absolute inset-x-1 z-[5] flex flex-col justify-start overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', done && 'opacity-55')}
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            if (!movable || e.button !== 0) return
+            justMoved.current = false
+            const day = days.findIndex((d) => offsetOf(d) === t.dueOffset)
+            setMove({ id: t.id, x0: e.clientX, y0: e.clientY, start, day, to: start, toDay: day, moved: false })
+          }}
+          onClick={(e) => { if (justMoved.current) { e.preventDefault(); justMoved.current = false } }}
+          className={cx('absolute inset-x-1 z-[5] flex flex-col justify-start overflow-hidden rounded-md border-l-[3px] px-1.5 py-0.5 text-left text-xs transition-[filter] duration-150 hover:brightness-95', done && 'opacity-55', movable && 'cursor-grab touch-none', dragging && 'z-30 cursor-grabbing shadow-pop')}
           style={{ top, height, ...evColor(t) }}
         >
           <span className="flex items-center gap-1 font-medium">
@@ -282,7 +335,8 @@ export function CalendarPage() {
                     <span className="absolute -top-[5px] -left-[6px] size-3 rounded-full bg-danger" />
                   </span>
                 )}
-                {onDay(d).filter((t) => t.dueTime && mins(t.dueTime) < END).map(block)}
+                {onDay(d).filter((t) => t.dueTime && mins(t.dueTime) < END && !(move?.moved && move.id === t.id)).map((t) => block(t))}
+                {move?.moved && move.toDay === di && (() => { const t = data.tasks.find((x) => x.id === move.id); return t && block(t, move.to) })()}
               </div>
             ))}
           </div>

@@ -151,16 +151,18 @@ export function ReportsPage() {
 
 // ---------- shared pieces ----------
 /** tone: the figure's meaning (Meaningful Figure Rule); pass it through `when` so a zero stays ink. */
-function Card({ label, value, delta, better = 'up', full, hint, tone }: { label: string; value: string; delta?: number | null; better?: 'up' | 'down'; full?: string; hint?: string; tone?: string }) {
-  const show = delta != null && Number.isFinite(delta)
-  const Icon = (delta ?? 0) >= 0 ? ArrowUpRight : ArrowDownRight
-  const good = show && (better === 'up' ? delta! >= 0 : delta! <= 0)
+function Card({ label, value, delta, better = 'up', full, hint, tone }: { label: string; value: string; delta?: number | string | null; better?: 'up' | 'down'; full?: string; hint?: string; tone?: string }) {
+  const show = typeof delta === 'number'
+  const d = show ? delta : 0
+  const Icon = d >= 0 ? ArrowUpRight : ArrowDownRight
+  const good = better === 'up' ? d >= 0 : d <= 0
   const v = <p className={cx('tabular text-metric font-semibold', tone ?? 'text-strong')}>{value}</p>
   return (
     <div className="rounded-md bg-surface p-4 shadow-ring">
       <p className="text-sm text-label">{label}</p>
       {full || hint ? <Tip label={full ?? hint}><span tabIndex={0} className="inline-block">{v}</span></Tip> : v}
-      {show && <p className={cx('tabular mt-0.5 flex items-center gap-0.5 text-sm', good ? 'text-success-text' : 'text-danger-text')}><Icon aria-hidden className="size-3.5" />{signedPct(delta!)} vs previous</p>}
+      {show && <p className={cx('tabular mt-0.5 flex items-center gap-0.5 text-sm', good ? 'text-success-text' : 'text-danger-text')}><Icon aria-hidden className="size-3.5" />{signedPct(d)} vs previous</p>}
+      {typeof delta === 'string' && <p className="mt-0.5 text-sm text-muted">{delta}</p>}
     </div>
   )
 }
@@ -170,7 +172,15 @@ const WARN = 'text-warning-text'
 const BAD = 'text-danger-text'
 const when = (n: number, tone: string) => (n > 0 ? tone : undefined)
 const Cards = ({ children }: { children: ReactNode }) => <div className="mb-4 grid grid-cols-4 gap-3 max-xl:grid-cols-2 max-sm:grid-cols-1">{children}</div>
-const delta = (now: number | null, before: number | null, f: Filters) => (!f.compare || now == null || before == null || before === 0 ? null : (now - before) / Math.abs(before))
+/** null hides the line (compare off); a string explains why no percentage, so compare never looks broken. */
+const delta = (now: number | null, before: number | null, f: Filters): number | string | null => {
+  if (!f.compare) return null
+  if (now == null && before == null) return 'No data in either period'
+  if (before == null) return 'No data in previous period'
+  if (now == null) return 'No data in this period'
+  if (before === 0) return now === 0 ? 'No change vs previous' : 'Up from 0 in previous period'
+  return (now - before) / Math.abs(before)
+}
 const money = (n: number) => (Math.abs(n) >= 1e6 ? fmtUsd(n) : fmtUsdFull(n))
 
 /** Clickable horizontal bars (stage, status, buckets) so each bar is a real link. */
@@ -260,8 +270,8 @@ function PipelineReport({ data, user, f, accounts, inScope, lineOk, onTable }: C
   return (
     <>
       <Cards>
-        <Card label="Open Opportunities" value={String(open.length)} tone={when(open.length, INFO)} delta={delta(created(f.range), created(f.prev), f)} />
-        <Card label="Open pipeline premium" value={money(openPrem)} tone={when(openPrem, INFO)} full={fmtUsdFull(openPrem)} />
+        <Card label="Open Opportunities" value={String(open.length)} tone={when(open.length, INFO)} delta={f.compare ? `${created(f.range)} created vs ${created(f.prev)} in previous period` : null} />
+        <Card label="Open pipeline premium" value={money(openPrem)} tone={when(openPrem, INFO)} full={fmtUsdFull(openPrem)} delta={f.compare ? 'Current total, not compared' : null} />
         <Card label="Close ratio" value={ratio(f.range) == null ? '—' : pct(ratio(f.range), 0)} hint={ratio(f.range) == null ? 'No closed Opportunities in this range' : undefined} delta={delta(ratio(f.range), ratio(f.prev), f)} />
         <Card label="Avg days to close" value={days(f.range) == null ? '—' : `${Math.round(days(f.range)!)} days`} delta={delta(days(f.range), days(f.prev), f)} better="down" />
       </Cards>
