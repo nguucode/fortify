@@ -259,7 +259,7 @@ export function AgencyPipeline() {
       <div className="px-4 pb-3">
         <LineChart data={series} x="day" series={[{ key: 'current', label: 'This month' }, { key: 'last', label: 'Last month' }]} summary={`Won premium this month ${usd(thisMonth.premium)}, ${delta >= 0 ? 'up' : 'down'} ${Math.abs(delta * 100).toFixed(1)}% from the same day last month.`} height={160} />
       </div>
-      <div className="overflow-x-auto border-t border-fill">
+      <div className={cx(mini.scroll, 'mx-3')}>
         <table className={cx(mini.table, 'tabular min-w-[720px]')}>
           <thead><tr className={mini.head}><th className={mini.th}>Producer</th><th className={mini.th}>Office</th><th className={cx(mini.th, 'text-right')}>Won this month</th><th className={cx(mini.th, 'text-right')}>Goal</th><th className={cx(mini.th, 'text-right')}>Open pipeline</th><th className={cx(mini.th, 'text-right')}>Close ratio</th><th className={cx(mini.th, 'text-right')}>Est. commission</th></tr></thead>
           <tbody>
@@ -310,9 +310,9 @@ export function RetentionWidget() {
       </div>
       <p className="tabular px-4 pb-2 text-sm text-label"><span className={cx('font-medium', stake > 0 ? 'text-warning-text' : 'text-strong')}>{usd(stake)}</span> premium at stake across {atRisk.length} Renewals · {noRemarket} with no remarket started</p>
       {atRisk.length > 0 && (
-        <div className="overflow-x-auto border-t border-fill">
+        <div className={cx(mini.scroll, 'mx-3')}>
           <table className={cx(mini.table, 'tabular min-w-[760px]')}>
-            <thead><tr className={mini.head}><th className={mini.th}>Account</th><th className={mini.th}>Account Manager</th><th className={mini.th}>Producer</th><th className={cx(mini.th, 'text-right')}>Premium</th><th className={cx(mini.th, 'text-right')}>Change</th><th className={mini.th}>Expiration</th><th className={mini.th}>Status</th></tr></thead>
+            <thead><tr className={mini.head}><th className={cx(mini.th, 'w-[30%]')}>Account</th><th className={mini.th}>Account Manager</th><th className={mini.th}>Producer</th><th className={cx(mini.th, 'text-right')}>Premium</th><th className={cx(mini.th, 'text-right')}>Change</th><th className={mini.th}>Expiration</th><th className={mini.th}>Status</th></tr></thead>
             <tbody>
               {atRisk.slice(0, 8).map(({ r, t }) => {
                 const pct = changePct(r, t)
