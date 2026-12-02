@@ -194,8 +194,8 @@ export function TaskSheet({ onClose, accountId: lockedAccount, task, prefill, li
           <Field label="Due date" error={err('due')} hint={due && dueOffset < 0 ? 'This due date is in the past. The task will show as overdue.' : undefined}>
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputCls} />
             {presets && (
-              <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                {presets.map(([label, off]) => <button key={label} type="button" onClick={() => setDue(iso(off))} className="min-h-6 text-sm text-link hover:underline">{label} ({dateOf(off)})</button>)}
+              <span className="mt-1 flex flex-col items-start gap-1">
+                {presets.filter(([, off]) => off >= 0).map(([label, off]) => <button key={label} type="button" onClick={() => setDue(iso(off))} className="min-h-6 text-left text-sm text-link hover:underline">{label} ({dateOf(off)})</button>)}
               </span>
             )}
           </Field>
