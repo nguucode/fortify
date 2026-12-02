@@ -158,7 +158,7 @@ export function InboxPage() {
                 <ConversationRow key={c.id} c={c} name={name(c)} account={acc.get(c.accountId ?? '')?.name} snippet={c.subject && c.channel === 'email' ? c.subject : snippetOf(msgs.filter((m) => m.conversationId === c.id && m.kind !== 'system').at(-1)) || c.subject || ''} selected={c.id === selectedId} unread={c.unreadBy.includes(user.id)} arrivedAt={(() => { const m = msgs.filter((x) => x.conversationId === c.id && x.kind === 'in').at(-1); return m?.arrived ? m.at : null })()} checked={checked.includes(c.id)} onCheck={(v) => setChecked((x) => (v ? [...x, c.id] : x.filter((i) => i !== c.id)))} onOpen={() => setP({ c: c.id }, false)} />
               ))}
               {rows.length === 0 && (
-                <li className="px-4 py-10 text-base text-label">
+                <li className="px-3 pt-2 pb-6 text-base text-label">
                   {ql ? (
                     <>No conversations match “{q}”. <button className="text-link underline" onClick={() => setP({ q: null })}>Clear search</button></>
                   ) : scope === 'unmatched' ? (
@@ -230,7 +230,7 @@ function ConversationRow({ c, name, account, snippet, selected, unread, checked,
     <li className={cx('group relative flex h-16 items-center gap-2 border-b border-fill px-3 transition-colors duration-500 motion-reduce:transition-none', flash && !selected && 'bg-recessed [&_.text-muted]:text-label', selected ? 'bg-recessed shadow-[inset_2px_0_0_var(--color-primary)] [&_.text-muted]:text-label' : 'hover:bg-recessed hover:[&_.text-muted]:text-label')}>
       <input type="checkbox" aria-label={`Select conversation with ${name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-strong)]" />
       <button onClick={onOpen} aria-current={selected ? 'true' : undefined} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-        <span aria-hidden className={cx('size-2 shrink-0 rounded-full', unread ? 'bg-primary' : 'bg-transparent')} />
+        <span aria-hidden className={cx('size-2 shrink-0 rounded-full', unread ? 'bg-danger' : 'bg-transparent')} />
         <TypeIcon type={c.channel} label={c.channel === 'call' ? 'Call' : c.channel === 'sms' ? 'SMS' : 'Email'} />
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="flex items-baseline gap-2">
@@ -537,10 +537,13 @@ function ConsentBar({ contactId }: { contactId: string }) {
   const by = data.users.find((u) => u.id === consent.byId)?.name
   const shared = data.contacts.filter((x) => x.id !== c.id && x.phone && x.phone === c.phone)
   const [Icon, tone, text] = consent.state === 'Opted in' ? [CircleCheck, 'text-success-text', `Opted in · ${consent.source ?? 'Recorded'}${consent.offset != null ? `, ${dateOf(consent.offset)}` : ''}${by ? ` by ${by}` : ''}`] : consent.state === 'Opted out' ? [CircleSlash, 'text-danger-text', `Opted out · ${consent.source ?? 'Recorded'}${consent.offset != null ? ` on ${dateOf(consent.offset)}` : ''}`] : [AlertTriangle, 'text-warning-text', 'No SMS consent recorded']
+  const sharedNote = shared.length > 0 && <span className="ml-auto text-muted">Shared number · {[c.name, ...shared.map((s) => s.name)].join(', ')}</span>
+  if (consent.state === 'Opted out')
+    return <Callout tone="danger" icon={CircleSlash} className="mt-3"><span className="flex gap-2">{text}{sharedNote}</span></Callout>
   return (
     <p className="mt-3 flex h-9 items-center gap-2 rounded-md bg-surface px-3 text-sm shadow-ring">
       <Icon aria-hidden className={cx('size-4', tone)} strokeWidth={1.75} /><span className={tone}>{text}</span>
-      {shared.length > 0 && <span className="ml-auto text-muted">Shared number · {[c.name, ...shared.map((s) => s.name)].join(', ')}</span>}
+      {sharedNote}
     </p>
   )
 }
@@ -606,6 +609,7 @@ function EmailMessage({ m, linked }: { m: Message; linked: string | null }) {
 function SmsThread({ msgs }: { msgs: Message[] }) {
   const toast = useToast()
   const groups: [string, Message[]][] = []
+  const lastBubble = msgs.filter((m) => m.kind !== 'system').at(-1)
   for (const m of msgs) {
     const l = timeLabel(m.at).includes(':') ? 'Today' : timeLabel(m.at)
     const last = groups.at(-1)
@@ -617,20 +621,24 @@ function SmsThread({ msgs }: { msgs: Message[] }) {
       {groups.map(([day, ms]) => (
         <section key={day} aria-label={day} className="flex flex-col gap-2">
           <h3 className="py-1 text-center text-xs font-medium text-muted">{day}</h3>
-          {ms.map((m) =>
-            m.kind === 'system' ? (
+          {ms.map((m) => {
+            const time = `${new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}${m.kind === 'out' ? ' · Sent (simulated)' : ''}`
+            // Only the thread's last message shows its time; the rest reveal it on hover.
+            const isLast = m === lastBubble
+            const bubble = m.attachments?.length ? (
+              <button onClick={() => toast('File preview isn’t available in the demo.', 'info')} className="flex h-20 w-40 flex-col items-center justify-center gap-1 rounded-lg bg-recessed text-sm text-label shadow-ring"><Image aria-hidden className="size-5" strokeWidth={1.75} />Image · {m.attachments.length} attachment</button>
+            ) : (
+              <p className={cx('rounded-lg px-3 py-2 text-base break-words whitespace-pre-wrap', m.kind === 'out' ? 'bg-primary text-white' : 'bg-recessed')}>{m.body}</p>
+            )
+            return m.kind === 'system' ? (
               <p key={m.id} className="text-center text-sm text-muted">{m.body}</p>
             ) : (
               <div key={m.id} className={cx('flex max-w-[70%] flex-col gap-0.5', m.kind === 'out' ? 'items-end self-end' : 'items-start self-start')}>
-                {m.attachments?.length ? (
-                  <button onClick={() => toast('File preview isn’t available in the demo.', 'info')} className="flex h-20 w-40 flex-col items-center justify-center gap-1 rounded-lg bg-recessed text-sm text-label shadow-ring"><Image aria-hidden className="size-5" strokeWidth={1.75} />Image · {m.attachments.length} attachment</button>
-                ) : (
-                  <p className={cx('rounded-lg px-3 py-2 text-base break-words whitespace-pre-wrap', m.kind === 'out' ? 'bg-surface shadow-ring' : 'bg-recessed')}>{m.body}</p>
-                )}
-                <span className="tabular text-xs text-muted">{new Date(m.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}{m.kind === 'out' && ' · Sent (simulated)'}</span>
+                {isLast ? bubble : <Tip label={time} side="bottom">{bubble}</Tip>}
+                <span className={cx('tabular text-xs text-muted', !isLast && 'sr-only')}>{time}</span>
               </div>
-            ),
-          )}
+            )
+          })}
         </section>
       ))}
     </div>
@@ -983,7 +991,7 @@ function MentionsList() {
             <li key={a.id} className="border-b border-fill">
               {ok ? (
                 <button onClick={() => { mutate((s) => s.markMentionsRead([a.id], user.id)); navigate(`/accounts/${a.accountId}?tab=activity#${a.id}`) }} className="flex min-h-16 w-full items-center gap-2 px-3 py-2 text-left hover:bg-recessed">
-                  <span aria-hidden className={cx('size-2 shrink-0 rounded-full', isUnread ? 'bg-primary' : 'bg-transparent')} /><AtSign aria-hidden className="size-4 shrink-0 text-label" strokeWidth={1.75} />{body}
+                  <span aria-hidden className={cx('size-2 shrink-0 rounded-full', isUnread ? 'bg-danger' : 'bg-transparent')} /><AtSign aria-hidden className="size-4 shrink-0 text-label" strokeWidth={1.75} />{body}
                 </button>
               ) : (
                 <div className="flex min-h-16 items-center gap-2 px-3 py-2"><span className="size-2" /><AtSign aria-hidden className="size-4 shrink-0 text-muted" strokeWidth={1.75} />{body}</div>
