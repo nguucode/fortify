@@ -122,8 +122,8 @@ export function InboxPage() {
   return (
     <div className="flex h-full min-h-0 max-md:flex-col">
       <h1 className="sr-only">Inbox</h1>
-      <section aria-label="Conversations" className={cx('flex w-fit shrink-0 flex-col border-r border-line max-md:w-full [&>*:not(:first-child)]:contain-inline-size', selectedId && 'max-md:hidden')}>
-        <div className="flex h-12 shrink-0 items-center border-b border-line px-3">
+      <section aria-label="Conversations" className={cx('flex w-fit shrink-0 flex-col border-r border-line max-md:w-full max-md:border-r-0 [&>*:not(:first-child)]:contain-inline-size', selectedId && 'max-md:hidden')}>
+        <div className="flex h-18 shrink-0 items-end border-b border-line px-3 pb-3">
         <div role="tablist" aria-label="Channel" className={pillTrack}>
           {TABS.map(([k, l]) => {
             const n = k === 'mentions' ? mentionUnread : unread(k)
@@ -178,8 +178,8 @@ export function InboxPage() {
         )}
       </section>
       <section aria-label="Reading pane" className={cx('flex min-w-0 flex-1 flex-col', !selectedId && 'max-md:hidden')}>
-        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
-          {selectedId ? <button className="text-sm text-link md:hidden" onClick={() => setP({ c: null }, false)}>← Conversations</button> : <span />}
+        <div className="flex h-18 shrink-0 items-end justify-between gap-2 border-b border-line px-4 pb-3">
+          {selectedId ? <button className="h-9 text-sm text-link md:hidden" onClick={() => setP({ c: null }, false)}>← Conversations</button> : <span />}
           <Button variant="primary" className="ml-auto" onClick={() => setNewEmail(true)}><Plus aria-hidden className="size-4" strokeWidth={1.75} />New email</Button>
         </div>
         {!selectedId ? (
@@ -228,7 +228,10 @@ function ConversationRow({ c, name, account, snippet, selected, unread, checked,
   }, [arrivedAt])
   return (
     <li className={cx('group relative flex h-16 items-center gap-2 border-b border-fill px-3 transition-colors duration-500 motion-reduce:transition-none', flash && !selected && 'bg-recessed [&_.text-muted]:text-label', selected ? 'bg-recessed shadow-[inset_2px_0_0_var(--color-primary)] [&_.text-muted]:text-label' : 'hover:bg-recessed hover:[&_.text-muted]:text-label')}>
-      <input type="checkbox" aria-label={`Select conversation with ${name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 shrink-0 accent-primary" />
+      {/* The label widens the 16px box to a 36x48 hit area without moving it. */}
+      <label className="-my-4 -mr-2 -ml-3 grid shrink-0 cursor-pointer place-items-center py-4 pr-2 pl-3">
+        <input type="checkbox" aria-label={`Select conversation with ${name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="size-4 accent-primary" />
+      </label>
       <button onClick={onOpen} aria-current={selected ? 'true' : undefined} className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <span aria-hidden className={cx('size-2 shrink-0 rounded-full', unread ? 'bg-danger' : 'bg-transparent')} />
         <TypeIcon type={c.channel} label={c.channel === 'call' ? 'Call' : c.channel === 'sms' ? 'SMS' : 'Email'} />
