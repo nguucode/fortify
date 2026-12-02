@@ -39,13 +39,13 @@ function DataTable({ data, x, series, format }: { data: Record<string, string | 
   )
 }
 
-function Legend({ series }: { series: Series[] }) {
+function Legend({ series, bar }: { series: Series[]; bar?: boolean }) {
   if (series.length < 2) return null
   return (
-    <p className="mt-1 flex gap-4 text-xs text-label" aria-hidden>
+    <p className="mt-3 flex gap-4 text-xs text-label" aria-hidden>
       {series.map((s, i) => (
         <span key={s.key} className="inline-flex items-center gap-1.5">
-          <svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke={i === 0 ? BLUE : MUTED} strokeWidth="1.5" strokeDasharray={i === 0 ? undefined : '3 2'} /></svg>
+          {bar ? <span className="size-2.5 rounded-xs" style={{ background: i === 0 ? BLUE : MUTED }} /> : <svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke={i === 0 ? BLUE : MUTED} strokeWidth="1.5" strokeDasharray={i === 0 ? undefined : '3 2'} /></svg>}
           {s.label}
         </span>
       ))}
@@ -104,7 +104,7 @@ export function BarChart({ data, x, series, summary, height = 200, format = fmtU
           </RBarChart>
         </ResponsiveContainer>
       </div>
-      <Legend series={series} />
+      <Legend series={series} bar />
       <DataTable data={data} x={x} series={series} format={fullFormat} />
     </figure>
   )

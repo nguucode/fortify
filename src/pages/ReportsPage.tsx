@@ -178,6 +178,7 @@ const delta = (now: number | null, before: number | null, f: Filters): number | 
   if (now == null && before == null) return 'No data in either period'
   if (before == null) return 'No data in previous period'
   if (now == null) return 'No data in this period'
+  if (now === before) return 'No change vs previous'
   if (before === 0) return now === 0 ? 'No change vs previous' : 'Up from 0 in previous period'
   return (now - before) / Math.abs(before)
 }
@@ -193,9 +194,9 @@ function Bars({ title, rows, summary }: { title: string; rows: { label: string; 
         {rows.map((r) => {
           const inner = (
             <>
-              <span className={cx('w-36 shrink-0 truncate text-sm', r.danger ? 'font-medium text-danger-text' : 'text-label')}>{r.label}</span>
-              <span className="relative h-5 flex-1 rounded-sm bg-recessed"><span className="absolute inset-y-0 left-0 rounded-sm bg-primary" style={{ width: `${(r.value / max) * 100}%` }} /></span>
-              <span className="tabular w-40 shrink-0 text-right text-sm text-ink">{r.value.toLocaleString('en-US')}{r.note && <span className="text-muted"> · {r.note}</span>}</span>
+              <span className={cx('w-36 min-w-16 shrink truncate text-sm', r.danger ? 'font-medium text-danger-text' : 'text-label')}>{r.label}</span>
+              <span className="relative h-2 min-w-16 flex-1 rounded-full bg-recessed"><span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${(r.value / max) * 100}%` }} /></span>
+              <span className={cx('tabular shrink-0 text-right text-sm text-ink', rows.some((x) => x.note) ? 'w-40' : 'w-10')}>{r.value.toLocaleString('en-US')}{r.note && <span className="text-muted"> · {r.note}</span>}</span>
             </>
           )
           return <li key={r.label}>{r.to ? <Link to={r.to} className="flex items-center gap-3 rounded-md px-1 py-0.5 hover:bg-recessed">{inner}</Link> : <div className="flex items-center gap-3 px-1 py-0.5">{inner}</div>}</li>
